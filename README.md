@@ -11,7 +11,8 @@
 
 ## 사용법
 
-- `Ctrl+F`(또는 `F2`)로 **키워드**를 검색합니다. 소제목에 한글과 영어를 같이 적었습니다.
+- `Ctrl+F`(Mac은 `Cmd+F`)로 **키워드**를 검색합니다. 소제목에 한글과 영어를 같이 적었습니다.
+  - 검색창에서 `Enter` 다음 결과, `Shift+Enter` 이전 결과, 창을 닫은 뒤에도 `F3` 다음 결과
   - 예: `Conv2D`, `전이학습`, `EfficientNet`, `TensorBoard`, `pad_sequences`, `LSTM`, `MultiHeadAttention`, `causal`, `ViT`, `역기구학`, `ETTh1`, `윈도우`, `RevIN`, `patch`, `I-JEPA`, `CLIP`, `BLIP`, `Florence`, `VAE`, `KL`, `DCGAN`, `train_step`, `ProGAN`, `VQ-VAE`, `codebook`, `inverse_transform`, `혼동행렬`
 - 실습 이름으로 찾으려면 대괄호 태그를 검색합니다: `[CNN]`, `[CIFAR-10 TensorBoard]`, `[LSTM 텍스트]`, `[Transformer 텍스트]`, `[ViT 전이학습]`, `[IK Transformer]`, `[시계열 Decoder]`, `[시계열 Enc-Dec]`, `[시계열 Patch]`, `[I-JEPA]`, `[VLM]`, `[VAE]`, `[GAN]`, `[VQ-VAE]`
 - 코드 블록 오른쪽 위 **복사 버튼**으로 복사합니다.
