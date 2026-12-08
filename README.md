@@ -3410,6 +3410,38 @@ print(np.allclose(emb_out, manual), np.allclose(emb_out, lookup))   # True True
 
 **사용처:** 9-6의 셀 2 클래스들을 정의한 뒤 → **목적:** `num_classes`만 바꿔 이진/다중 모델을 만듦
 
+**모델 만드는 코드 (PDF 8쪽, 노트북 셀 3). IMDB면 `Dense(1, sigmoid)`, Reuters면 `Dense(46, softmax)`**
+
+```python
+# ── 셀 3: 분류 모델 만들기 (task에 따라 출력층만 다름) ──────────────
+def build_classifier(num_classes):
+    inputs = keras.Input(shape=(MAX_LEN,), dtype="int32")                    # (B, 200)
+
+    embedding_layer = TokenAndPositionEmbedding(MAX_LEN, VOCAB_SIZE, EMBED_DIM)
+    x = embedding_layer(inputs)                                              # (B, 200, 32) + mask
+
+    encoder_layer = TransformerEncoder(EMBED_DIM, NUM_HEADS, FF_DIM)
+    x = encoder_layer(x)                                                     # (B, 200, 32), mask 자동 전달
+
+    pooling_layer = MaskedGlobalMaxPooling1D()
+    x = pooling_layer(x)                                                     # (B, 32)
+
+    dropout_layer = layers.Dropout(0.2)
+    x = dropout_layer(x)                                                     # (B, 32)
+
+    if num_classes == 2:
+        output_layer = layers.Dense(1, activation="sigmoid")                 # 이진: (B, 1) 확률
+    else:
+        output_layer = layers.Dense(num_classes, activation="softmax")       # 다중: (B, C) 확률분포
+
+    outputs = output_layer(x)
+
+    model = keras.Model(inputs, outputs)                                     # Functional API
+    return model
+```
+
+**사용 예**
+
 ```python
 # 4-2의 셀 1, 셀 2(클래스 3개), 셀 3(build_classifier)을 먼저 실행
 imdb_model = build_classifier(num_classes=2)              # Dense(1, sigmoid)
