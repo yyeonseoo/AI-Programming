@@ -1,3 +1,5 @@
+<a id="top"></a>
+
 # AI프로그래밍 기말 코딩테스트 코드 백과사전 (13~24강)
 
 > 13~24강 범위의 [수업 GitHub labs](https://github.com/dearyonghoon/course-ai-programming-2026/tree/main/labs) 실습 노트북(L14~L24) 전부와 실습 교안(Lab3 CNN, Lab4 Transformer) 내용을 **중간고사 버전과 같은 순서**로 정리했습니다.
@@ -18,7 +20,7 @@
 
 1. 문제 형식과 감점 포인트 확인: [1장](#1-중간고사-기출-형식과-정답-실제-문제-92점-답안-수정본) (6:2:2 분할, `validation_data`, 분류는 y 스케일링 금지, loss 곡선만, Test MSE/MAE, 원래 단위 MAE)
 2. import 붙여 넣기: [2장](#2-시작-세팅-gpu-import-시드-설치-저장)
-3. 데이터 불러오기: [3장](#3-데이터-불러오기)
+3. 데이터 불러오기: [3-0 범용 불러오기](#3-0-범용-데이터-불러오기-google-drive-마운트-csv-excel-이미지-폴더-zip-npy-업로드-x-y-나누기) (Drive 마운트, CSV, 이미지 폴더, zip 전부)
 4. 전처리: [4장](#4-전처리-분할-스케일링-원핫-패딩-윈도우-patch)
 5. 모델 만들기: [5장](#5-모델-만들기-출력층-cnn-rnn-transformer-생성-모델-사전학습-모델)
 6. 컴파일, 학습: [6장](#6-컴파일-학습-콜백-tensorboard-custom-train_step)
@@ -26,6 +28,8 @@
 8. 그래프: [8장](#8-시각화-학습곡선-예측-그래프-생성-이미지)
 
 막히면 그 실습의 **전체 코드**([9장](#9-실습별-전체-코드-처음부터-끝까지-한-번에))를 통째로 붙여 넣고 바뀐 부분만 고칩니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ## 실습별 바로가기
 
@@ -59,6 +63,8 @@
 | 실행 중단 | `Ctrl + M`, `I` |
 | 함수 도움말 | 함수 이름 뒤에 `?` 실행 (예: `layers.MultiHeadAttention?`) |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ## 목차
 
 - **[1. 중간고사 기출 형식과 정답 (실제 문제, 92점 답안 수정본)](#1-중간고사-기출-형식과-정답-실제-문제-92점-답안-수정본)**
@@ -78,6 +84,7 @@
   - [2-9. [VAE] 환경 설정 (import, seed)](#2-9-vae-환경-설정-import-seed)
   - [2-10. [GAN] 환경 설정](#2-10-gan-환경-설정)
 - **[3. 데이터 불러오기](#3-데이터-불러오기)**
+  - [3-0. 범용 데이터 불러오기 (Google Drive 마운트, CSV, Excel, 이미지 폴더, zip, npy, 업로드, X y 나누기)](#3-0-범용-데이터-불러오기-google-drive-마운트-csv-excel-이미지-폴더-zip-npy-업로드-x-y-나누기)
   - [3-1. Keras 내장 데이터셋 불러오기 (mnist, fashion_mnist, cifar10, cifar100, imdb, reuters)](#3-1-keras-내장-데이터셋-불러오기-mnist-fashion_mnist-cifar10-cifar100-imdb-reuters)
   - [3-2. CSV 불러오기 (수업 GitHub URL, Google Drive, 업로드)](#3-2-csv-불러오기-수업-github-url-google-drive-업로드)
   - [3-3. 수업 데이터 URL (ETTh1, IRB2400 등)](#3-3-수업-데이터-url-etth1-irb2400-등)
@@ -401,9 +408,13 @@
   - [14-14. [GAN] 꼭 기억할 것 (GAN, DCGAN, ProGAN)](#14-14-gan-꼭-기억할-것-gan-dcgan-progan)
   - [14-15. [VQ-VAE] 꼭 기억할 것 (VQ-VAE)](#14-15-vq-vae-꼭-기억할-것-vq-vae)
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 1. 중간고사 기출 형식과 정답 (실제 문제, 92점 답안 수정본)
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 1-1. 92점 답안에서 고칠 점 (감점 포인트, validation_data, y 스케일링)
 
@@ -424,6 +435,8 @@
 | Q1(이진 분류)에서 `y_train_s = y_scaler.fit_transform(y)` 로 라벨까지 표준화 | 라벨 0/1이 -1.3, 0.77 같은 실수가 되어 `binary_crossentropy`가 음수가 되고 accuracy가 0에 가깝게 나옴 | **분류는 y를 절대 스케일링하지 않음.** 0/1 정수 그대로 |
 | Q1 `y = pd.DataFrame(data['target'])` | 동작은 하지만 (N, 1) DataFrame이라 나중에 `confusion_matrix` 등에 넣을 때 헷갈림 | `y = data.target` (N,) 정수 배열 |
 | Q2 `y_scaler`로 표준화한 값으로 학습, `inverse_transform`으로 원래 단위 MAE | 정답. 회귀는 y 스케일링을 해도 되고, 하면 반드시 복원해서 원래 단위 지표를 냄 | 그대로 |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 1-2. 이진 분류 정답 템플릿 (Q1 breast cancer 수정본, binary classification)
 
@@ -504,6 +517,8 @@ ConfusionMatrixDisplay(cm, display_labels=data.target_names).plot(cmap='Blues');
 print(classification_report(y_test, y_pred, digits=4))
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 1-3. 회귀 정답 템플릿 (Q2 concrete 수정본, regression, 원래 단위 MAE)
 
 **사용처:** 표 데이터 회귀. concrete strength, 집값, 연비 등.
@@ -582,6 +597,8 @@ print('RMSE (원래 단위):', np.sqrt(mean_squared_error(y_test, y_pred)))
 print('R2:', r2_score(y_test, y_pred))
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 1-4. 다중 분류 템플릿 (softmax, sparse_categorical_crossentropy)
 
 **사용처:** 클래스가 3개 이상인 표 데이터(Iris, Wine 3클래스 등).
@@ -609,9 +626,13 @@ model.compile(loss='sparse_categorical_crossentropy',      # 라벨이 정수면
 
 > 원핫 라벨(`to_categorical(y)`)을 쓰면 loss를 `categorical_crossentropy`로 바꿉니다. 둘 중 하나로 통일합니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 2. 시작 세팅 (GPU, import, 시드, 설치, 저장)
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 2-1. 기말 import 한 번에 (Keras 3, tensorflow.keras, layers 전부)
 
@@ -658,6 +679,8 @@ print('GPU:', tf.config.list_physical_devices('GPU'))
 
 > 이 문서의 코드는 `keras.xxx`, `layers.xxx`, `tf.keras.xxx`, `from tensorflow.keras...` 가 섞여 있어도 TF 2.16 이상(Colab 기본)에서는 모두 같은 Keras 3를 가리키므로 함께 써도 됩니다. ViT(HuggingFace TF 모델) 문제만 예외입니다(ViT 전이학습 설치 절 참고).
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 2-2. Colab 런타임을 GPU로 바꾸기 (GPU, T4, 런타임 유형)
 
 **사용처**: CNN, Transformer, ViT, VAE, GAN, HuggingFace 모델을 돌리기 전에 항상.
@@ -681,6 +704,8 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 print(device)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 2-3. 기본 import 세트 (Keras / TensorFlow 실습 공통)
 
 **사용처**: L14 CNN, L16 LSTM, L19 Transformer, L20 I-JEPA, L22 VAE, L23 DCGAN, L24 VQ-VAE 등 Keras로 모델을 만드는 모든 실습의 첫 셀.
@@ -702,6 +727,8 @@ print("TF", tf.__version__, "/ Keras", keras.__version__)
 
 > **Keras 3와 tf.keras 섞지 않기**: 실습 노트북은 `import keras` / `from keras import layers`를 쓰는 것과 `from tensorflow import keras` / `from tensorflow.keras import layers`를 쓰는 것이 섞여 있습니다. 한 노트북 안에서는 **한쪽으로 통일**하세요. 섞으면 `isinstance` 오류, `ValueError: ... is not a Keras tensor` 같은 오류가 납니다. 이 문서는 각 실습 노트북이 쓴 방식을 그대로 따릅니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 2-4. 재현성을 위한 시드 고정 (seed, set_random_seed)
 
 **사용처**: 결과 수치를 비교하거나 "같은 결과가 나오게 하라"는 조건이 있을 때.
@@ -721,6 +748,8 @@ if torch.cuda.is_available():
     torch.cuda.manual_seed_all(SEED)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 2-5. HuggingFace transformers 설치, 확인 (CLIP, SigLIP, BLIP, Florence-2, ViT)
 
 **사용처**: L19_02 ViT, L21 VLM 실습. Colab에는 `transformers`가 기본 설치되어 있지만 버전 문제로 설치 셀이 있는 경우가 많습니다.
@@ -732,6 +761,8 @@ print(transformers.__version__)
 ```
 
 > 오픈 인터넷 시험이라 HuggingFace Hub에서 모델을 내려받을 수 있습니다. 처음 다운로드는 수백 MB~수 GB라 몇 분 걸릴 수 있으니 **시험 시작하자마자 모델 로딩 셀부터 실행**해 두세요.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 2-6. 모델 저장, 불러오기 (.keras, save, load_model, custom_objects)
 
@@ -753,6 +784,8 @@ loaded = keras.models.load_model(
 model.save_weights("my.weights.h5")      # Keras 3에서는 파일 이름이 .weights.h5 로 끝나야 함
 model.load_weights("my.weights.h5")
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 2-7. [ViT 전이학습] 설치와 Keras 설정 (pip, TF_USE_LEGACY_KERAS, 런타임 재시작)
 
@@ -776,6 +809,8 @@ import tf_keras
 print(tf_keras.__version__)       # 2.21.0 (tf-keras 설치 확인, TF 버전과 같아야 함)
 print(tf.config.list_physical_devices("GPU"))   # [] 이면 Runtime → Change runtime type → GPU
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 2-8. [VLM] 설치와 import (pip install CLIP, transformers)
 
@@ -801,6 +836,8 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 print("Using device:", device)
 print(clip.available_models())   # 사용 가능한 CLIP 이름 목록
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 2-9. [VAE] 환경 설정 (import, seed)
 
@@ -831,6 +868,8 @@ print("TensorFlow:", tf.__version__)
 print("GPU:", gpus[0].name if gpus else "사용하지 않음 (CPU)")
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 2-10. [GAN] 환경 설정
 
 **검색 키워드:** DCGAN 데이터 준비, tf.data, Generator 정의, Discriminator 정의, GAN 학습 루프, GAN 시각화
@@ -855,9 +894,153 @@ tf.keras.utils.set_random_seed(SEED)
 np.random.seed(SEED)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 3. 데이터 불러오기
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
+### 3-0. 범용 데이터 불러오기 (Google Drive 마운트, CSV, Excel, 이미지 폴더, zip, npy, 업로드, X y 나누기)
+
+**사용처:** 어떤 문제든 데이터를 처음 불러올 때. 파일 형식만 보고 아래 블록 하나를 골라 씁니다.
+**검색 키워드:** drive.mount, 구글 드라이브, 마운트, read_csv, read_excel, image_dataset_from_directory, 이미지 폴더, unzip, np.load, files.upload, 데이터 불러오기
+
+**① Google Drive 마운트 (Drive에 있는 파일이면 항상 먼저)**
+
+```python
+from google.colab import drive
+drive.mount('/content/drive')                       # 팝업에서 계정 선택, 허용
+
+import os
+DATA_DIR = '/content/drive/MyDrive/Colab Notebooks/data'   # ← 내 Drive 폴더 경로로 수정
+print(os.listdir(DATA_DIR))                         # 폴더 안 파일 이름 확인 (경로 틀리면 여기서 에러)
+```
+
+> 경로 찾기: 왼쪽 파일 아이콘 → `drive/MyDrive/...` 에서 파일 우클릭 → **경로 복사**. 공백이 있는 폴더명도 따옴표 안이면 그대로 됩니다.
+
+**② 표 데이터 (CSV, Excel, TSV)**
+
+```python
+import pandas as pd
+df = pd.read_csv(f'{DATA_DIR}/data.csv')            # CSV
+# df = pd.read_csv(f'{DATA_DIR}/data.csv', encoding='cp949')   # 한글 깨지면 (또는 'euc-kr')
+# df = pd.read_csv(f'{DATA_DIR}/data.tsv', sep='\t')            # 탭 구분
+# df = pd.read_csv(f'{DATA_DIR}/data.csv', header=None)         # 첫 줄이 열 이름이 아닐 때
+# df = pd.read_excel(f'{DATA_DIR}/data.xlsx')                   # Excel (sheet_name=0)
+# df = pd.read_csv('https://raw.githubusercontent.com/.../data.csv')  # URL
+
+print(df.shape)
+print(df.head())
+print(df.dtypes)                 # 숫자/문자 열 확인 (object = 문자열 → 인코딩 필요)
+print(df.isna().sum())           # 결측치 확인
+```
+
+**③ X, y 나누기 (표 데이터 공통)**
+
+```python
+TARGET = 'strength'                                  # ← 문제에서 맞히라는 열 이름
+X = df.drop(columns=[TARGET])
+y = df[TARGET].values                                # (N,) 1차원
+
+# 필요 없는 열 제거 (id, 날짜 등)
+# X = X.drop(columns=['id', 'date'])
+
+# 결측치
+# df = df.dropna()                                   # 행 삭제 (X, y 나누기 전에)
+# X = X.fillna(X.mean(numeric_only=True))            # 평균으로 채우기
+
+# 문자열 범주형 입력 열 → 원핫
+# X = pd.get_dummies(X, columns=['sex', 'region'], drop_first=False).astype('float32')
+
+# 분류 라벨이 문자열이면 → 정수 0..K-1
+# from sklearn.preprocessing import LabelEncoder
+# le = LabelEncoder(); y = le.fit_transform(df[TARGET]); print(le.classes_)
+
+print(X.shape, y.shape, pd.Series(y).value_counts() if y.dtype != float else '')
+```
+
+**④ 이미지 폴더 (클래스별 하위 폴더: `train/cat/*.jpg`, `train/dog/*.jpg`)**
+
+```python
+import tensorflow as tf
+IMG_SIZE = (128, 128)
+train_ds = tf.keras.utils.image_dataset_from_directory(
+    f'{DATA_DIR}/train',
+    validation_split=0.2, subset='training', seed=42,   # 폴더가 train 하나뿐일 때 val 자르기
+    image_size=IMG_SIZE, batch_size=32,
+    label_mode='int',                                    # 'int' → sparse_categorical_crossentropy, 'categorical' → 원핫
+)
+val_ds = tf.keras.utils.image_dataset_from_directory(
+    f'{DATA_DIR}/train',
+    validation_split=0.2, subset='validation', seed=42,
+    image_size=IMG_SIZE, batch_size=32, label_mode='int',
+)
+class_names = train_ds.class_names; print(class_names)
+
+# 픽셀 0~255 → 0~1 (전이학습 모델은 각 모델 preprocess_input 사용)
+norm = tf.keras.layers.Rescaling(1./255)
+train_ds = train_ds.map(lambda x, y: (norm(x), y)).prefetch(tf.data.AUTOTUNE)
+val_ds   = val_ds.map(lambda x, y: (norm(x), y)).prefetch(tf.data.AUTOTUNE)
+
+# numpy 배열이 필요하면 (데이터가 작을 때만)
+# X = np.concatenate([x for x, y in train_ds]); y = np.concatenate([y for x, y in train_ds])
+```
+
+**⑤ zip 파일 (Drive에 압축 파일로 있을 때)**
+
+```python
+!unzip -q "/content/drive/MyDrive/Colab Notebooks/data/images.zip" -d /content/data   # 로컬로 풀기 (Drive에서 바로 읽는 것보다 빠름)
+import os; print(os.listdir('/content/data'))
+# 이후 ④에서 경로를 '/content/data/...' 로
+```
+
+**⑥ numpy 파일 (.npy, .npz)**
+
+```python
+import numpy as np
+X = np.load(f'{DATA_DIR}/X.npy'); y = np.load(f'{DATA_DIR}/y.npy')
+# d = np.load(f'{DATA_DIR}/data.npz'); print(d.files); X, y = d['x'], d['y']
+print(X.shape, X.dtype, y.shape)
+```
+
+**⑦ 이미지 한 장 / 여러 장 직접 읽기 (VLM, 예측용)**
+
+```python
+from PIL import Image
+import glob
+img = Image.open(f'{DATA_DIR}/cat.jpg').convert('RGB')          # 한 장
+paths = sorted(glob.glob(f'{DATA_DIR}/images/*.jpg'))           # 여러 장
+imgs = [Image.open(p).convert('RGB') for p in paths]
+arr = np.stack([np.array(i.resize((128, 128))) for i in imgs])  # (N, 128, 128, 3) 배열로
+```
+
+**⑧ 내 컴퓨터에서 업로드 (Drive 안 쓸 때)**
+
+```python
+from google.colab import files
+uploaded = files.upload()                    # 파일 선택 창
+fname = next(iter(uploaded)); print(fname)
+df = pd.read_csv(fname)                      # 이미지면 Image.open(fname), zip이면 !unzip -q {fname}
+```
+
+**⑨ 내장 데이터셋 (파일 없이 바로)**
+
+```python
+from tensorflow.keras.datasets import mnist, fashion_mnist, cifar10, cifar100, imdb, reuters
+(X_train, y_train), (X_test, y_test) = cifar10.load_data()     # 이미 train/test로 나뉘어 있음
+y_train, y_test = y_train.ravel(), y_test.ravel()              # cifar는 (N,1) → (N,)
+# (X_train, y_train), (X_test, y_test) = imdb.load_data(num_words=10000)
+
+from sklearn.datasets import load_breast_cancer, load_iris, load_wine, load_diabetes, fetch_california_housing
+data = load_breast_cancer(); X, y = data.data, data.target; print(data.feature_names, data.target_names)
+```
+
+> 불러온 다음 나누기는 [4-1](#4-1-랜덤-622-분할-train_test_split-두-번-표이미지텍스트) (랜덤), 시계열은 [4-2](#4-2-시간-순서-분할-시계열-chronological-split-shuffle-금지) (시간 순서).
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 
 ### 3-1. Keras 내장 데이터셋 불러오기 (mnist, fashion_mnist, cifar10, cifar100, imdb, reuters)
 
@@ -883,6 +1066,8 @@ class_names_cifar10 = ['airplane', 'automobile', 'bird', 'cat', 'deer',
                        'dog', 'frog', 'horse', 'ship', 'truck']
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 3-2. CSV 불러오기 (수업 GitHub URL, Google Drive, 업로드)
 
 ```python
@@ -904,6 +1089,8 @@ df = pd.read_csv(next(iter(uploaded)))             # 올린 첫 파일 이름으
 print(df.shape); print(df.head()); print(df.isna().sum())
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 3-3. 수업 데이터 URL (ETTh1, IRB2400 등)
 
 **사용처**: 시계열(ETTh1), 역기구학(IRB2400) 실습. Drive 마운트 없이 GitHub raw 주소로 바로 읽습니다.
@@ -921,6 +1108,8 @@ from google.colab import drive
 drive.mount('/content/drive')
 df = pd.read_csv('/content/drive/MyDrive/파일이름.csv')
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 3-4. [CNN] 데이터 준비 (MNIST load_data, 픽셀 값 확인, imshow)
 
@@ -953,6 +1142,8 @@ image = X_train[0]
 for row in image:
     print(" ".join(f"{value:3d}" for value in row))   # :3d → 3칸 폭 정수
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 3-5. [CIFAR-10 TensorBoard] 데이터 준비 (cifar10.load_data, class_names, 2x5 샘플 시각화)
 
@@ -996,6 +1187,8 @@ for c, ax in enumerate(axes):
 plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 3-6. [LSTM 텍스트] 데이터 준비 (imdb.load_data, num_words)
 
 **검색 키워드:** imdb.load_data, num_words, start_char, oov_char, index_from, 리뷰 길이
@@ -1019,6 +1212,8 @@ print("200 이하 비율:", (lengths <= 200).mean())       # MAX_LEN=200이 몇 
 # 그래서 0=PAD, 1=START, 2=OOV, 3 이상이 실제 단어
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 3-7. [ViT 전이학습] 데이터 준비 (load_dataset cifar10, select, 라벨 이름)
 
 **검색 키워드:** load_dataset cifar10, select range, features names, CIFAR-10 클래스 이름
@@ -1038,6 +1233,8 @@ small_train = dataset["train"].select(range(1000))    # 앞 1,000개만
 small_val = dataset["test"].select(range(200))
 print(np.bincount(small_train["label"], minlength=10))   # 클래스별 개수 (대략 100개씩)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 3-8. [IK Transformer] 데이터 준비 (Drive 마운트 / URL, 입력과 목표 열)
 
@@ -1072,6 +1269,8 @@ same_as_prev = np.all(X[1:] == X[:-1], axis=1)
 print("직전 행과 pose가 같은 비율:", same_as_prev.mean())      # 약 0.95 (20행 중 19행)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 3-9. [시계열 Decoder] 데이터 준비 (ETTh1 로드, OT 열)
 
 **사용처:** 셀 1. **목적:** OT를 `(N, 1)` 2차원 float32로 꺼냅니다(StandardScaler는 2차원 입력 필요).
@@ -1089,6 +1288,8 @@ print(df.shape)                                        # (17420, 8)
 print(df.isna().sum())                                 # 결측 없음
 ot = df[['OT']].values.astype('float32')               # (17420, 1)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 3-10. [시계열 Enc-Dec] 데이터 준비 (target OT와 보조변수 6개 분리)
 
@@ -1108,6 +1309,8 @@ print(aux_columns)                                     # ['HUFL', 'HULL', 'MUFL'
 ot = df[[target_column]].values.astype('float32')      # (17420, 1)
 aux = df[aux_columns].values.astype('float32')         # (17420, 6)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 3-11. [시계열 Patch] 데이터 준비, chronological split, 스케일링
 
@@ -1132,6 +1335,8 @@ train_scaled = scaler.fit_transform(values[:train_end])
 val_scaled = scaler.transform(values[train_end:val_end])
 test_scaled = scaler.transform(values[val_end:])
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 3-12. [I-JEPA] 데이터 준비 (CIFAR-10 load, 정규화, 라벨 squeeze)
 
@@ -1188,6 +1393,8 @@ ssl_dataset = (
     .prefetch(tf.data.AUTOTUNE)
 )
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 3-13. [VLM] 이미지 불러오기 모음 (URL, 업로드, Google Drive, 여러 장, PIL)
 
@@ -1304,6 +1511,8 @@ image = Image.fromarray(arr).convert("RGB")                     # float(0~1)이�
 image = image.resize((224, 224))                                # 보기용 확대 (processor가 알아서 resize하므로 필수 아님)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 3-14. [VLM] CLIP 로드와 이미지 전처리 (clip.load, clip_preprocess)
 
 **사용처:** CLIP으로 무엇이든 하기 전 → **목적:** 모델과 그 모델 전용 전처리 함수를 함께 받음
@@ -1315,6 +1524,8 @@ clip_model.eval()
 image_input = clip_preprocess(image).unsqueeze(0).to(device)   # (1, 3, 224, 224)
 print(image_input.shape)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 3-15. [VLM] 모델 로드 (기본 / fp16 / large)
 
@@ -1331,6 +1542,8 @@ model.eval()
 #                                                  device_map="auto", torch_dtype=torch.float16)
 # inputs = processor(text=prompt, images=image, return_tensors="pt").to(model.device, torch.float16)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 3-16. [VQ-VAE] 데이터 준비 (Fashion-MNIST, expand_dims, class_names)
 
@@ -1370,9 +1583,13 @@ for i in range(10):
 plt.tight_layout(); plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 4. 전처리 (분할, 스케일링, 원핫, 패딩, 윈도우, patch)
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-1. 랜덤 6:2:2 분할 (train_test_split 두 번, 표/이미지/텍스트)
 
@@ -1390,6 +1607,8 @@ print(f'{len(X_train)/len(X):.0%} : {len(X_val)/len(X):.0%} : {len(X_test)/len(X
 x_tr, x_val, y_tr, y_val = train_test_split(x_train, y_train, test_size=0.2, random_state=42, stratify=y_train)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-2. 시간 순서 분할 (시계열, chronological split, shuffle 금지)
 
 ```python
@@ -1404,6 +1623,8 @@ test_raw = values[val_end:]
 
 시계열은 `train_test_split`을 쓰지 않습니다(섞이면 미래 정보가 학습에 들어감). 분할 **후에** 윈도우를 만들고, 스케일러는 train 구간으로만 fit 합니다. 시계열 윈도우 만들기는 이 장 아래쪽 [시계열] 절들을 보세요.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-3. validation_data vs validation_split (중간고사 감점 포인트)
 
 | 방법 | 검증에 쓰이는 데이터 | 언제 |
@@ -1412,6 +1633,8 @@ test_raw = values[val_end:]
 | `validation_split=0.2` | train 배열의 **뒤쪽 20%** (섞기 전에 자름) | val을 따로 안 나눴을 때 (수업 CNN, LSTM 노트북) |
 
 수업 노트북 완성 예시에 `validation_split`이 있어도, 문제에서 val을 나누라고 하면 `validation_data`로 바꿉니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-4. 스케일링 규칙 (StandardScaler, MinMaxScaler, 이미지 /255)
 
@@ -1436,6 +1659,8 @@ X_test = sc.transform(X_test.reshape(-1, F)).reshape(X_test.shape)
 # 예측값 복원: (N, H) → (N*H, 1) → inverse → (N, H)
 y_pred_real = scaler.inverse_transform(y_pred.reshape(-1, 1)).reshape(y_pred.shape)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-5. [CNN] 전처리 (스케일링 /255, 원핫 to_categorical, reshape flatten / channel)
 
@@ -1475,6 +1700,8 @@ X_test_cnn = X_test.reshape(-1, 28, 28, 1)
 | 원핫 (노트북 방식) | `(N, 10)` | `categorical_crossentropy` |
 | 정수 그대로 | `(N,)` 또는 `(N, 1)` | `sparse_categorical_crossentropy` |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-6. [CIFAR-10 TensorBoard] 전처리 (스케일링 /255, to_categorical, 라벨 덮어쓰기)
 
 **검색 키워드:** CIFAR 전처리, /255, to_categorical (N,1), 원핫, 라벨 덮어쓰기
@@ -1495,6 +1722,8 @@ print("y_train:", y_train.shape)            # (50000, 10)
 ```
 
 > 주의: 노트북은 `y_train`, `y_test`를 원핫으로 **덮어씁니다**. 이 셀을 두 번 실행하면 `(50000, 10, 10)`이 되어 학습 때 shape 오류가 납니다. 정수 라벨이 다시 필요하면 `y_true = np.argmax(y_test, axis=1)`.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-7. [LSTM 텍스트] ID → 단어로 되돌리기 (get_word_index, decode)
 
@@ -1517,6 +1746,8 @@ def decode_review(ids):
 
 print(decode_review(X_train[0])[:300])               # 첫 리뷰 앞부분
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-8. [LSTM 텍스트] 전처리 (pad_sequences 옵션 정리)
 
@@ -1554,6 +1785,8 @@ print(pad_sequences(demo, maxlen=4, value=-1))                           # 0 대
 
 > `padding="post"`인데 `mask_zero=False`이면 LSTM이 리뷰 뒤의 0을 수십~백여 번 읽고 나서 마지막 hidden state를 냅니다. 그래서 post padding에는 `mask_zero=True`가 짝입니다. mask를 안 쓸 거면 `padding="pre"`가 유리합니다 (실제 단어가 마지막에 위치).
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-9. [Transformer 텍스트] 데이터 준비, 전처리 (IMDB / Reuters pad_sequences)
 
 **검색 키워드:** reuters.load_data, imdb.load_data, NUM_CLASSES, 46 classes, 클래스 분포
@@ -1585,6 +1818,8 @@ print("가장 많은 클래스:", counts.argmax(), counts.max(), "/", len(y_trai
 print("다수 클래스만 찍었을 때 test 정확도:", np.mean(y_test_r == counts.argmax()))
 print("PAD 비율(IMDB):", np.mean(X_train == 0))           # 0이 차지하는 비율 → mask가 중요한 이유
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-10. [ViT 전이학습] 전처리 (ViTImageProcessor, map, to_tf_dataset)
 
@@ -1622,6 +1857,8 @@ print(xb["pixel_values"].shape, yb.shape)        # (16, 3, 224, 224) (16,)
 # 메모리: 1,000장 × 3×224×224 × 4바이트 ≈ 0.6GB. 장수를 늘리면 5-8-3의 on-the-fly 전처리 사용
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-11. [ViT 전이학습] transform(example) (processor를 샘플마다 적용)
 
 **검색 키워드:** transform 함수, processor return_tensors np, datasets map
@@ -1635,6 +1872,8 @@ print(xb["pixel_values"].shape, yb.shape)        # (16, 3, 224, 224) (16,)
 
 `map(transform)`은 반환한 dict를 새 열로 저장합니다. 저장될 때 numpy 배열이 중첩 리스트로 바뀌므로 `to_tf_dataset`에서 `np.stack`으로 다시 배열로 만듭니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-12. [ViT 전이학습] to_tf_dataset(data) (dict 입력 + 정수 라벨)
 
 **검색 키워드:** to_tf_dataset, from_tensor_slices dict, pixel_values 키, shuffle batch prefetch
@@ -1644,6 +1883,8 @@ print(xb["pixel_values"].shape, yb.shape)        # (16, 3, 224, 224) (16,)
 | 인자 | `data`: `map(transform)`이 끝난 HF Dataset |
 | 반환 | `tf.data.Dataset`, 원소 `({"pixel_values": (16, 3, 224, 224)}, (16,))` |
 | 키 이름 | `"pixel_values"`는 `TFViTForImageClassification.call`의 인자 이름. 다르면 오류 |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-13. [IK Transformer] 전처리 (시간 순서 분할, train에만 fit한 StandardScaler)
 
@@ -1668,6 +1909,8 @@ X_test, Y_test = scaler_X.transform(X_test_raw).astype("float32"), scaler_Y.tran
 print(X_train.mean(0).round(3), X_train.std(0).round(3))    # 약 0, 1
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-14. [IK Transformer] 슬라이딩 윈도우 (create_sequences, TIME_STEPS=30)
 
 **검색 키워드:** create_sequences, sliding window, 윈도우 만들기, TIME_STEPS, many-to-one 타깃
@@ -1691,6 +1934,8 @@ print(X_train.shape, Y_train.shape)        # (209971, 30, 6) (209971, 6)
 # 메모리: 209,971 × 30 × 6 × 4바이트 ≈ 151MB (문제 없음)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-15. [IK Transformer] create_sequences(X, Y, time_steps) (many-to-one 윈도우)
 
 **검색 키워드:** create_sequences 설명, 윈도우 개수, N - T + 1
@@ -1712,6 +1957,8 @@ print(xs.shape, ys.shape)          # (3, 3, 2) (3, 1)
 print(xs[0].ravel(), ys[0])        # [0 1 2 3 4 5] [200.]  ← 0~2시점 입력, 2시점 정답
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-16. [시계열 Decoder] Look-back window와 horizon (lookback 96, prediction length 24)
 
 - **Look-back(= context, lookback)**: 예측에 쓰는 과거 길이. 이 실습은 96시간입니다.
@@ -1721,11 +1968,15 @@ print(xs[0].ravel(), ys[0])        # [0 1 2 3 4 5] [200.]  ← 0~2시점 입력,
   - train: 12,194 − 120 + 1 = **12,075**
   - val, test: 2,613 − 120 + 1 = **2,494**
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-17. [시계열 Decoder] Chronological split (시간 순서 분할)과 split별 윈도우
 
 시계열은 `train_test_split`으로 섞으면 미래 정보가 학습에 들어갑니다(정보 누수). 그래서 앞 70%를 train, 다음 15%를 val, 마지막 15%를 test로 **잘라서** 씁니다. 스케일러도 train 구간 통계만 씁니다.
 
 이 노트북은 **분할을 먼저 하고, 각 split 안에서 따로 윈도우를 만듭니다.** 그래서 split 경계를 넘는 윈도우가 처음부터 생기지 않습니다. 반대로 전체 시계열에서 윈도우를 한 번에 다 만든 뒤(`create_all_windows` 방식) **정답 구간이 각 split 안에 완전히 들어가는 윈도우만 골라 쓰는** 방법도 있습니다. 두 방법 모두 누수가 없고, 후자는 val/test 윈도우의 입력 부분이 앞 split 값을 쓸 수 있어 윈도우 수가 조금 더 많습니다. 후자 코드는 [7-11 변형 B](#10-8-시계열-decoder-변형-출제-대비-lookbackhorizon-변경-create_all_windows-분할-seasonal-baseline-등)에 있습니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-18. [시계열 Decoder] Teacher forcing 입력 구성 (decoder input, shifted target)
 
@@ -1774,6 +2025,8 @@ Y[0] = [4. 5. 6.]
 마지막 3개 입력: [3. 4. 5.] → 정답 [4. 5. 6.]
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-19. [시계열 Decoder] 전처리 (chronological split 70/15/15 + train에만 StandardScaler fit)
 
 **사용처:** 모든 시계열 실습 공통. **목적:** 미래 정보 누수 없이 학습/검증/평가 구간을 나누고 표준화합니다.
@@ -1800,6 +2053,8 @@ test_scaled = scaler.transform(test_raw)
 print(scaler.mean_, scaler.scale_)                     # [16.2947] [8.3485]
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-20. [시계열 Decoder] Teacher forcing 윈도우 (create_decoder_sequences)
 
 **사용처:** decoder-only / encoder-decoder 학습 데이터 만들 때. **목적:** 입력을 한 칸 밀린 target과 짝지어 24개 위치를 병렬 학습합니다.
@@ -1822,6 +2077,8 @@ X_test, y_test = create_decoder_sequences(test_scaled, CONTEXT_LEN, PRED_LEN)   
 assert np.allclose(X_train[:, CONTEXT_LEN:, :], y_train[:, :-1, :])
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-21. [시계열 Decoder] (Residual만) residual target 만들기
 
 **사용처:** L19_04b, L19_05, FS 실습. **목적:** 마지막 관측값에서의 변화량을 target으로 바꿉니다.
@@ -1838,6 +2095,8 @@ y_test_res = y_test - test_base
 print('|direct| 평균  :', np.abs(y_train).mean())       # 0.78 (직접 계산)
 print('|residual| 평균:', np.abs(y_train_res).mean())   # 0.26 → 학습할 범위가 훨씬 작음
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-22. [시계열 Enc-Dec] 전처리 (chronological split + scaler 2개)
 
@@ -1865,6 +2124,8 @@ aux_train, aux_val, aux_test = (aux_scaler.transform(aux[:train_end]),
 
 참고: 노트북은 `fit_transform`/`transform`을 줄마다 따로 씁니다. 위 코드는 같은 결과를 짧게 쓴 것입니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-23. [시계열 Enc-Dec] 윈도우 생성 (create_sequences: X_enc, X_dec, Y, Y_res)
 
 **사용처:** 셀 4. **목적:** 같은 시작점 i에서 encoder 입력(과거 보조변수 96), decoder 입력(OT 119), 절대값 정답, residual 정답을 함께 만듭니다.
@@ -1890,6 +2151,8 @@ X_enc_test, X_dec_test, y_test, y_test_res = create_sequences(aux_test, ot_test,
 print(X_enc_train.shape, X_dec_train.shape, y_train_res.shape)   # (12075, 96, 6) (12075, 119, 1) (12075, 24, 1)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-24. [시계열 Patch] 윈도우 + residual target (create_windows)
 
 **사용처:** 셀 4. **목적:** 과거 96 / 미래 24 / 채널별 residual. `past[-1]`이 `(C,)`라 `future − baseline`이 채널별로 브로드캐스팅됩니다.
@@ -1908,6 +2171,8 @@ X_train, y_train, y_train_res = create_windows(train_scaled, LOOKBACK, PRED_LEN)
 X_val, y_val, y_val_res = create_windows(val_scaled, LOOKBACK, PRED_LEN)
 X_test, y_test, y_test_res = create_windows(test_scaled, LOOKBACK, PRED_LEN)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-25. [시계열 Patch] Patching (create_patches / create_multivariate_patches)
 
@@ -1938,6 +2203,8 @@ def create_patches_fast(X, patch_len=16, stride=8):    # X: (B, T, 1) → (B, N,
     return win[:, ::stride, :].astype('float32')       # 시작점을 stride 간격으로 골라냄 → (B, 11, 16)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-26. [시계열 Patch] Channel Independence 변환 (to_channel_independent_inputs)
 
 **사용처:** FS2/FS3 셀 6. **목적:** 채널 축을 배치 축에 합쳐 "채널 1개짜리 시퀀스 B·C개"로 만듭니다. 모델은 채널 개수를 모르고, 모든 채널이 **같은 가중치**를 씁니다.
@@ -1954,9 +2221,13 @@ X_train_ci, y_train_ci = to_channel_independent_inputs(X_train_patch, y_train_re
 
 `y_res`를 transpose 없이 바로 reshape하면 X와 y의 짝이 어긋납니다(실행 확인: 결과가 다름). X는 `(B, C, ...)` 순서이므로 y도 `(B, C, H)`로 바꾼 뒤 reshape해야 행 `b·C + c`가 같은 (샘플 b, 채널 c)를 가리킵니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-27. [시계열 Patch] RevIN 정규화 (apply_revin)
 
 **사용처:** FS3 셀 5. **목적:** 윈도우마다 수준(level)과 크기(scale)가 다른 것을 없애고, 예측 후 되돌립니다. 코드는 [9-7-4](#4-31-시계열-patch-revin-apply_revin과-역변환-reversible-instance-normalization).
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-28. [시계열 Patch] create_patches (단변량 patch)
 
@@ -1965,10 +2236,14 @@ X_train_ci, y_train_ci = to_channel_independent_inputs(X_train_patch, y_train_re
 - patch k = X[:, 8k : 8k + 16, 0], k = 0 … 10
 - 공식: N = ⌊(L − P) / S⌋ + 1. 나누어떨어지지 않으면 뒤쪽 일부 step이 어느 patch에도 안 들어갑니다(예: L=96, P=16, S=12이면 N=7, 마지막 patch 끝 = 72+16 = 88 → 88~95가 빠짐).
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-29. [시계열 Patch] create_multivariate_patches (채널별 patch)
 
 - 인자: `X (B, T, C)` → 반환 `(B, C, N, P)` = `(B, 7, 11, 16)`
 - 채널마다 `create_patches`를 하고 채널 축(axis=1)으로 쌓은 것과 같습니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-30. [시계열 Patch] to_channel_independent_inputs (Channel Independence)
 
@@ -1991,6 +2266,8 @@ print(np.allclose(back, yr))                           # True: 원래 (B, H, C)�
 print(np.allclose(X_ci[1 * C + 2], Xp[1, 2]))          # True: 행 b·C + c = 샘플 b의 채널 c
 print(np.allclose(yr.reshape(B * C, H), y_ci))         # False: transpose 없이 reshape하면 짝이 틀림
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-31. [시계열 Patch] RevIN (apply_revin과 역변환, Reversible Instance Normalization)
 
@@ -2030,6 +2307,8 @@ print(y_norm[..., 0].round(3))                         # [[2.449], [2.449]]
 y_back = y_norm * std + mean                           # RevIN⁻¹
 print(y_back[..., 0])                                  # [[16.], [103.]] 원래 값 복원
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-32. [I-JEPA] 이미지 patch 분할 (patchify, tf.image.extract_patches)
 
@@ -2079,6 +2358,8 @@ def patchify_numpy(images, patch=4):
 # 검산: tf 결과와 같은지
 # np.allclose(patchify_numpy(x_train[:4]), patchify(tf.convert_to_tensor(x_train[:4])).numpy())  → True
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-33. [I-JEPA] 마스크 블록 샘플링 (I-JEPA context/target mask)
 
@@ -2148,6 +2429,8 @@ _, target_example = sample_block_indices()
 visualize_mask(x_train[0], target_example)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-34. [VAE] 데이터 준비와 전처리 (MNIST [0,1] 스케일, 채널 추가)
 
 **사용처:** 모델 만들기 전. **목적:** decoder가 sigmoid(0~1)를 내고 BCE로 비교하므로 입력도 0~1이어야 합니다. Dense 모델이지만 `Input(shape=(28,28,1))`에 맞추려고 채널 축을 붙입니다.
@@ -2172,6 +2455,8 @@ plt.tight_layout()
 plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 4-35. [GAN] 데이터 준비와 전처리 ([-1, 1] 스케일, tf.data 파이프라인)
 
 **사용처:** 모델 정의 전. **목적:** G 출력이 tanh(-1~1)이므로 진짜 이미지도 같은 범위여야 D가 "범위" 차이로 구별하지 못합니다. 직접 쓰는 학습 루프라 `tf.data`로 배치를 만듭니다.
@@ -2192,9 +2477,13 @@ train_dataset = (
 print("steps/epoch:", len(train_dataset))           # 234
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 5. 모델 만들기 (출력층, CNN, RNN, Transformer, 생성 모델, 사전학습 모델)
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-1. 출력층, 손실, 라벨 짝 표 (sigmoid, softmax, sparse, mse)
 
@@ -2208,6 +2497,8 @@ print("steps/epoch:", len(train_dataset))           # 234
 | 회귀 k개 (관절 6개, 미래 24시점) | (N, k) | `Dense(k)` | `'mse'` | `['mae']` | 그대로 |
 | 시퀀스 출력 (시점마다 값) | (N, T, 1) | 시퀀스 출력 뒤 `Dense(1)` | `'mse'` | `['mae']` | 그대로 |
 | 이미지 복원 (0~1) | 입력과 같음 | `sigmoid` | `'binary_crossentropy'` 또는 `'mse'` | | |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-2. [CNN] 모델 정의: FC baseline (Dense 784→512→10)
 
@@ -2229,6 +2520,8 @@ model.summary()                          # 401,920 + 5,130 = 407,050 params
 ```
 
 > 참고: 입력을 `(28, 28)` 그대로 두고 `Sequential([Input(shape=(28, 28)), Flatten(), Dense(512, ...)...])` 처럼 모델 안에서 펼쳐도 같습니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-3. [CNN] 모델 정의: Basic CNN (Conv2D, BatchNormalization, ReLU, MaxPooling2D)
 
@@ -2267,6 +2560,8 @@ model.summary()                                    # Trainable params: 1,200,074
 ```
 
 **왜 Conv → BN → ReLU 순서인가:** Conv 출력(선형)을 BN으로 정규화한 뒤 비선형 ReLU를 거칩니다. 그래서 Conv에 `activation`을 주지 않고 `ReLU()` 층을 따로 둡니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-4. [CNN] 모델 정의: Deeper CNN (padding same, use_bias False, 3 conv + 2 pool)
 
@@ -2307,6 +2602,8 @@ model.compile(optimizer="adam", loss="categorical_crossentropy", metrics=["accur
 ```
 
 **왜 BN 앞의 conv bias가 필요 없나:** BN은 y = γ×(x − μ)/√(σ² + ε) + β 입니다. conv 출력에 상수 b를 더해도 평균 μ에 b가 그대로 더해져 (x + b − (μ + b)) 로 상쇄됩니다. 이동은 β가 대신 맡습니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-5. [CNN] 핵심 블록 직접 구현 (Conv-BN-ReLU, Residual block, Inception module, helper functions)
 
@@ -2497,6 +2794,8 @@ def show_incorrect(model, X, y_true, class_names=None, n=20, seed=42):
 # 사용 예: plot_history(history, "Deeper CNN"); show_incorrect(model, X_test, y_test)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-6. [CNN] 전이학습 단계별 코드 (tf.data resize, GlobalAveragePooling2D, 동결 freeze, 미세조정 fine-tuning)
 
 **검색 키워드:** 전이학습 단계별, resize, preprocess_input, 동결 확인, trainable_weights, fine-tune, 재컴파일, initial_epoch, training=False
@@ -2627,6 +2926,8 @@ for l in base.layers[-5:]:
     print(l.name, l.trainable)                  # 뒤쪽 층 상태
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-7. [CIFAR-10 TensorBoard] 모델 정의 (Conv-BN-ReLU ×2 블록, Dropout 0.25 / 0.5)
 
 **검색 키워드:** CIFAR CNN, VGG 스타일, Conv 두 번 쌓기, Dropout 0.25, Dropout 0.5, 32 32 64 64
@@ -2680,6 +2981,8 @@ model.summary()
 | Flatten 크기 | 6272 | 4096 |
 | ReduceLROnPlateau | 있음 | 없음 (TensorBoard 사용) |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-8. [LSTM 텍스트] 모델 정의 (Embedding + LSTM + Dense)
 
 **검색 키워드:** Sequential LSTM, Embedding mask_zero, LSTM(32), Dense sigmoid
@@ -2700,6 +3003,8 @@ lstm_model = Sequential([
 ])
 lstm_model.summary()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-9. [LSTM 텍스트] Embedding = 원핫 × E = 행 조회 (Embedding lookup, TextVectorization)
 
@@ -2737,6 +3042,8 @@ print(np.allclose(emb_out, manual), np.allclose(emb_out, lookup))   # True True
 # '최고가'(ID 2)가 두 번 나오면 두 위치의 벡터가 완전히 같음 (위치 정보 없음)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-10. [Transformer 텍스트] 모델 정의 (TokenAndPositionEmbedding → TransformerEncoder → MaskedGlobalMaxPooling1D)
 
 **검색 키워드:** build_classifier, Functional API Transformer, num_classes 분기, sigmoid softmax 분기
@@ -2749,6 +3056,8 @@ imdb_model = build_classifier(num_classes=2)              # Dense(1, sigmoid)
 reuters_model = build_classifier(num_classes=46)          # Dense(46, softmax)
 print(imdb_model.output_shape, reuters_model.output_shape) # (None, 1) (None, 46)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-11. [Transformer 텍스트] TokenAndPositionEmbedding (토큰 + 학습형 위치 임베딩, compute_mask)
 
@@ -2780,6 +3089,8 @@ o2 = emb(toy2).numpy()
 print(np.allclose(o2[0, 0], o2[0, 1]))                         # False (위치 벡터가 다르게 더해짐)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-12. [Transformer 텍스트] TransformerEncoder (MHSA + FFN, Post-LN, attention_mask)
 
 **검색 키워드:** TransformerEncoder, MultiHeadAttention key_dim, attention_mask expand_dims, Add & Norm, residual, Post-LN, FFN
@@ -2810,6 +3121,8 @@ print(scores.shape)                                            # (2, 2, 6, 6) = 
 print(np.round(keras.ops.convert_to_numpy(scores)[1, 0], 3))   # 둘째 샘플: key 1~5열(PAD)은 0
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-13. [Transformer 텍스트] MaskedGlobalMaxPooling1D (PAD를 −1e9로 바꾼 뒤 최대값)
 
 **검색 키워드:** MaskedGlobalMaxPooling1D, masked max pooling, keras.ops.where, -1e9, 풀링
@@ -2827,6 +3140,8 @@ mm = keras.ops.convert_to_tensor(np.array([[True, True, False]]))               
 print(pool(xx, mask=mm))      # [[3. -2.]]  ← PAD의 100이 무시됨
 print(pool(xx))               # [[100. 100.]] ← mask가 없으면 PAD 값이 뽑힘
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-14. [ViT 전이학습] 모델 정의 (from_pretrained, num_labels, ignore_mismatched_sizes)
 
@@ -2849,6 +3164,8 @@ print(model.config.num_labels, model.config.hidden_size, model.config.num_hidden
       model.config.num_attention_heads, model.config.patch_size, model.config.image_size)
 # 10 768 12 12 16 224
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-15. [ViT 전이학습] ViT 내부 (patch embedding, CLS, position, encoder) 와 Keras로 직접 구현
 
@@ -2927,6 +3244,8 @@ print("scratch ViT test acc:", vit.evaluate(x_test, y_test, verbose=0)[1])
 # 사전학습 없이 작은 ViT는 CIFAR-10에서 CNN보다 낮게 나오는 것이 보통 (inductive bias 부족)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-16. [IK Transformer] 모델 정의 (Dense projection → PE → Encoder×2 → last token → head)
 
 **검색 키워드:** IK 모델 정의, Dense projection, Lambda last token, regression head
@@ -2947,6 +3266,8 @@ x = layers.Dropout(0.1)(x)
 outputs = layers.Dense(6)(x)
 model = keras.Model(inputs, outputs)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-17. [IK Transformer] SinusoidalPositionalEncoding(max_len, embed_dim)
 
@@ -2973,6 +3294,8 @@ plt.imshow(pe, aspect="auto", cmap="RdBu"); plt.xlabel("dimension"); plt.ylabel(
 plt.colorbar(); plt.title("Sinusoidal PE (30 × 64)"); plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-18. [IK Transformer] TransformerEncoder (IK 버전, mask 없음)
 
 **검색 키워드:** IK TransformerEncoder, dense1 dense2 FFN, mask 없는 encoder
@@ -2988,6 +3311,8 @@ plt.colorbar(); plt.title("Sinusoidal PE (30 × 64)"); plt.show()
 - 수식: x = LN(X + Drop(MHA(X, X))),  y = LN(x + Drop(W₂ ReLU(W₁x + b₁) + b₂))
 - 파라미터 (블록 하나, 계산값): MHA 16,640 (Q, K, V 각 64·4·16 + 4·16 = 4,160, 출력 4·16·64 + 64 = 4,160) + FFN 16,576 (64·128+128 = 8,320, 128·64+64 = 8,256) + LN 256 = **33,472**
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-19. [IK Transformer] 마지막 토큰 꺼내기 (Lambda x[:, -1, :])
 
 **검색 키워드:** last token, Lambda 마지막 시점, x[:, -1, :], many-to-one
@@ -3002,6 +3327,8 @@ class LastToken(layers.Layer):
         return inputs[:, -1, :]          # (B, T, d) → (B, d)
 # x = LastToken()(x)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-20. [시계열 Decoder] Causal mask (use_causal_mask=True, 하삼각 마스크)
 
@@ -3049,6 +3376,8 @@ print(np.round(w, 3))                                  # 위쪽 삼각형이 전
  [0.096 0.426 0.056 0.154 0.268]]
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-21. [시계열 Decoder] 모델 정의 (projection → learned PE → DecoderBlock × 2 → Dense(1) → 마지막 24)
 
 **사용처:** 셀 7/8. **목적:** backbone(119 출력, 추론용)과 model(24 출력, 학습용)을 **같은 레이어로** 만듭니다. 두 모델은 가중치를 공유하므로 model을 학습하면 backbone도 학습됩니다.
@@ -3075,6 +3404,8 @@ model.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-4), loss='mse', m
 model.summary()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-22. [시계열 Decoder] LearnedPositionalEmbedding (학습되는 위치 임베딩)
 
 - 인자: `max_len`(위치 개수, 여기서 119), `embed_dim`(64)
@@ -3096,6 +3427,8 @@ class LearnedPositionalEmbedding(layers.Layer):
         positions = keras.ops.arange(0, keras.ops.shape(inputs)[1], 1)   # (T,) = 0..T-1
         return inputs + self.position_embedding(positions)              # (T, D)를 배치 축으로 브로드캐스팅
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-23. [시계열 Decoder] DecoderBlock (causal self-attention + FFN, Post-LN)
 
@@ -3132,6 +3465,8 @@ class DecoderBlock(layers.Layer):
         ffn_output = self.dense2(self.dense1(x))
         return self.norm2(x + self.dropout2(ffn_output, training=training))
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-24. [시계열 Decoder] causal mask를 직접 만들어 넘기기 (attention_mask, tril)
 
@@ -3191,6 +3526,8 @@ print('위치 0~99 최대 차이  :', np.abs(o0[:100] - o1[:100]).max())    # 0 
 print('위치 100~ 최대 차이  :', np.abs(o0[100:] - o1[100:]).max())    # 0 보다 큼
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-25. [시계열 Enc-Dec] 모델 정의 (Encoder 스택 + Decoder 스택 + residual head)
 
 **사용처:** 셀 8. **목적:** 입력 2개짜리 Functional 모델. 레이어 객체를 변수에 저장해 두어야 셀 10에서 inference 모델을 만들 때 재사용할 수 있습니다.
@@ -3225,6 +3562,8 @@ model = keras.Model([encoder_inputs, decoder_inputs], forecast_residuals,
 model.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-4), loss='mse', metrics=['mae'])
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-26. [시계열 Enc-Dec] EncoderBlock (마스크 없는 self-attention + FFN)
 
 - 인자: `embed_dim=64`, `num_heads=4`, `ff_dim=128`, `dropout=0.1`
@@ -3232,6 +3571,8 @@ model.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-4), loss='mse', m
 - 수식: H = LN(X + Drop(MHA(X, X))), Y = LN(H + Drop(FFN(H)))
 - 7장 DecoderBlock과 차이: `use_causal_mask` 없음 (모든 시점을 양방향으로 봄)
 - 파라미터 33,472
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-27. [시계열 Enc-Dec] DecoderBlock (causal self-attention → cross-attention → FFN, LayerNorm 3개)
 
@@ -3244,6 +3585,8 @@ model.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-4), loss='mse', m
   - cross-attention 가중치: softmax(Q·Kᵀ/√16), shape (B, 4, 119, 96). 행 i는 "decoder 위치 i가 보조변수 96시점 각각을 얼마나 참고하는지"
 - 파라미터: MHA 2개 33,280 + FFN 16,576 + LN 3개 384 = **50,240**
 - Keras `MultiHeadAttention`의 인자 순서는 `(query, value, key=None)`입니다. 노트북은 `query=`, `value=`, `key=`를 이름으로 줘서 헷갈리지 않게 했습니다. key를 생략하면 key = value.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-28. [시계열 Patch] 모델 정의, 학습
 
@@ -3268,6 +3611,8 @@ history = model.fit(X_train_ci, y_train_ci, validation_data=(X_val_ci, y_val_ci)
 # FS1: model.fit(X_train_patch, y_train_res[..., 0], validation_data=(X_val_patch, y_val_res[..., 0]), batch_size=64, ...)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-29. [시계열 Patch] TransformerEncoder (patch token용, 마스크 없음)
 
 - 인자: `embed_dim=64`, `num_heads=4`, `ff_dim=128`, `dropout=0.1`
@@ -3275,6 +3620,8 @@ history = model.fit(X_train_ci, y_train_ci, validation_data=(X_val_ci, y_val_ci)
 - 수식: H = LN(X + Drop(MHA(X, X))), Y = LN(H + Drop(W₂·ReLU(W₁H + b₁) + b₂))
 - 파라미터 33,472
 - 7장 DecoderBlock과 같은 구조에서 `use_causal_mask`만 뺀 것입니다. Patch 모델의 입력은 전부 과거라 양방향 attention이어도 누수가 없습니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-30. [I-JEPA] 모델 정의 (TransformerBlock, PatchTransformerEncoder, JEPAPredictor)
 
@@ -3375,6 +3722,8 @@ print("Online encoder params:", online_encoder.count_params())
 print("Predictor params:", predictor.count_params())
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-31. [VAE] 모델 정의 (Sampling, Encoder, Decoder)
 
 **사용처:** 데이터 준비 다음. **목적:** encoder는 z 한 점이 아니라 분포의 파라미터 (μ, log σ²)를 내고, Sampling 레이어가 z를 뽑습니다. decoder는 z를 이미지로 되돌립니다.
@@ -3406,6 +3755,8 @@ decoder_outputs = layers.Reshape((28, 28, 1))(x)
 decoder = keras.Model(latent_inputs, decoder_outputs, name="decoder")
 decoder.summary()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-32. [VAE] Sampling 레이어 (reparameterization trick)
 
@@ -3448,6 +3799,8 @@ class Sampling(layers.Layer):
         epsilon = keras.random.normal(shape=(batch, dim), seed=self.seed_generator)
         return z_mean + ops.exp(0.5 * z_log_var) * epsilon
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-33. [GAN] 모델 정의 (Generator, Discriminator)
 
@@ -3498,6 +3851,8 @@ for i in range(16):
 plt.suptitle("Before Training"); plt.tight_layout(); plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-34. [GAN] ProGAN 모델 불러오기 (TensorFlow Hub, hub.KerasLayer)
 
 **검색 키워드:** ProGAN 로드, ProGAN 생성 함수, seed별 생성, ProGAN 보간 그리기
@@ -3518,6 +3873,8 @@ test = module(tf.random.normal([2, latent_dim]))
 print(test.shape, test.dtype)                                         # (2, 128, 128, 3) float32
 print("min/max:", float(tf.reduce_min(test)), float(tf.reduce_max(test)))   # 대략 0 ~ 1
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-35. [VQ-VAE] Encoder / Decoder 정의 (Conv2D stride 2, Conv2DTranspose)
 
@@ -3551,6 +3908,8 @@ Conv2D           출력 = ceil(입력 / stride)         28 → 14 → 7
 Conv2DTranspose  출력 = 입력 × stride               7 → 14 → 28
 (padding="valid": Conv 출력 = floor((입력 − k) / s) + 1, ConvT 출력 = (입력 − 1)·s + k)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-36. [VQ-VAE] Vector Quantizer (codebook, nearest neighbor, VQ 손실, straight-through)
 
@@ -3644,6 +4003,8 @@ print(idx)    # [[[1 2]]]  (0.9,0.8)은 (1,1)에, (−0.7,1.5)는 (−1,2)에 �
 print(zq)     # [[[[ 1.  1.] [-1.  2.]]]]
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 5-37. [VQ-VAE] 핵심 함수, 클래스 정리 (인자, 반환 shape)
 
 **검색 키워드:** 함수 표, VectorQuantizer 인자, decode_token_maps 반환
@@ -3658,9 +4019,13 @@ print(zq)     # [[[[ 1.  1.] [-1.  2.]]]]
 | `.call(z_e)` | (B, H, W, D) | (B, H, W, D) (z_q_st) | `add_loss(codebook + β·commitment)`, STE |
 | `decode_token_maps(token_maps)` | (N, 7, 7) int | (N, 28, 28, 1) numpy | lookup → `decoder.predict` |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 6. 컴파일, 학습 (콜백, TensorBoard, custom train_step)
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-1. [CNN] 컴파일, 학습 (EarlyStopping, ModelCheckpoint, ReduceLROnPlateau, validation_split)
 
@@ -3703,6 +4068,8 @@ print("best epoch:", best_epoch, "best val_loss:", min(history.history["val_loss
 | Deeper CNN | 128 | 8 (PDF 21쪽은 5) | factor 0.5, patience 3 (PDF는 2), min_lr 1e-5 | `mnist_cnn2_best.keras` |
 
 > 노트북 설명: "원본 notebook에서는 training에서 `reduce_lr`을 사용하지만 앞선 셀에서 정의되지 않은 경우가 있었습니다." 그래서 4.3 셀에서 `reduce_lr`을 먼저 정의합니다. 이 셀을 건너뛰면 `NameError: name 'reduce_lr' is not defined`.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-2. [CIFAR-10 TensorBoard] TensorBoard 콜백 (log_dir timestamp, histogram_freq, EarlyStopping, ModelCheckpoint)
 
@@ -3749,6 +4116,8 @@ print("TensorBoard log directory:", log_dir)
 | `write_images` | False | 가중치를 이미지로 기록 |
 | `update_freq` | `"epoch"` | `"batch"` 또는 정수 N이면 N batch마다 기록 (더 촘촘한 곡선) |
 | `profile_batch` | 0 | 성능 프로파일링할 batch 범위 (예: `(10, 20)`) |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-3. [CIFAR-10 TensorBoard] 학습, 평가 (fit with callbacks, evaluate)
 
@@ -3803,6 +4172,8 @@ plt.show()
 print(classification_report(y_true, y_pred, target_names=class_names, digits=3))
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 6-4. [CIFAR-10 TensorBoard] TensorBoard 실행과 탭 읽기 (%load_ext tensorboard, Scalars, Graphs, Histograms, Time Series)
 
 **검색 키워드:** %load_ext tensorboard, %tensorboard --logdir, reload_ext, Scalars, Graphs, Distributions, Histograms, Time Series, Smoothing, epoch_loss, epoch_accuracy, epoch_learning_rate
@@ -3838,6 +4209,8 @@ print(classification_report(y_true, y_pred, target_names=class_names, digits=3))
 - 왼쪽 **Runs**에서 run을 체크/해제해 비교합니다. 폴더 이름 `20261202-153012/train`이 run 이름입니다.
 - **Smoothing**은 곡선을 부드럽게 보여 주는 표시 설정일 뿐, 실제 값은 연한 선입니다.
 - 과적합 시점: Scalars의 `epoch_loss`에서 validation 곡선이 최저점을 찍고 다시 오르기 시작하는 epoch.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-5. [CIFAR-10 TensorBoard] 핵심 함수 직접 구현 (run 이름 붙이기, 여러 run 비교, tf.summary, 로그 파일 읽기)
 
@@ -3962,6 +4335,8 @@ from google.colab import files
 files.download("logs.zip")      # 내 컴퓨터로 받기 → 로컬에서 tensorboard --logdir logs/fit
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 6-6. [LSTM 텍스트] 컴파일, 학습 (compile, EarlyStopping, fit)
 
 **검색 키워드:** binary_crossentropy, adam, EarlyStopping patience 2, validation_split 0.2, batch_size 128
@@ -3984,6 +4359,8 @@ print("돈 epoch 수:", len(history_lstm.history["loss"]))
 print("best epoch:", int(np.argmin(history_lstm.history["val_loss"])) + 1)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 6-7. [Transformer 텍스트] 컴파일, 학습 (binary vs sparse categorical)
 
 **검색 키워드:** Transformer compile, binary_crossentropy, sparse_categorical_crossentropy, EarlyStopping
@@ -4003,6 +4380,8 @@ imdb_history = compile_and_fit(imdb_model, X_train, y_train, binary=True)
 reuters_history = compile_and_fit(reuters_model, X_train_r, y_train_r, binary=False)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 6-8. [ViT 전이학습] 컴파일, 학습 (from_logits=True, lr 5e-5)
 
 **검색 키워드:** ViT compile, SparseCategoricalCrossentropy from_logits, Adam 5e-5, fine-tuning 학습
@@ -4017,6 +4396,8 @@ history = model.fit(train_tfds, validation_data=val_tfds, epochs=3)
 model.summary()      # vit (TFViTMainLayer) 약 85.8M, classifier 7,690
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 6-9. [IK Transformer] 컴파일, 학습 (mse, Adam 1e-4, patience 10)
 
 **검색 키워드:** IK compile, mse mae, Adam 1e-4, EarlyStopping patience 10, validation_data
@@ -4029,6 +4410,8 @@ history = model.fit(X_train, Y_train, validation_data=(X_val, Y_val),
 print("돈 epoch:", len(history.history["loss"]),
       "best epoch:", int(np.argmin(history.history["val_loss"])) + 1)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-10. [시계열 Decoder] 컴파일, 학습 (teacher forcing, EarlyStopping)
 
@@ -4052,6 +4435,8 @@ plt.xlabel('Epoch'); plt.ylabel('MSE'); plt.title('Learning Curve')
 plt.legend(); plt.grid(True); plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 6-11. [시계열 Enc-Dec] 컴파일, 학습 (입력 리스트 [X_enc, X_dec])
 
 ```python
@@ -4060,6 +4445,8 @@ history = model.fit([X_enc_train, X_dec_train], y_train_res,
                     validation_data=([X_enc_val, X_dec_val], y_val_res),
                     epochs=100, batch_size=64, shuffle=False, callbacks=[early_stopping], verbose=1)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-12. [I-JEPA] 손실과 EMA (latent loss, stop_gradient, EMA target update)
 
@@ -4117,6 +4504,8 @@ loss = np.mean((p - t) ** 2)
 cos = np.mean(np.sum(p * t, axis=-1))
 print(loss, (2 - 2 * cos) / 64)    # 두 값이 같음
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-13. [I-JEPA] 사전학습 루프 (GradientTape, custom training loop)
 
@@ -4183,6 +4572,8 @@ def train_step(images, context_indices, target_indices):
 # loss, cosine = train_step(images, tf.constant(context_indices), tf.constant(target_indices))
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 6-14. [VAE] VAE 클래스, 컴파일, 학습 (custom train_step, fit)
 
 **사용처:** encoder, decoder가 준비된 뒤. **목적:** VAE 손실은 입력(x)과 encoder 중간 출력(μ, log σ²)이 모두 필요해서 `compile(loss=...)`로는 못 씁니다. 그래서 `train_step`을 직접 씁니다. 클래스 본문은 12-2 셀 7과 같으므로 여기서는 생략하지 않고 [12-4-2](#6-15-vae-vae-클래스-custom-train_step-test_step)에 설명과 함께 다시 실었습니다.
@@ -4201,6 +4592,8 @@ print(history.history.keys())
 # dict_keys(['kl_loss', 'reconstruction_loss', 'total_loss',
 #            'val_kl_loss', 'val_reconstruction_loss', 'val_total_loss'])  (순서는 버전마다 다를 수 있음)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-15. [VAE] VAE 클래스 (custom train_step, test_step)
 
@@ -4281,6 +4674,8 @@ class VAE(keras.Model):
 
 **`test_step`은 2, 6, 7이 없습니다** (기울기 계산, 업데이트 없음). `training=False`로 부르지만 이 모델에는 Dropout, BN이 없어 결과 차이는 없습니다. Sampling은 test_step에서도 무작위 z를 씁니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 6-16. [GAN] 손실, 옵티마이저, train_step (alternating training)
 
 **사용처:** 모델 다음. **목적:** G와 D가 서로 다른 손실을 최소화하므로 `compile/fit`이 아닌 직접 만든 step 함수로 두 모델을 각각 업데이트합니다.
@@ -4315,6 +4710,8 @@ def train_step(real_images):
     discriminator_optimizer.apply_gradients(zip(disc_gradients, discriminator.trainable_variables))
     return gen_loss, disc_loss
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-17. [GAN] 학습 루프 (epoch 루프, fixed_noise로 진행 관찰)
 
@@ -4355,6 +4752,8 @@ start = time.time()
 print(f"epoch time: {time.time() - start:.1f}s")
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 6-18. [GAN] train_step 구조 (GradientTape 두 개)
 
 | 순서 | 코드 | 의미 |
@@ -4371,6 +4770,8 @@ print(f"epoch time: {time.time() - start:.1f}s")
 - G 손실의 기울기는 D를 **통과해서** G까지 옵니다 (fake_logits = D(G(z))). 그래도 D 가중치는 6에서 미분 대상에 없어서 G 업데이트 때 바뀌지 않습니다.
 - 노트북은 한 step 안에서 같은 fake로 G와 D를 **동시에** 업데이트합니다. 강의 그림처럼 "D 먼저, 그다음 G" 순서로 나누는 버전은 13-8-6.
 - `@tf.function`: 첫 호출 때 그래프로 변환(trace)해 이후 빠르게 실행합니다. 입력 shape가 바뀌면 다시 trace하므로 `drop_remainder=True`로 배치 크기를 고정했습니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-19. [VQ-VAE] VQ-VAE 연결, 컴파일, 학습, 학습 곡선 (functional model, add_loss, fit)
 
@@ -4410,9 +4811,13 @@ psnr = 10 * np.log10(1.0 / pure_mse)                                # pixel 범�
 print(f"PSNR ≈ {psnr:.2f} dB")
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 7. 평가, 예측, 추론
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-1. [CNN] 평가, 학습곡선 (evaluate, learning curve, accuracy curve)
 
@@ -4453,6 +4858,8 @@ plt.tight_layout(); plt.show()
 | train, val 둘 다 계속 감소 | 아직 학습 중 (epoch 늘려도 됨) |
 | train은 감소, val은 최저점 후 상승 | 그 최저점부터 **과적합** (EarlyStopping이 그 지점 가중치 복원) |
 | val loss가 train보다 낮음 | Dropout이 학습 때만 켜져서 생길 수 있음 (이상 아님) |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-2. [CNN] 오분류 샘플 확인 (error analysis, incorrect predictions, 4x5 grid)
 
@@ -4507,6 +4914,8 @@ worst = incorrect_indices[np.argsort(conf[incorrect_indices])[::-1][:10]]
 print("확신하고 틀린 인덱스:", worst)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-3. [LSTM 텍스트] 평가, 시각화, 단일 예측 (evaluate, learning curve, predict)
 
 **검색 키워드:** evaluate, Test accuracy, 학습곡선, 단일 리뷰 예측, predict 확률
@@ -4538,6 +4947,8 @@ print(confusion_matrix(y_test, pred))                   # 행=실제, 열=예측
 print(classification_report(y_test, pred, target_names=["Negative", "Positive"]))
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-4. [Transformer 텍스트] 평가, 시각화 (evaluate, 두 학습곡선 나란히, 예측)
 
 **검색 키워드:** Transformer 평가, IMDB Reuters 학습곡선, argmax 예측, Test Accuracy
@@ -4563,6 +4974,8 @@ p_reu = reuters_model.predict(X_test_r[:5], verbose=0)                 # (5, 46)
 print(np.argmax(p_reu, axis=1), y_test_r[:5])
 print("확률 합 = 1:", p_reu.sum(axis=1))
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-5. [ViT 전이학습] 평가, 시각화, 예측 이미지 (evaluate, logits → argmax)
 
@@ -4602,6 +5015,8 @@ for i, ax in enumerate(axes):
 plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-6. [IK Transformer] 평가, 시각화 (inverse_transform, 관절별 MAE, 6개 관절 그래프)
 
 **검색 키워드:** inverse_transform 관절각, 관절별 MAE, joint MAE 막대그래프, 6개 관절 예측 그래프
@@ -4637,6 +5052,8 @@ lo, hi = Y_true[:, 0].min(), Y_true[:, 0].max()
 plt.plot([lo, hi], [lo, hi], "r--"); plt.xlabel("True q1"); plt.ylabel("Pred q1"); plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-7. [시계열 Decoder] 자기회귀 추론 (autoregressive inference)과 exposure bias
 
 - 추론(test) 때는 미래 정답을 모릅니다. 그래서
@@ -4647,6 +5064,8 @@ plt.plot([lo, hi], [lo, hi], "r--"); plt.xlabel("True q1"); plt.ylabel("Pred q1"
 - 0으로 채운 뒤쪽 칸은 causal mask 때문에 **앞쪽 위치의 출력에 영향을 주지 않습니다.** 그래서 아직 모르는 칸을 0으로 두어도 됩니다.
 - **Exposure bias**: 학습 때는 항상 정답을 입력으로 받았는데, 추론 때는 자기 예측(오차 포함)을 입력으로 받습니다. 첫 예측의 오차가 다음 입력이 되고, 그 오차가 다시 쌓여 **뒤로 갈수록 오차가 커지고(error accumulation) 예측이 한쪽으로 흘러갑니다(drift).**
 - 교안 Discussion: "Exposure bias leads to autoregressive error accumulation. Residual prediction substantially reduces prediction drift."
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-8. [시계열 Decoder] 자기회귀 추론 (autoregressive inference, 24 step 반복)
 
@@ -4665,6 +5084,8 @@ for start in range(0, len(X_test), EVAL_BATCH_SIZE):
 y_pred_ar = np.concatenate(pred_batches, axis=0)       # (2494, 24)
 print(f'Autoregressive evaluation time: {time.perf_counter() - start_time:.2f} s')
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-9. [시계열 Decoder] 평가 (표준화 단위 + °C, Last-Value baseline)
 
@@ -4686,6 +5107,8 @@ for name, pred in [('Transformer', y_pred_ar), ('Last Value', last_value_pred)]:
           'MSE(°C²) %.4f' % mean_squared_error(to_real(y_test_2d).ravel(), to_real(pred).ravel()),
           'MAE(°C) %.4f' % mean_absolute_error(to_real(y_test_2d).ravel(), to_real(pred).ravel()))
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-10. [시계열 Decoder] autoregressive_forecast_batch (Direct, tf.function 버전)
 
@@ -4715,6 +5138,8 @@ def autoregressive_forecast_batch(past_batch):
                                 buffer[:, input_position + 1:, :]], axis=1)
     return tf.concat(predictions, axis=1)                                         # (B, 24, 1)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-11. [시계열 Decoder] autoregressive_residual_forecast_batch (Residual, NumPy 버전)
 
@@ -4768,6 +5193,8 @@ def autoregressive_residual_forecast_tf(past_batch):
     return tf.concat(predictions, axis=1)                             # (B, 24, 1)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-12. [시계열 Enc-Dec] 추론용 모델 분리 (encoder_model, decoder_model)
 
 **사용처:** 셀 10. **목적:** 보조변수는 24 step 동안 바뀌지 않으므로 encoder를 **한 번만** 돌리고, decoder만 24번 돌려 시간을 줄입니다. 학습된 레이어 객체를 다시 호출하므로 **가중치를 새로 학습할 필요가 없습니다.**
@@ -4791,6 +5218,8 @@ r2 = decoder_model.predict([X_dec_test[:4], encoder_model.predict(X_enc_test[:4]
 print(np.abs(r1 - r2).max())                           # 0 에 가까움
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-13. [시계열 Enc-Dec] 자기회귀 추론과 평가, baseline
 
 전체 코드 셀 11~13과 같습니다. 핵심 호출부만:
@@ -4809,11 +5238,15 @@ y_pred = np.concatenate(pred_batches, axis=0)          # (2494, 24)
 print(f'Autoregressive evaluation time: {time.perf_counter() - start_time:.2f} s')
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-14. [시계열 Enc-Dec] 추론 함수 autoregressive_forecast_batch (encoder 1번 + decoder 24번)
 
 - 인자: `aux_past (B, 96, 6)`, `ot_past (B, 96, 1)` (둘 다 표준화)
 - 반환: `(B, 24, 1)` 절대값 OT (표준화 단위)
 - 7장 Residual 추론과 차이: ① encoder context를 한 번 계산해 매 step 재사용, ② NumPy가 아니라 `@tf.function` + `tf.concat`, ③ baseline shape `(B, 1, 1)`.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-15. [시계열 Patch] 예측 되돌리기 (CI → 원래 배열, residual → 절대값 → °C)
 
@@ -4829,6 +5262,8 @@ y_test_ot_real = y_test[:, :, OT_IDX] * ot_scale + ot_mean
 y_pred_ot_real = y_pred[:, :, OT_IDX] * ot_scale + ot_mean
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-16. [시계열 Patch] 평가, baseline, 시각화
 
 ```python
@@ -4839,6 +5274,8 @@ for name, pred in [('Patch Transformer', y_pred_ot_real), ('Last Value', lv_ot_r
     print(f'{name:18s} MSE(°C²) {mean_squared_error(y_test_ot_real.ravel(), pred.ravel()):.4f}'
           f'  MAE(°C) {mean_absolute_error(y_test_ot_real.ravel(), pred.ravel()):.4f}')
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-17. [I-JEPA] 평가 (Linear Probe, Random encoder baseline, val_accuracy 곡선)
 
@@ -4907,6 +5344,8 @@ target_history, target_acc = train_linear_probe(target_train_features, probe_y_t
 print(f"EMA Target Encoder Linear Probe: {target_acc:.4f}")
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-18. [VLM] 텍스트 토큰화와 임베딩, 정규화 (clip.tokenize, encode_text, L2 norm)
 
 **사용처:** 후보 라벨을 embedding으로 → **목적:** 이미지와 같은 512차원 공간으로 보내 비교
@@ -4921,6 +5360,8 @@ with torch.no_grad():
     image_features /= image_features.norm(dim=-1, keepdim=True)
     text_features /= text_features.norm(dim=-1, keepdim=True)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-19. [VLM] 유사도와 확률, 결과 정렬 출력 (cosine similarity, softmax, sorted)
 
@@ -4947,6 +5388,8 @@ with torch.no_grad():
     probs = logits_per_image.softmax(dim=-1).cpu().numpy()[0]                  # 100배 스케일 포함 → 뚜렷한 확률
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-20. [VLM] Prompt 표현 비교 (prompt engineering: short / article / photo)
 
 **사용처:** 같은 class를 다른 문장으로 표현할 때 점수 변화 확인 → **목적:** prompt가 text embedding을 바꾼다는 것 확인
@@ -4967,6 +5410,8 @@ with torch.no_grad():
         best_idx = probs.argmax()
         print(f"{name:8s} → {prompts[best_idx]:20s} ({probs[best_idx]*100:5.2f}%)")
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-21. [VLM] SigLIP 로드와 추론 (AutoModel, AutoProcessor, sigmoid)
 
@@ -5009,6 +5454,8 @@ with torch.no_grad():
 ```
 (버전에 따라 `get_*_features`가 텐서가 아닌 출력 객체를 돌려주면 `.pooler_output`을 꺼내 씁니다.)
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-22. [VLM] CLIP zero-shot 함수 (재사용용)
 
 **검색 키워드:** zero_shot_classify 함수, prompt ensembling, 프롬프트 앙상블, template, cosine 직접, softmax 직접, sigmoid 직접, 여러 이미지 배치
@@ -5037,6 +5484,8 @@ for lab, p in clip_zero_shot(image, ["cat", "dog", "car", "person", "tree"], "a 
     print(f"{lab:10s} {p*100:6.2f}%")
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-23. [VLM] SigLIP zero-shot 함수
 
 ```python
@@ -5047,6 +5496,8 @@ def siglip_zero_shot(image, labels, template="This is a photo of {}."):
         probs = torch.sigmoid(siglip_model(**inputs).logits_per_image).cpu().numpy()[0]
     return sorted(zip(labels, probs), key=lambda x: x[1], reverse=True)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-24. [VLM] 프롬프트 앙상블 (prompt ensembling, CLIP 논문 방식)
 
@@ -5107,6 +5558,8 @@ def siglip_ensemble(image, labels, templates):
         return torch.sigmoid(logits).cpu().numpy()[0]
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-25. [VLM] 여러 이미지 한 번에 (batch)
 
 ```python
@@ -5125,6 +5578,8 @@ inputs = siglip_processor(text=siglip_prompts, images=images, padding="max_lengt
 with torch.no_grad():
     print(torch.sigmoid(siglip_model(**inputs).logits_per_image).shape)  # (M, 5)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-26. [VLM] 캡션 함수 (unconditional / conditional caption)
 
@@ -5154,6 +5609,8 @@ print(blip_caption(image, prompt="a photography of"))              # 조건부 �
 print(blip_caption(image, num_beams=5, max_new_tokens=40))         # beam search
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-27. [VLM] VQA 함수
 
 ```python
@@ -5167,6 +5624,8 @@ def blip_vqa(image, question, **gen_kwargs):
 for q in ["What is the person doing?", "How many dogs are there?", "What is on the beach?"]:
     print(f"Q: {q}\nA: {blip_vqa(image, q)}\n" + "-" * 50)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-28. [VLM] `generate()` 인자 정리 (BLIP, Florence-2 공통, 시험 변형 단골)
 
@@ -5198,6 +5657,8 @@ with torch.no_grad():
 print(caption_processor.batch_decode(outs, skip_special_tokens=True))   # 리스트로 한 번에 decode
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-29. [VLM] 여러 이미지 배치 캡션
 
 ```python
@@ -5208,6 +5669,8 @@ captions = caption_processor.batch_decode(outs, skip_special_tokens=True)
 for im, c in zip(images, captions):
     plt.figure(figsize=(4, 4)); plt.imshow(im); plt.axis("off"); plt.title(c, fontsize=9); plt.show()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-30. [VLM] task token과 출력 dict 형식
 
@@ -5233,6 +5696,8 @@ for im, c in zip(images, captions):
 | `<OCR_WITH_REGION>` | 없음 | 글자 + 위치 | `{'quad_boxes': [[x1,y1,...,x4,y4],...], 'labels': [...]}` |
 
 좌표 규칙: 모델은 좌표를 0~999 정수 token `<loc_k>`로 생성하고, `post_process_generation(image_size=(W, H))`가 pixel 좌표로 바꿔 줍니다. 반대로 pixel 좌표를 입력 token으로 만들 때는 `k = int(x / W * 999)` 정도로 변환합니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-31. [VAE] 평가, 시각화 (reconstruction, latent scatter, generation, grid, interpolation)
 
@@ -5301,6 +5766,8 @@ results = vae.evaluate(x_test, batch_size=BATCH_SIZE, verbose=0, return_dict=Tru
 print(results)   # {'total_loss': ..., 'reconstruction_loss': ..., 'kl_loss': ...}
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-32. [GAN] 평가, 시각화 (loss 곡선, 새 이미지, latent interpolation)
 
 **사용처:** 학습 후. **목적:** GAN loss는 경쟁 때문에 꾸준히 줄지 않으므로 **loss와 이미지를 함께** 봅니다.
@@ -5348,6 +5815,8 @@ print(f"D accuracy = {((p_real > 0.5).mean() + (p_fake < 0.5).mean()) / 2:.3f}")
 # 균형이 잡히면 D(real), D(fake)가 둘 다 0.5 근처. D(fake) ≈ 0, D(real) ≈ 1이면 D가 너무 강함
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-33. [GAN] 생성, 표시 헬퍼 (노트북에는 없음, 변형 문제에서 반복을 줄임)
 
 **사용처:** seed 여러 개, 보간 단계 변경 등 그림을 많이 그릴 때. **목적:** z 배치 → 이미지 → 한 줄 그림.
@@ -5386,6 +5855,8 @@ z_end = tf.random.normal([1, latent_dim], seed=11111)
 z_interp, alphas = interpolate(z_start, z_end, 8)
 show_row(generate(z_interp), [f"{a:.2f}" for a in alphas], "ProGAN Latent Space Interpolation")
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-34. [VQ-VAE] 복원과 image token 추출 (reconstruction, get_code_indices, token map 출력)
 
@@ -5438,6 +5909,8 @@ def show_token_map_with_numbers(token_map, title="Token map"):
 show_token_map_with_numbers(token_map, f"Tokens: {class_names[y_test[sample_id]]}")
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 7-35. [VQ-VAE] codebook 사용량 (codebook usage, bincount, perplexity)
 
 **사용처:** 셀 12. "몇 개 code가 쓰였나", "거의 안 쓰이는 code"
@@ -5474,6 +5947,8 @@ print(f"perplexity = {perplexity:.2f} / {NUM_CODES}")
 top = np.argsort(counts)[::-1][:10]                            # 가장 많이 쓰인 code 10개
 print("top-10 codes:", top, counts[top])
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-36. [VQ-VAE] Image Tokens Playground (decode_token_maps, token edit, remix, random tokens, sequence)
 
@@ -5540,9 +6015,13 @@ flatten은 행 우선: seq[r*7 + c] = map[r, c]
 복원: seq.reshape(7, 7)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 8. 시각화 (학습곡선, 예측 그래프, 생성 이미지)
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 8-1. 학습 곡선 그리기 (history, loss, val_loss, accuracy)
 
@@ -5566,6 +6045,8 @@ def plot_history(history, metrics=("loss",)):
 # plot_history(history, metrics=("loss", "mae"))
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 8-2. [시계열 Decoder] 시각화 (과거 96 + 정답 24 + 예측 24)
 
 ```python
@@ -5585,6 +6066,8 @@ plt.xlabel('Time Step'); plt.ylabel('OT (°C)'); plt.title('Autoregressive Forec
 plt.legend(); plt.grid(True); plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 8-3. [시계열 Enc-Dec] 세 모델 비교 표 + 그래프 (Enc-Dec / Dec-only / Last Value)
 
 ```python
@@ -5600,6 +6083,8 @@ print(results.round(4))
 results.set_index('Metric').loc[['MAE (°C)']].T.plot(kind='bar', legend=False, figsize=(6, 4))
 plt.ylabel('MAE (°C)'); plt.title('Test MAE'); plt.xticks(rotation=0); plt.grid(axis='y'); plt.show()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 8-4. [시계열 Enc-Dec] Cross-attention 가중치 꺼내 보기 (return_attention_scores)
 
@@ -5630,6 +6115,8 @@ plt.title('Cross-attention (decoder block 1, head mean)')
 plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 8-5. [VLM] 캡션을 이미지 제목으로 표시 (그래프 추가)
 
 ```python
@@ -5649,6 +6136,8 @@ plt.show()
 | `vqa_processor(images=, text=)` | `pixel_values` (1, 3, 384, 384), `input_ids` (1, Lq), `attention_mask` (1, Lq) |
 | `vqa_model.generate(...)` | (1, La) |
 | `decode(out[0], skip_special_tokens=True)` | 문자열 |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 8-6. [VLM] bounding box 그리기 함수 (OD, grounding, dense caption 공용)
 
@@ -5670,6 +6159,8 @@ g = ground_result["<CAPTION_TO_PHRASE_GROUNDING>"]
 draw_bboxes(image, g["bboxes"], g["labels"], f"Phrase Grounding: {phrase}", "blue", "cyan")
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 8-7. [VLM] 다각형(segmentation) 그리기
 
 ```python
@@ -5690,6 +6181,8 @@ _, seg = run_florence("<REFERRING_EXPRESSION_SEGMENTATION>", image, text_input="
 r = seg["<REFERRING_EXPRESSION_SEGMENTATION>"]
 draw_polygons(image, r["polygons"], r["labels"] or ["dog"] * len(r["polygons"]), "Segmentation: a dog")
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 8-8. [VAE] 학습 곡선 (reconstruction loss, KL loss)
 
@@ -5714,9 +6207,13 @@ for ax, key in zip(axes, ["total_loss", "reconstruction_loss", "kl_loss"]):
 plt.tight_layout(); plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 9. 실습별 전체 코드 (처음부터 끝까지 한 번에)
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-1. [CNN] 전체 코드: MNIST FC → Basic CNN → Deeper CNN → 오분류 (L14_01 full code)
 
@@ -5973,6 +6470,8 @@ plt.show()
 
 > 참고: 노트북은 `ModelCheckpoint`로 최고 모델을 파일에 저장하지만, 평가는 `restore_best_weights=True`로 복원된 메모리 속 `model`로 합니다. 저장 파일로 평가하려면 `best = tf.keras.models.load_model("mnist_cnn2_best.keras")` 후 `best.evaluate(...)`.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 9-2. [CNN] Fashion-MNIST로 확장 전체 코드 (직접 해보기 1~5 정답)
 
 **검색 키워드:** Fashion-MNIST, fashion_mnist, 직접 해보기, MNIST와 비교, 자주 혼동되는 클래스, Shirt T-shirt Coat Pullover, class_names
@@ -6104,6 +6603,8 @@ plt.tight_layout(); plt.show()
 ```
 
 > 노트북 힌트: "Shirt, T-shirt, coat, pullover처럼 시각적으로 유사한 category는 구분하기 더 어려울 수 있습니다." 답안에는 혼동행렬 상위 쌍을 그대로 쓰면 됩니다(보통 Shirt ↔ T-shirt/top, Pullover ↔ Coat, Shirt ↔ Coat, Shirt ↔ Pullover).
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-3. [CNN] 전이학습 전체 코드 (CIFAR-10, stage 1 freeze → stage 2 fine-tuning)
 
@@ -6261,6 +6762,8 @@ plt.tight_layout(); plt.show()
 
 > 실행 결과 수치는 수업 자료에 없습니다(이 예제는 수업 노트북이 아님). 정확도를 답안에 쓸 때는 직접 돌린 값을 쓰세요.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 9-4. [CIFAR-10 TensorBoard] 전체 코드: CIFAR-10 CNN + TensorBoard (L14_02 full code)
 
 **검색 키워드:** 전체 코드, 완성본, TensorBoard 전체, CIFAR-10 CNN 전체, L14_02
@@ -6417,6 +6920,8 @@ print(f"Test accuracy: {test_accuracy:.4f}")
 
 > `%load_ext`, `%tensorboard`는 노트북 **매직 명령**이라 `.py` 스크립트에서는 문법 오류입니다. 일반 파이썬에서는 터미널에서 `tensorboard --logdir logs/fit` 실행 후 브라우저로 `http://localhost:6006`.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 9-5. [LSTM 텍스트] 전체 코드 (IMDB LSTM 최종본, 한 번에 실행)
 
 **검색 키워드:** IMDB 전체 코드, LSTM 전체 코드, 완성 코드, 복붙, full code
@@ -6555,6 +7060,8 @@ print(
 
 print(f"Positive probability: {probability:.4f}")
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-6. [Transformer 텍스트] 전체 코드 (L19_01 최종본, IMDB + Reuters 한 번에 실행)
 
@@ -6814,6 +7321,8 @@ plt.legend()
 plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 9-7. [ViT 전이학습] 전체 코드 (L19_02 fixed_v2 최종본, 한 번에 실행)
 
 **검색 키워드:** ViT 전체 코드, ViT fine-tuning 코드, Hugging Face ViT TensorFlow 전체, 복붙
@@ -6917,6 +7426,8 @@ plt.legend()
 plt.grid(True)
 plt.show()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-8. [IK Transformer] 전체 코드 (L19_03 최종본, 한 번에 실행)
 
@@ -7142,6 +7653,8 @@ plt.ylabel(joint_columns[joint_index])
 plt.legend()
 plt.show()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-9. [시계열 Decoder] L19_04a 전체 코드 (Direct prediction, 처음부터 끝까지)
 
@@ -7545,6 +8058,8 @@ plt.legend()
 plt.grid(True)
 plt.show()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-10. [시계열 Decoder] L19_04b 전체 코드 (Residual prediction, 처음부터 끝까지)
 
@@ -7961,6 +8476,8 @@ plt.legend()
 plt.grid(True)
 plt.show()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-11. [시계열 Enc-Dec] 전체 코드 (L19_05, 처음부터 끝까지)
 
@@ -8558,6 +9075,8 @@ plt.grid(True)
 plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 9-12. [시계열 Patch] FS_01 전체 코드 (Univariate Patch Transformer)
 
 **사용처:** "OT 하나로 Patch Transformer를 만들어 24시간을 한 번에 예측하라", "patch_len 16, stride 8".
@@ -8908,6 +9427,8 @@ plt.legend()
 plt.grid(True)
 plt.show()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-13. [시계열 Patch] FS_02 전체 코드 (Multivariate Channel-Independent Patch Transformer)
 
@@ -9382,6 +9903,8 @@ plt.legend()
 plt.grid(True)
 plt.show()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-14. [시계열 Patch] FS_03 전체 코드 (CI Patch Transformer + RevIN)
 
@@ -10004,6 +10527,8 @@ plt.grid(True)
 plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 9-15. [I-JEPA] 전체 코드 (Mini I-JEPA 최종본, CIFAR-10, 사전학습 + Linear Probe)
 
 **사용처:** "I-JEPA 사전학습 후 Linear Probe로 평가하라" 류의 문제, 실습 재현
@@ -10557,6 +11082,8 @@ plt.show()
 
 > 참고: 노트북 설명대로 짧은 교육용 사전학습(10,000장, 5 epoch)이라 **JEPA가 Random encoder를 항상 크게 이기지는 않을 수 있습니다.** 결과가 비슷하게 나와도 코드 오류가 아닙니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 9-16. [VLM] [Lab 1] CLIP / SigLIP 전체 코드 (zero-shot classification 최종본)
 
 **사용처:** "사전학습 CLIP으로 zero-shot 분류", "SigLIP과 비교", "prompt 바꿔 비교"
@@ -10798,6 +11325,8 @@ logits_per_image = 100.0 * image_features @ text_features.T      # 공식 방식
 # 또는 학습된 값 그대로: clip_model.logit_scale.exp() * image_features @ text_features.T
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 9-17. [VLM] [Lab 2] BLIP 캡션 + VQA 전체 코드 (BlipForConditionalGeneration, BlipForQuestionAnswering)
 
 **사용처:** "BLIP으로 이미지 캡션 생성", "이미지에 질문하고 답 받기"
@@ -10959,6 +11488,8 @@ for question in questions:                          # 질문마다
 
     print("-" * 50)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-18. [VLM] [Lab 3] Florence-2 전체 코드 (Caption, Object Detection, Phrase Grounding)
 
@@ -11247,6 +11778,8 @@ plt.title(
 
 plt.show()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-19. [VAE] 전체 코드 (VAE MNIST 완성본, 한 번에 실행)
 
@@ -11537,6 +12070,8 @@ plt.tight_layout()
 plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 9-20. [GAN] DCGAN 전체 코드 (MNIST, 한 번에 실행)
 
 **검색 키워드:** DCGAN 전체 코드, GAN 완성 코드, DCGAN full code, MNIST GAN 복붙
@@ -11748,6 +12283,8 @@ plt.show()
 
 참고: 노트북 원본의 `with` 줄은 `with tf.GradientTape() as gen_tape,          tf.GradientTape() as disc_tape:` 처럼 중간에 공백이 많이 들어가 있는데, 공백만 줄인 것이고 동작은 같습니다 (한 줄에 테이프 두 개).
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 9-21. [GAN] ProGAN 전체 코드 (한 번에 실행)
 
 **검색 키워드:** ProGAN 전체 코드, tensorflow hub GAN, progan 복붙
@@ -11820,6 +12357,8 @@ plt.suptitle("ProGAN Latent Space Interpolation")
 plt.tight_layout()
 plt.show()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-22. [VQ-VAE] 전체 코드 (VQ-VAE Image Tokens Playground 최종본)
 
@@ -12536,9 +13075,13 @@ print(
 )
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 10. 변형 출제 대비
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 10-1. [CNN] 전이학습 변형 (다른 사전학습 모델, Fashion-MNIST 흑백→3채널, 미세조정 층 수)
 
@@ -12659,6 +13202,8 @@ base_scratch = tf.keras.applications.EfficientNetB0(weights=None, include_top=Fa
                                                     input_shape=(224, 224, 3))   # 무작위 초기화
 base_scratch.trainable = True
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 10-2. [CNN] 변형 출제 대비 (CNN 실습: dataset, layers, epochs, loss, optimizer, augmentation)
 
@@ -12872,6 +13417,8 @@ plt.suptitle("Feature maps of first Conv2D"); plt.show()
 
 > `model.inputs`가 없다는 오류(Sequential을 아직 호출 안 함)가 나면 `model.predict(X_test[:1])`를 한 번 실행한 뒤 다시 하세요.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 10-3. [CIFAR-10 TensorBoard] 변형 출제 대비 (TensorBoard 옵션, ReduceLROnPlateau, 증강, 다른 데이터셋)
 
 **검색 키워드:** 변형, update_freq batch, ReduceLROnPlateau TensorBoard, learning rate 곡선, 데이터 증강, MNIST TensorBoard, Fashion-MNIST TensorBoard, 혼동행렬 이미지, sparse
@@ -13009,6 +13556,8 @@ writer = tf.summary.create_file_writer(log_dir + "/cm")
 with writer.as_default():
     tf.summary.image("Confusion Matrix", fig_to_image(fig), step=0)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 10-4. [LSTM 텍스트] 변형 출제 대비 (SimpleRNN, GRU, Bidirectional, stacked, Reuters, 새 문장 예측)
 
@@ -13234,6 +13783,8 @@ history = model.fit(X_train, y_train, validation_split=0.2,
                                              restore_best_weights=True)],
                     verbose=1)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 10-5. [Transformer 텍스트] 변형 출제 대비 (층/헤드/차원, Sinusoidal, CLS, attention 시각화, 다른 데이터)
 
@@ -13507,6 +14058,8 @@ txt_model.compile(optimizer="adam", loss="binary_crossentropy", metrics=["accura
 txt_model.fit(X_txt, labels, epochs=5, verbose=0)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 10-6. [ViT 전이학습] 변형 출제 대비 (데이터 양, 백본 고정, 다른 체크포인트, 다른 데이터셋)
 
 #### 10-6-1. 학습 데이터 양, epoch, batch, lr 바꾸기
@@ -13701,6 +14254,8 @@ model.compile(optimizer=tf.keras.optimizers.Adam(learning_rate=5e-5))     # loss
 model.fit(to_tf_dataset_labels(train_data), epochs=1)
 # 노트북 방식(손실 명시 + (x, y) 튜플)이 정확도 metric을 바로 볼 수 있어 시험에서는 그쪽이 안전
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 10-7. [IK Transformer] 변형 출제 대비 (TIME_STEPS, 층/헤드, 학습형 위치, LSTM/MLP 비교, q_in 입력 추가)
 
@@ -13903,6 +14458,8 @@ print("wrapped MAE per joint:", np.abs(diff).mean(axis=0).round(4))
 X, Y = X[:60000], Y[:60000]
 # 또는 학습 윈도우 일부만: X_train, Y_train = X_train[::5], Y_train[::5]  (5개 중 1개)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 10-8. [시계열 Decoder] 변형 출제 대비 (lookback/horizon 변경, create_all_windows 분할, seasonal baseline 등)
 
@@ -14120,6 +14677,8 @@ history = model.fit(X_train, y_train, validation_data=(X_val, y_val), epochs=100
 model.load_weights('decoder_best.weights.h5')          # 구조를 코드로 다시 만든 뒤 가중치만 로드 (Lambda 직렬화 문제 회피)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 10-9. [시계열 Enc-Dec] 변형 출제 대비 (보조변수 바꾸기, OT 포함, Direct 버전, 층 수, 시간 특성)
 
 #### 10-9-1. 변형 A. 보조변수 일부만 사용 (예: HUFL, MUFL, LUFL 3개)
@@ -14253,6 +14812,8 @@ EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT = 128, 8, 256, 0.2
 model.compile(optimizer=keras.optimizers.Adam(learning_rate=3e-4), loss='mse', metrics=['mae'])
 early_stopping = keras.callbacks.EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 10-10. [시계열 Patch] 변형 출제 대비 (PATCH_LEN/STRIDE, 비채널독립, Direct target, RevIN 레이어 등)
 
@@ -14473,6 +15034,8 @@ PRED_LEN = 96                                          # 4일
 N_PATCHES = (LOOKBACK - PATCH_LEN) // STRIDE + 1       # (336 − 16) // 8 + 1 = 41
 # create_windows → patch → (CI) → 모델 셀 순서로 다시 실행. create_patches는 전역 LOOKBACK을 쓰므로 자동 반영
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 10-11. [I-JEPA] 변형 출제 대비 (데이터셋, mask 비율, 차원, 다중 target, MAE, fine-tuning, sklearn probe)
 
@@ -14738,6 +15301,8 @@ plt.imshow(cos_pos.numpy().reshape(TARGET_BLOCK, TARGET_BLOCK), cmap="viridis", 
 plt.colorbar(); plt.title("Cosine per target position"); plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 10-12. [VLM] 변형 출제 대비 1: CLIP/SigLIP (HF CLIP, pipeline, CIFAR-10 zero-shot 정확도, 다른 모델, top-k)
 
 **검색 키워드:** CLIPModel, CLIPProcessor, pipeline zero-shot-image-classification, CIFAR-10 zero-shot, 정확도, top-5, 이미지 검색, text to image retrieval, 다른 CLIP 모델, siglip2
@@ -14884,6 +15449,8 @@ for p, i in zip(top_p, top_i):
     print(f"{class_names[i]:15s} {p.item()*100:5.2f}%")
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 10-13. [VLM] 변형 출제 대비 2: BLIP, Florence-2 (large 모델, fp16, ITM, BLIP-2, OCR, 검출 필터링)
 
 **검색 키워드:** blip large, fp16, float16, half, BlipForImageTextRetrieval, ITM, BLIP-2, Blip2ForConditionalGeneration, Florence OCR, open vocabulary detection, region to description, box 개수 세기
@@ -15004,6 +15571,8 @@ for box, lab in zip(od["bboxes"], od["labels"]):
     top = clip_zero_shot(crop, labels_cand, "a photo of {}.", scale=100.0)[0]   # 11-5-1 함수
     print(f"Florence: {lab:10s} → CLIP: {top[0]} ({top[1]*100:.1f}%)")
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 10-14. [VAE] 변형 출제 대비 (Fashion-MNIST, latent_dim, β-VAE, Conv VAE, CVAE)
 
@@ -15505,6 +16074,8 @@ grid_y = np.linspace(3.0, -3.0, n)
 idx_a, idx_b, steps = 3, 4, 16          # x_test[3](0) → x_test[4](4), 16단계
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 10-15. [GAN] DCGAN 변형 출제 대비 (Fashion-MNIST, CIFAR-10, latent_dim, label smoothing, Keras Model GAN, cGAN, latent arithmetic)
 
 **검색 키워드:** DCGAN 변형, Fashion-MNIST GAN, CIFAR-10 GAN, 컬러 GAN, LATENT_DIM 바꾸기, label smoothing, keras.Model GAN fit, D 먼저 G 나중, n_critic, saturating loss 비교, conditional GAN, cGAN, latent arithmetic, 잠재 공간 산술, 이미지 저장, GIF, generator 저장
@@ -15961,6 +16532,8 @@ G2 = keras.models.load_model("dcgan_generator.keras")
 print(G2(tf.random.normal([4, LATENT_DIM]), training=False).shape)    # (4, 28, 28, 1)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 10-16. [GAN] ProGAN 변형 출제 대비 (hub.load, 재현 가능한 seed, slerp, latent arithmetic, 저장)
 
 **검색 키워드:** hub.load signatures default, progan 다른 로드 방법, stateless_normal, 재현성, 같은 seed 다른 이미지, slerp, spherical interpolation, interpolate_hypersphere, latent arithmetic ProGAN, 작은 이동, perturbation, 이미지 저장, save_img, 4x4 grid
@@ -16100,6 +16673,8 @@ z_interp, _ = interpolate(z_from_seed(12345), z_from_seed(11111), 30)
 frames = (generate(z_interp) * 255).astype("uint8")       # (30, 128, 128, 3)
 imageio.mimsave("progan_interp.gif", list(frames), duration=0.1)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 10-17. [VQ-VAE] 변형 출제 대비 (codebook 크기, 차원, β, MNIST, CIFAR-10, token 해상도, codebook 시각화, Transformer prior)
 
@@ -16396,9 +16971,13 @@ class VectorQuantizerSavable(VectorQuantizer):
 # 불러올 때 keras.models.load_model("vqvae.keras", custom_objects={"VectorQuantizerSavable": VectorQuantizerSavable})
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 11. 실습 과제, 직접 해보기 정답
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 11-1. [CNN] 실습 과제와 정답 코드 (Lab3 PDF 슬라이드별)
 
@@ -16496,6 +17075,8 @@ print(class_names[int(y_train[0, 0])])   # y_train[0]은 [6] 같은 배열이라
 | CNN 입력 | (28, 28, 1) | (28, 28, 1) | (32, 32, 3) |
 | 출처 | Yann LeCun 등 | Zalando | Alex Krizhevsky, 2009 |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 11-2. [CIFAR-10 TensorBoard] 실습 과제와 정답 코드 (확인할 내용 1~4, Lab3 PDF 28~30쪽)
 
 **검색 키워드:** 확인할 내용, 과적합 시작 시점, overfitting epoch, 히스토그램 변화, 새로운 run 비교, Lab3 TensorBoard 과제
@@ -16589,6 +17170,8 @@ print("run1:", log_dir, " run2:", log_dir2)
 | 28 | TensorBoard가 보여주는 것 5가지 (train/val loss, train/val accuracy, model graph, weight/bias 분포, 여러 run 비교) | [2-1](#12-7-cifar-10-tensorboard-한눈에-보기-l14_02-cifar-10-cnn--tensorboard-overview), [2-8](#6-4-cifar-10-tensorboard-tensorboard-실행과-탭-읽기-load_ext-tensorboard-scalars-graphs-histograms-time-series) |
 | 29 | 로그 폴더 생성, `TensorBoard(log_dir=log_dir, histogram_freq=1)`, `fit(callbacks=[tensorboard_cb, early_stopping, checkpoint])`, `%load_ext tensorboard`, `%tensorboard --logdir logs/fit` | [2-6](#6-2-cifar-10-tensorboard-tensorboard-콜백-log_dir-timestamp-histogram_freq-earlystopping-modelcheckpoint), [2-8](#6-4-cifar-10-tensorboard-tensorboard-실행과-탭-읽기-load_ext-tensorboard-scalars-graphs-histograms-time-series) |
 | 30 | Main Screen (Scalars 화면) | [2-8](#6-4-cifar-10-tensorboard-tensorboard-실행과-탭-읽기-load_ext-tensorboard-scalars-graphs-histograms-time-series) |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 11-3. [LSTM 텍스트] 실습 과제와 정답 코드 (직접 해보기, 생각해 보기)
 
@@ -16710,6 +17293,8 @@ print("가장 확신하며 틀린 리뷰:", wrong[np.argmax(np.abs(prob_all[wron
 | `MAX_LEN`이 너무 짧으면? | `truncating="post"`라서 200(또는 100) 토큰 이후의 내용이 버려집니다. 리뷰 끝의 결론("but overall it was terrible")이 잘리면 감성 판단 근거가 사라집니다. 길이 분포(3-6)를 보고 정합니다. |
 | `LSTM_UNITS`를 키우면 파라미터는? | LSTM 파라미터 4(DH + H² + H)는 H에 대해 **제곱으로** 늘어납니다 (16→3,136, 32→8,320, 64→24,832). Dense도 H+1로 늘어납니다. 반면 Embedding(320,000)이 전체의 대부분이라 총합은 크게 변하지 않습니다. |
 | 마지막 hidden state 하나로 긴 리뷰를 표현할 때 한계는? | 32차원 벡터 하나에 200 토큰 정보를 압축해야 해서 앞부분 정보가 희미해집니다 (LSTM이 완화하지만 완전히 해결하지 못함). 해결: `return_sequences=True` + 풀링, Bidirectional, Attention / Transformer (4장). |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 11-4. [Transformer 텍스트] 실습 과제와 정답 코드 (확인할 내용 1~4)
 
@@ -16875,6 +17460,8 @@ m2.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["a
 # 예측: np.argmax(m2.predict(X_test), axis=1)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 11-5. [ViT 전이학습] 실습 과제와 정답 (확인할 내용, 생각해 보기, Lab4 PDF Key Details)
 
 **검색 키워드:** ViT 확인할 내용, 생각해 보기, 처음부터 학습 vs fine-tuning, 작은 데이터 전이학습
@@ -16916,6 +17503,8 @@ print(len(train_data), len(val_data))                            # 1000 200
 |---|---|
 | 처음부터 ViT를 학습하는 것과 pretrained ViT를 fine-tuning하는 것의 차이? | 처음부터 학습하면 86M개 파라미터를 무작위에서 시작해 이미지의 기본 특징(가장자리, 질감, 형태)부터 배워야 하므로 대규모 데이터와 긴 학습이 필요합니다. ViT는 CNN보다 inductive bias가 약해 작은 데이터에서 특히 불리합니다. Fine-tuning은 ImageNet-21K에서 이미 배운 범용 표현을 시작점으로 쓰고 헤드와 백본을 작은 lr로 조금만 조정하므로 적은 데이터, 적은 epoch로 높은 성능에 도달합니다. 비교 코드는 5-5-3 (scratch ViT) 참고. |
 | 작은 dataset에서 transfer learning이 유리한 이유? | 학습할 데이터가 적으면 큰 모델은 과적합되기 쉬운데, 사전학습 가중치가 좋은 초기값과 일반적인 특징 추출기 역할을 하므로 새로 배워야 할 것이 헤드(7,690개)와 약간의 조정뿐입니다. 필요하면 백본을 얼려(5-9-2) 학습 파라미터를 더 줄일 수 있습니다. |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 11-6. [IK Transformer] 실습 과제와 정답 코드 (확인할 내용 1~4, PDF 체크 항목)
 
@@ -17028,6 +17617,8 @@ print(table.round(4))
 | heads 4, FFN 128, encoder 블록 2 (16) | `NUM_HEADS = 4`, `FF_DIM = 128`, `encoder1`, `encoder2` |
 | 마지막 representation h₃₀⁽²⁾ → Dense(64) → ŷ₃₀ ∈ ℝ⁶ (17) | `Lambda(x[:, -1, :])`, `Dense(64)`, `Dense(6)` |
 | Loss MSE, val loss 기반 early stopping (17) | `loss="mse"`, `EarlyStopping(monitor="val_loss")` |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 11-7. [시계열 Decoder] 실습 과제와 정답 코드 (Lab4 PDF: Decoder-only Transformer Time Series Forecasting)
 
@@ -17181,6 +17772,8 @@ plt.legend(); plt.grid(True); plt.show()
 
 PDF 슬라이드에는 `L19_04a_Transformer_Decoder_ETTh1_Direct.ipynb`와 `Lab5_5_Transformer_Decoder_ETTh1_residual.ipynb`로 적혀 있지만, 수업 GitHub의 실제 파일 이름은 `L19_04b_Transformer_Decoder_ETTh1_Residual.ipynb`입니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 11-8. [시계열 Enc-Dec] 실습 과제와 정답 코드 (Lab4 PDF: Encoder-Decoder Transformer with Auxiliary Context)
 
 Lab4 PDF 슬라이드 28~34 항목을 코드로 확인합니다.
@@ -17259,6 +17852,8 @@ rng = np.random.default_rng(0)
 print('샘플 순서 섞기    MAE(°C):', evaluate_with_aux(X_enc_test[rng.permutation(len(X_enc_test))]))
 # 0/섞기 했을 때 MAE가 커지면 모델이 보조변수 정보를 실제로 쓰고 있다는 뜻
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 11-9. [시계열 Patch] 실습 과제와 정답 코드 (Lab4 PDF Further Studies + 노트북 "직접 해보기", "Discussion")
 
@@ -17362,6 +17957,8 @@ print(results.round(4))
 results.set_index('Model')['MAE (°C)'].plot(kind='barh', figsize=(7, 3))
 plt.xlabel('MAE (°C)'); plt.grid(axis='x'); plt.tight_layout(); plt.show()
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 11-10. [I-JEPA] 실습 과제(직접 해보기 1~7)와 정답 코드
 
@@ -17540,6 +18137,8 @@ plot_experiments(res_target_input, "Target encoder input: full vs target-only")
 - 현재 방식: target encoder가 전체 64 patch에 self-attention을 하므로 target 위치 표현에 **이미지 전체 문맥**이 섞여 있습니다. predictor는 "이 위치가 전체 이미지 안에서 어떤 의미인지"를 예측하게 됩니다.
 - target patch만 넣으면: target 표현이 9개 patch끼리의 attention만으로 만들어져 **국소적인(local) 표현**이 됩니다. 문맥 정보가 빠져 pixel 복원에 가까운 목표가 되고, 위치 임베딩도 9개만 보게 되어 학습 때와 평가 때(전체 64 patch 입력) 입력 분포가 달라집니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 11-11. [VLM] [Lab 1] 실습 과제(직접 해보기 1~5)와 정답 코드
 
 **검색 키워드:** 직접 해보기 CLIP, image_url 바꾸기, class_names 추가, prompt 비교, ranking 비교, 비슷한 표현
@@ -17632,6 +18231,8 @@ for l, p in siglip_zero_shot(image, labels_sim, "This is a photo of {}."):
 ```
 해석: CLIP(softmax)은 비슷한 후보끼리 확률을 **나눠 가져서** 각각의 값이 줄어듭니다(합이 1이므로). SigLIP(sigmoid)은 후보마다 독립 점수라 비슷한 표현들이 **모두 높게** 나올 수 있습니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 11-12. [VLM] [Lab 2] 실습 과제(직접 해보기)와 정답 코드 (질문 유형 비교)
 
 **검색 키워드:** 직접 해보기 BLIP, VQA 질문 유형, 수량 질문, 행동 질문, 정보 없는 질문, 색 질문
@@ -17693,6 +18294,8 @@ BLIP   image → generated text               (새 token sequence 생성)
 BLIP   image + question → answer            (질문에 조건을 건 생성)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 11-13. [VLM] [Lab 3] 실습 과제(직접 해보기)와 정답 코드 (자세한 캡션, phrase 바꾸기, 생각해 보기)
 
 **검색 키워드:** 직접 해보기 Florence, DETAILED_CAPTION, MORE_DETAILED_CAPTION, phrase 바꾸기, person woman grass, 생각해 보기 답
@@ -17730,6 +18333,8 @@ plt.tight_layout(); plt.show()
 | 2. Object Detection과 Phrase Grounding 차이 | OD는 모델이 아는 물체를 **스스로 전부** 찾음(입력은 이미지만). Grounding은 **사용자가 준 text phrase**가 가리키는 영역만 찾음(입력: 이미지 + 문구). |
 | 3. 여러 vision task를 sequence generation으로 표현할 수 있는 이유 | 모든 출력(문장, label, 좌표)을 **token sequence**로 표현하기 때문. 좌표는 0~999로 양자화한 `<loc_k>` token으로 vocabulary에 넣어 글자처럼 생성하고, task는 입력 prompt(task token)로 지정. 그래서 하나의 encoder-decoder와 하나의 손실(다음 token 예측)로 학습 가능. |
 | 4. Grounding을 로봇/embodied AI에서 활용 | "빨간 컵을 집어" 같은 **자연어 명령을 이미지 속 위치(box)** 로 바꿔 줌 → box 중심을 깊이 정보와 합쳐 3D 좌표로 바꾸고 팔 이동 목표나 grasp 위치로 사용, 내비게이션 목표 물체 찾기, 사람-로봇 대화에서 "그것"이 무엇인지 확인. |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 11-14. [VAE] 직접 해보기 정답 (L22 노트북 15절)
 
@@ -17811,6 +18416,8 @@ plt.xlabel("Epoch"); plt.ylabel("val total loss"); plt.legend(); plt.grid(alpha=
 ```
 
 **10. KL loss를 제거하면?** 일반 Autoencoder처럼 됩니다. reconstruction은 좋아지지만 (σ가 0 쪽으로 줄고, μ가 원점에서 멀리 흩어질 수 있음) latent가 N(0, I) 모양으로 정리되지 않아 빈 영역이 생기고, z ~ N(0, I)에서 뽑으면 숫자가 아닌 이미지가 많이 나옵니다. 실험 코드는 12-8-3의 `beta=0.0`.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 11-15. [GAN] DCGAN 직접 해보기 정답 (L23_01 노트북 12절)
 
@@ -17929,6 +18536,8 @@ plt.xlabel("predicted digit"); plt.ylabel("count"); plt.title("Generated digit h
 plt.show()
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 11-16. [GAN] ProGAN 직접 해보기 정답 (L23_02 노트북 6절)
 
 **검색 키워드:** ProGAN 직접 해보기, 여러 seed, interpolation 16단계, DCGAN vs ProGAN 보간, progressive growing 추론
@@ -17996,6 +18605,8 @@ plt.tight_layout(); plt.show()
 - **작은 이동이 바꾸는 속성:** 얼굴 각도, 표정, 머리카락, 조명, 배경색 같은 속성이 조금씩 바뀝니다. 다만 z 공간은 속성이 서로 얽혀(entangled) 있어 한 방향이 한 속성만 바꾸지는 않습니다 (강의: StyleGAN이 Z → W 매핑으로 이를 개선).
 - **갑자기 바뀌나, 부드럽게 바뀌나:** 대체로 부드럽게 바뀝니다. 가끔 중간에 머리카락, 배경이 빨리 바뀌는 구간이 있습니다. 512차원 정규분포에서 두 점을 직선으로 이으면 중간점의 노름이 작아져 (|z| ≈ √512 ≈ 22.6 → 중간은 약 16) 조금 평범하고 흐릿한 얼굴이 나올 수 있는데, 이것을 줄이는 것이 구면 보간(slerp, 13-13-2)입니다.
 - **Progressive growing이 추론에서 안 보이는 이유:** Progressive growing은 **학습 방법**(4×4부터 층을 추가하며 fade-in으로 해상도를 키움)입니다. 학습이 끝난 생성기는 모든 층이 이미 다 붙은 최종 네트워크라, 추론 때는 z를 한 번 통과시켜 128×128을 바로 냅니다. 중간 해상도 단계나 fade-in α는 학습 중에만 존재합니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 11-17. [VQ-VAE] 실습 과제(직접 해보기 1~10)와 정답 코드
 
@@ -18172,9 +18783,13 @@ plt.tight_layout(); plt.show()
 - 두 vocabulary를 이어 붙인 하나의 vocabulary(예: text 16,384개 + image 8,192개)에서, `[text tokens] + [image tokens]`를 한 줄로 이어 **다음 token 예측(autoregressive)** 으로 학습합니다.
 - 생성할 때는 text token을 앞에 condition으로 주고 image token을 하나씩 생성한 뒤, VQ decoder로 image token → 이미지로 바꿉니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 12. 개념 정리, shape 추적, 파라미터 수, 결과 수치
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-1. [CNN] 실습 소개와 자료 출처 (CNN 이미지 분류 (L13~L14, Lab3))
 
@@ -18183,6 +18798,8 @@ plt.tight_layout(); plt.show()
 > 이 장의 코드는 **문법 검사만** 했습니다(이 환경에 TensorFlow 없음). Colab에서 처음 쓸 때 한 번 실행해 보세요.
 
 **검색 키워드:** CNN, 합성곱, Conv2D, MaxPooling2D, BatchNormalization, ReLU, Flatten, Dense, Dropout, MNIST, Fashion-MNIST, CIFAR-10, FC network, Fully Connected, baseline, Basic CNN, Deeper CNN, padding same, use_bias False, to_categorical, one-hot, categorical_crossentropy, validation_split, EarlyStopping, ModelCheckpoint, ReduceLROnPlateau, learning curve, 학습곡선, 오분류, incorrect predictions, error analysis, 혼동행렬, confusion matrix, 전이학습, transfer learning, EfficientNet, EfficientNetB3, include_top=False, base.trainable=False, fine-tuning, 미세조정, GlobalAveragePooling2D, ResNet, residual, Inception, GAP
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-2. [CNN] 한눈에 보기 (L14_01 MNIST FC vs CNN overview)
 
@@ -18211,6 +18828,8 @@ plt.tight_layout(); plt.show()
 - FC network는 이미지를 **1차원 vector**로 펼쳐서 처리하므로 픽셀 값은 유지되지만 **2차원 공간 구조가 사라집니다**.
 - CNN은 이미지의 **공간 구조를 유지**하면서 edge, stroke 같은 **local pattern**을 학습합니다.
 - Deeper CNN은 `padding="same"`으로 크기를 유지하고, 세 번째 conv로 더 풍부한 **hierarchical feature**를 학습하며, 두 번째 pooling으로 Flatten 크기를 줄이고, ReduceLROnPlateau로 학습률을 조정합니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-3. [CNN] shape 추적표와 파라미터 수 (model.summary, parameter count)
 
@@ -18269,6 +18888,8 @@ plt.tight_layout(); plt.show()
 
 > 포인트: Deeper CNN이 층은 더 많지만 파라미터는 **더 적습니다**. 파라미터 대부분이 Flatten 뒤 Dense에 있고, pooling을 한 번 더 해서 Flatten 크기가 9216 → 6272로 줄었기 때문입니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-4. [CNN] 결과 수치 (Lab3 PDF 출력, test accuracy)
 
 **검색 키워드:** 결과, test accuracy, 0.9798, 0.9883, 0.9937, 성능 비교
@@ -18284,6 +18905,8 @@ plt.tight_layout(); plt.show()
 - 기타 PDF 출력: `Original label: 5`, `One-hot label: [0. 0. 0. 0. 0. 1. 0. 0. 0. 0.]`, `X_train: (60000, 784)`, `X_test: (10000, 784)`, `X_train: (60000, 28, 28, 1)`, MNIST 다운로드 `11490434` 바이트(약 11MB).
 - PDF 22쪽 결과의 Deeper CNN은 슬라이드 21쪽 설정(EarlyStopping patience 5, ReduceLROnPlateau patience 2)으로 학습한 것입니다. 노트북 값(8, 3)으로 돌리면 수치가 약간 다를 수 있습니다.
 - Fashion-MNIST, CIFAR-10의 정확도는 PDF, 노트북 어디에도 출력이 없습니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-5. [CNN] 전이학습 한눈에 보기와 슬라이드 원문 (Transfer Learning, EfficientNetB3, L13 p.25)
 
@@ -18322,6 +18945,8 @@ base.trainable = False # stage-1 freeze
 | 손실 | `sparse_categorical_crossentropy` (정수 라벨 그대로, 메모리 절약) |
 | 지표 | accuracy, test accuracy, stage 1/2 학습곡선 |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-6. [CIFAR-10 TensorBoard] 실습 소개와 자료 출처 (TensorBoard로 학습 기록 보기 (L14_02))
 
 > 출처: 수업 실습 노트북 `L14_02_TensorBoard.ipynb`, 실습 교안 `Lecture14_Lab3_CNN.pdf` 26~30쪽.
@@ -18329,6 +18954,8 @@ base.trainable = False # stage-1 freeze
 > 이 장의 코드는 **문법 검사만** 했습니다(이 환경에 TensorFlow 없음).
 
 **검색 키워드:** TensorBoard, 텐서보드, 학습 기록, 로그, log_dir, logs/fit, datetime, timestamp, histogram_freq, %load_ext tensorboard, %tensorboard --logdir, Scalars, Graphs, Histograms, Distributions, Time Series, run 비교, CIFAR-10, cifar10, 32x32x3, RGB, Conv-BN-ReLU, Dropout 0.25, 0.5, EarlyStopping, ModelCheckpoint, 과적합 시점, overfitting
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-7. [CIFAR-10 TensorBoard] 한눈에 보기 (L14_02 CIFAR-10 CNN + TensorBoard overview)
 
@@ -18348,6 +18975,8 @@ base.trainable = False # stage-1 freeze
 | 시드 | `tf.keras.utils.set_random_seed(42)` |
 
 **TensorBoard가 보여주는 것 (PDF 28쪽):** training/validation loss, training/validation accuracy, model graph, weight와 bias 분포, 여러 run 비교. 핵심: "TensorBoard records and visualizes the training process."
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-8. [CIFAR-10 TensorBoard] shape 추적표와 파라미터 수 (CIFAR-10 CNN summary)
 
@@ -18382,6 +19011,8 @@ base.trainable = False # stage-1 freeze
 
 > 파라미터의 약 89%(524,416)가 Flatten 뒤 Dense에 있습니다. Flatten 대신 `GlobalAveragePooling2D()`를 쓰면 (64,) → Dense(128)은 8,320개로 줄어듭니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-9. [CIFAR-10 TensorBoard] 결과 수치 (노트북/PDF 출력)
 
 **검색 키워드:** 결과, CIFAR-10 정확도, TensorBoard 결과
@@ -18395,6 +19026,8 @@ base.trainable = False # stage-1 freeze
 
 > CIFAR-10 test accuracy는 수업 자료에 없습니다. 답안에는 직접 실행한 값을 쓰세요.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-10. [LSTM 텍스트] 실습 소개와 자료 출처 (RNN/LSTM 텍스트 분류 (L15~L16, IMDB))
 
 > 수업 노트북 `L16_IMDB_LSTM.ipynb` (15강 RNN1, 16강 RNN2의 실습)를 정리했습니다.
@@ -18402,6 +19035,8 @@ base.trainable = False # stage-1 freeze
 > 이 장의 코드는 이 환경에 TensorFlow가 없어 **문법 검사만** 했습니다. 처음 쓸 때 한 번 실행해 보세요.
 
 **검색 키워드:** RNN, LSTM, IMDB, 감성 분류, sentiment, Embedding, pad_sequences, mask_zero, padding, truncating, token ID, vocabulary, hidden state, SimpleRNN, GRU, Bidirectional, return_sequences, binary_crossentropy, sigmoid
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-11. [LSTM 텍스트] 한눈에 보기 (IMDB LSTM overview)
 
@@ -18444,6 +19079,8 @@ cₜ = fₜ ⊙ cₜ₋₁ + iₜ ⊙ tanh(U_c hₜ₋₁ + W_c xₜ + b_c)
 hₜ = oₜ ⊙ tanh(cₜ)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-12. [LSTM 텍스트] SimpleRNN 한 스텝 직접 계산 (hₜ = tanh(xₜWₓ + hₜ₋₁Wₕ + b))
 
 **검색 키워드:** SimpleRNN 직접 구현, RNN forward numpy, kernel recurrent_kernel bias, hidden state 계산
@@ -18472,6 +19109,8 @@ print(np.allclose(keras_out[0], hs, atol=1e-5))        # True
 print("마지막 hidden:", hs[-1])                         # return_sequences=False면 이것만 출력
 print("파라미터 수:", Wx.size + Wh.size + b.size)        # D*H + H*H + H = 12 + 16 + 4 = 32
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-13. [LSTM 텍스트] LSTM 한 스텝 직접 계산 (gate 순서 i, f, c, o)
 
@@ -18509,6 +19148,8 @@ print(np.allclose(keras_out[0, -1], h, atol=1e-5))     # True (마지막 hidden 
 print("파라미터 수:", W.size + U.size + b.size)          # 4(DH + H² + H) = 4(12+16+4) = 128
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-14. [LSTM 텍스트] 파라미터 수 공식 (Embedding, SimpleRNN, LSTM, GRU, Bidirectional)
 
 **검색 키워드:** 파라미터 수 계산, LSTM params, GRU params, RNN params, Embedding params, Bidirectional params
@@ -18539,6 +19180,8 @@ print("EMBED_DIM 16/32/64 의 LSTM:", [n_lstm(d, H) for d in (16, 32, 64)])  # [
 
 > `MAX_LEN`은 파라미터 수에 영향을 주지 않습니다 (같은 가중치를 모든 시점에서 공유). 계산량과 시간만 늘어납니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-15. [LSTM 텍스트] shape 추적표 (IMDB LSTM)
 
 **검색 키워드:** LSTM shape, Embedding 출력 shape, model.summary LSTM
@@ -18560,6 +19203,8 @@ print("EMBED_DIM 16/32/64 의 LSTM:", [n_lstm(d, H) for d in (16, 32, 64)])  # [
 | `LSTM(32, return_state=True)` | `[output (batch,32), h (batch,32), c (batch,32)]` |
 | `Bidirectional(LSTM(32))` | `(batch, 64)` (정방향, 역방향 concat) |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-16. [LSTM 텍스트] 결과 수치 (IMDB LSTM)
 
 **검색 키워드:** IMDB 결과, LSTM 정확도, test accuracy 0.85
@@ -18573,6 +19218,8 @@ print("EMBED_DIM 16/32/64 의 LSTM:", [n_lstm(d, H) for d in (16, 32, 64)])  # [
 
 > 노트북은 EarlyStopping(patience=2)을 추가했으므로 실행할 때마다 값이 조금 다를 수 있습니다. 대략 0.84~0.87 근처면 정상입니다. 참고로 같은 IMDB를 Transformer Encoder로 분류한 Lab4 결과는 0.8482입니다 (4장).
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-17. [Transformer 텍스트] 실습 소개와 자료 출처 (Transformer Encoder 텍스트 분류 (L17, L19_01))
 
 > 수업 노트북 `L19_01_Transformer_Encoder_Text.ipynb` (Lab 4-1)와 실습 PDF `Lecture19_Lab4_Transformer.pdf` 3~9쪽을 정리했습니다. 이론은 17강(Transformer1), 18강(Transformer2)입니다.
@@ -18580,6 +19227,8 @@ print("EMBED_DIM 16/32/64 의 LSTM:", [n_lstm(d, H) for d in (16, 32, 64)])  # [
 > 이 장의 코드는 이 환경에 TensorFlow가 없어 **문법 검사만** 했습니다. 처음 쓸 때 한 번 실행해 보세요.
 
 **검색 키워드:** Transformer Encoder, 텍스트 분류, IMDB, Reuters, 46 클래스, TokenAndPositionEmbedding, positional embedding, MultiHeadAttention, self-attention, padding mask, attention_mask, MaskedGlobalMaxPooling1D, LayerNormalization, FFN, Add & Norm, build_classifier
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-18. [Transformer 텍스트] 한눈에 보기 (Transformer Encoder text classification overview)
 
@@ -18639,6 +19288,8 @@ Positional encoding (사인형): PE(p, 2i) = sin(p / 10000^(2i/d)), PE(p, 2i+1) 
 | 만드는 법 | 사인/코사인 함수 (파라미터 없음) | 위치 index마다 벡터 (학습) |
 | 주 사용처 | 원조 Transformer, 일부 seq2seq, 6장 IK 실습 | BERT/GPT, ViT, **이 실습** |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-19. [Transformer 텍스트] shape 추적표 (Transformer text)
 
 **검색 키워드:** Transformer shape, summary 파라미터, 334,977, 336,462
@@ -18657,6 +19308,8 @@ Positional encoding (사인형): PE(p, 2i) = sin(p / 10000^(2i/d)), PE(p, 2i+1) 
 | `Dense` | `(None, 32)` | `(None, 1)` / `(None, 46)` | 33 | 1,518 |
 | **합계** | | | **334,977** | **336,462** |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-20. [Transformer 텍스트] 결과 수치 (Lab4 PDF 9쪽)
 
 **검색 키워드:** Transformer IMDB 결과 0.8482, Reuters 결과 0.7729, Lab4 Results
@@ -18668,6 +19321,8 @@ Positional encoding (사인형): PE(p, 2i) = sin(p / 10000^(2i/d)), PE(p, 2i+1) 
 
 > 출처: Lab4 PDF 9쪽. 노트북 원본에는 출력이 저장되어 있지 않습니다. 같은 IMDB에서 LSTM은 0.8522 (16강 교안, 3장).
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-21. [ViT 전이학습] 실습 소개와 자료 출처 (ViT 전이학습 CIFAR-10 (L18, L19_02))
 
 > 수업 노트북 `L19_02_ViT_CIFAR10_Transfer_Learning_fixed_v2.ipynb` (Lab 4-2, **최종본**)과 실습 PDF `Lecture19_Lab4_Transformer.pdf` 11쪽을 정리했습니다. 이론은 18강(Transformer2)의 Vision Transformer입니다.
@@ -18675,6 +19330,8 @@ Positional encoding (사인형): PE(p, 2i) = sin(p / 10000^(2i/d)), PE(p, 2i+1) 
 > 노트북 원본과 PDF 모두 실행 결과 수치가 없습니다. 이 장의 코드는 이 환경에 TensorFlow가 없어 **문법 검사만** 했습니다.
 
 **검색 키워드:** ViT, Vision Transformer, 전이학습, transfer learning, fine-tuning, 파인튜닝, Hugging Face, TFViTForImageClassification, ViTImageProcessor, google/vit-base-patch16-224-in21k, CIFAR-10, ignore_mismatched_sizes, use_safetensors, TF_USE_LEGACY_KERAS, tf-keras, transformers 4.57.1, load_dataset, from_logits
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-22. [ViT 전이학습] 한눈에 보기 (ViT CIFAR-10 transfer learning overview)
 
@@ -18718,6 +19375,8 @@ CIFAR-10 image (32×32)
 - ViT는 CNN의 locality, translation equivariance 같은 inductive bias가 약해서 **대규모 사전학습**이 있어야 CNN보다 좋아집니다. 그래서 작은 데이터(CIFAR 1,000장)에서는 처음부터 학습하지 않고 사전학습 모델을 fine-tuning합니다.
 - 전역 self-attention이라 첫 층부터 모든 패치를 서로 봅니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-23. [ViT 전이학습] 원본 vs fixed_v2 차이 (무엇을 고쳤나)
 
 **검색 키워드:** fixed_v2, ViT 노트북 수정, 원본 오류, safetensors 오류, Keras 3 오류, ignore_mismatched_sizes 추가, tf-keras
@@ -18734,6 +19393,8 @@ CIFAR-10 image (32×32)
 | 확인할 내용 | 4개 | 6개 (`ignore_mismatched_sizes`, `use_safetensors` 설명 추가) | |
 
 > 학습 하이퍼파라미터(1,000/200장, batch 16, lr 5e-5, 3 epochs, `from_logits=True`)는 두 버전이 같습니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-24. [ViT 전이학습] shape 추적표 (ViT-Base/16, CIFAR-10 head)
 
@@ -18766,6 +19427,8 @@ CIFAR-10 image (32×32)
 
 > 노트북에 `summary()` 출력이 없어 공식으로 계산한 값입니다 (pooler 층 없는 `TFViTForImageClassification` 기준). 실행해서 `model.summary()`로 확인하세요.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-25. [ViT 전이학습] 결과 수치 (ViT)
 
 **검색 키워드:** ViT 결과, ViT 정확도, CIFAR-10 ViT accuracy
@@ -18777,6 +19440,8 @@ CIFAR-10 image (32×32)
 
 > 수치를 지어내지 않았습니다. 노트북 "확인할 내용 6"대로 **작은 subset(1,000장, 3 epoch)이라 높은 CIFAR-10 성능을 목표로 하는 실험이 아닙니다.** 실행 후 Train/Val accuracy가 epoch마다 오르면 정상입니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-26. [IK Transformer] 실습 소개와 자료 출처 (Transformer Encoder로 역기구학 (L19_03, IK))
 
 > 수업 노트북 `L19_03_Transformer_Encoder_IK.ipynb` (Lab 4-3)와 실습 PDF `Lecture19_Lab4_Transformer.pdf` 12~18쪽(Transformer Encoder – Inverse Kinematics)을 정리했습니다.
@@ -18784,6 +19449,8 @@ CIFAR-10 image (32×32)
 > Keras 코드는 이 환경에 TensorFlow가 없어 **문법 검사만** 했습니다. 처음 쓸 때 한 번 실행해 보세요.
 
 **검색 키워드:** 역기구학, inverse kinematics, IK, IRB2400, datasetIRB2400.csv, ABB IRB 2400, 로봇 관절각, joint angle, pose sequence, end-effector, Transformer Encoder 회귀, many-to-one, sinusoidal positional encoding, Dense projection, create_sequences, sliding window, TIME_STEPS 30, last token, Lambda x[:, -1, :], chronological split, StandardScaler, inverse_transform, 관절별 MAE
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-27. [IK Transformer] 한눈에 보기 (Transformer Encoder IK overview)
 
@@ -18840,6 +19507,8 @@ Pose sequence (30 × 6)
 > **중요 (노트북, PDF 14쪽):** 이 데이터는 **시계열이 아닙니다.** 연속된 행이 실제 로봇 궤적을 기록한 것이 아니고, 여기서는 **연속값 시퀀스를 Transformer Encoder에 넣는 연습**으로 사용합니다.
 > 직접 확인한 사실: 같은 pose가 **20행씩 연속으로 반복**됩니다 (서로 다른 pose 15,000개 × 20행, 같은 블록 안에서는 `q_out`도 같고 `q_in`만 다름). 그래서 30행 윈도우에는 서로 다른 pose가 2~3개만 들어 있습니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-28. [IK Transformer] shape 추적표 (Transformer IK)
 
 **검색 키워드:** IK shape, IK summary, 71,942 파라미터
@@ -18867,6 +19536,8 @@ Pose sequence (30 × 6)
 | 윈도우 후 train | `X_train (209971, 30, 6)`, `Y_train (209971, 6)` |
 | 윈도우 후 val / test | `(44971, 30, 6)`, `(44971, 6)` |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-29. [IK Transformer] 결과 수치 (Lab4 PDF 18쪽)
 
 **검색 키워드:** IK 결과, 관절별 MAE 결과, overall 1.2858, overfitting
@@ -18887,6 +19558,8 @@ Pose sequence (30 × 6)
 
 > 출처: 모델 MAE와 학습곡선은 Lab4 PDF 18쪽. 노트북 원본에는 출력이 없습니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-30. [시계열 Decoder] 실습 소개와 자료 출처 (Transformer Decoder 시계열 예측 ETTh1 (L19_04a Direct, L19_04b Residual))
 
 **검색 키워드:** Decoder-only Transformer, 디코더, 시계열 예측, time series forecasting, ETTh1, OT, Oil Temperature, causal mask, 인과 마스크, use_causal_mask, teacher forcing, 티처 포싱, autoregressive, 자기회귀, look-back, lookback, horizon, CONTEXT_LEN, PRED_LEN, MODEL_LEN, 119, create_decoder_sequences, LearnedPositionalEmbedding, DecoderBlock, autoregressive_forecast_batch, autoregressive_residual_forecast_batch, Direct prediction, Residual prediction, 잔차 예측, last-value baseline, exposure bias, drift, chronological split, 시간 순서 분할
@@ -18899,6 +19572,8 @@ Pose sequence (30 × 6)
 | `L19_04b_Transformer_Decoder_ETTh1_Residual.ipynb` | 마지막 관측값에서의 **변화량** | `y_res` = x(t+k) − x(t) | x(t) + 모델 출력 |
 
 두 노트북은 **모델 구조가 완전히 같고** target 표현과 추론 함수만 다릅니다. 차이는 [7-5](#12-33-시계열-decoder-direct와-residual-차이-나란히-보기-l19_04a-vs-l19_04b-side-by-side)에 표로 정리했습니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-31. [시계열 Decoder] 한눈에 보기 (Decoder-only Transformer, ETTh1 OT 예측)
 
@@ -18938,12 +19613,16 @@ Dense(64) → +Position → DecoderBlock(causal) × 2 → Dense(1) → 마지막
    ▼  추론: 예측값을 다음 입력 칸에 넣으며 24번 반복 (autoregressive)
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-32. [시계열 Decoder] Direct vs Residual (r(t+k) = x(t+k) − x(t))
 
 - **Direct**: 모델이 미래값 x(t+k) 자체를 출력합니다.
 - **Residual**: 모델이 마지막 관측값 x(t)에서의 **변화량** r(t+k) = x(t+k) − x(t)를 출력하고, 최종 예측은 x̂(t+k) = x(t) + r̂(t+k)입니다.
 - Residual의 장점: 출력이 0이면 예측 = 마지막 값(Last-Value baseline)이 됩니다. 즉 강한 baseline에서 출발해 **보정량만 학습**하므로 학습 범위가 작고(train에서 |direct target| 평균 0.78 vs |residual target| 평균 0.26, 표준화 단위, 직접 계산), 자기회귀 drift가 줄어듭니다.
 - 교안 결과(아래 12-35): Direct MAE 5.93°C → Residual MAE 2.13°C.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-33. [시계열 Decoder] Direct와 Residual 차이 나란히 보기 (L19_04a vs L19_04b side-by-side)
 
@@ -18992,6 +19671,8 @@ next_value = baseline + outputs[:, output_position, 0]              # 모델 출
 
 **주의:** Residual에서 baseline은 "직전 step의 예측값"이 아니라 **항상 마지막 관측값 x(t)** 입니다. 학습 target이 r(t+k) = x(t+k) − x(t)로, k에 상관없이 같은 x(t)를 뺐기 때문입니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-34. [시계열 Decoder] shape 추적표와 파라미터 수 (decoder-only, model.summary)
 
 노트북에 `model.summary()` 출력이 저장되어 있지 않아 파라미터 수는 레이어 공식으로 **직접 계산**한 값입니다. (Dense: 입력×출력 + 출력, MHA: Q/K/V 각 64×64+64, 출력 64×64+64, LayerNorm: 2×64)
@@ -19030,6 +19711,8 @@ DecoderBlock 안쪽:
 | 추론 `buffer` | (B, 119, 1) |
 | `y_pred_ar` | (2494, 24) |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-35. [시계열 Decoder] 노트북/교안 결과 수치 (Direct vs Residual vs Last-Value)
 
 노트북 파일에는 실행 출력이 저장되어 있지 않습니다. 아래는 **Lab4 교안 슬라이드(Experimental Results)** 와 **노트북 코드에 하드코딩된 값**, 그리고 Last-Value baseline을 수업 데이터로 **직접 계산**한 값입니다.
@@ -19049,11 +19732,15 @@ DecoderBlock 안쪽:
 
 **Last-Value baseline의 horizon별 MAE(°C) (직접 계산)**: 1시간 뒤 0.446 → 6시간 뒤 1.247 → 12시간 뒤 1.662 → 24시간 뒤 1.715. 먼 미래일수록 오차가 커집니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-36. [시계열 Enc-Dec] 실습 소개와 자료 출처 (Transformer Encoder-Decoder 시계열 예측 (L19_05))
 
 **검색 키워드:** Encoder-Decoder Transformer, 인코더 디코더, cross-attention, 교차 어텐션, auxiliary variables, 보조 변수, context, HUFL, HULL, MUFL, MULL, LUFL, LULL, OT, ETTh1, causal self-attention, use_causal_mask, teacher forcing, residual prediction, 잔차 예측, autoregressive, 자기회귀, create_sequences, EncoderBlock, DecoderBlock, encoder_model, decoder_model, encoded_context, look-back, horizon, CONTEXT_LEN, DECODER_LEN, chronological split, last-value baseline
 
 노트북: `L19_05_Transformer_Encoder_Decoder_ETTh1.ipynb` (Lab 4-5: Auxiliary Context + Residual Prediction)
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-37. [시계열 Enc-Dec] 한눈에 보기 (Encoder-Decoder, 보조변수 context + OT residual 자기회귀)
 
@@ -19105,6 +19792,8 @@ DecoderBlock 안쪽:
 - Encoder는 과거 보조변수만 보므로 양방향 attention이어도 미래 누수가 없습니다.
 - Cross-attention의 출력 길이는 **query 길이(119)** 를 따르고, 가중치 shape은 `(B, heads, 119, 96)`입니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-38. [시계열 Enc-Dec] shape 추적표와 파라미터 수 (Encoder-Decoder)
 
 노트북에 `model.summary()` 출력이 저장되어 있지 않아 파라미터 수는 **직접 계산**한 값입니다.
@@ -19147,6 +19836,8 @@ DecoderBlock 내부:
 | `decoder_model` 입력 / 출력 | [(B,119,1), (B,96,64)] / (B, 119, 1) |
 | `y_pred` | (2494, 24) |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-39. [시계열 Enc-Dec] 노트북/교안 결과 수치 (Enc-Dec vs Dec-only vs Last Value)
 
 노트북 파일에는 실행 출력이 저장되어 있지 않습니다. 아래는 **Lab4 교안 슬라이드 33 "Experimental Results"** 값입니다. Dec Residual 값은 노트북 셀 "Decoder-only Residual과 비교"에도 같은 숫자(0.1070 / 0.2551 / 7.4608 / 2.1297)로 하드코딩되어 있습니다. Last Value 값은 수업 데이터로 직접 계산해도 똑같이 나옵니다.
@@ -19161,6 +19852,8 @@ DecoderBlock 내부:
 - 보조변수 context를 넣으니 Decoder-only보다 좋아졌습니다(MAE 2.13 → 1.68°C).
 - 그래도 Last-Value baseline(1.46°C)보다는 나쁩니다. "더 복잡한 모델이 항상 simple baseline보다 좋은 것은 아니다"(노트북 핵심 정리).
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-40. [시계열 Patch] 실습 소개와 자료 출처 (Patch Transformer 시계열 (L19_FS_01 단변량, FS_02 다변량 Channel Independence, FS_03 RevIN))
 
 **검색 키워드:** Patch Transformer, PatchTST, 패치, patching, patch token, PATCH_LEN, STRIDE, N_PATCHES, 11 patches, overlapping patches, create_patches, create_multivariate_patches, Channel Independence, Channel-Independent, CI, 채널 독립, to_channel_independent_inputs, shared Transformer, RevIN, Reversible Instance Normalization, 가역 인스턴스 정규화, apply_revin, report_scaler, instance normalization, distribution shift, direct multi-horizon, residual forecast, Flatten head, ETTh1, OT, look-back 96, horizon 24, chronological split, last-value baseline, Further Studies
@@ -19174,6 +19867,8 @@ Lab4 PDF "Further Studies: Patch-based Time-Series Transformer" 슬라이드의 
 | `L19_FS_03_Multivariate_CI_Patch_Transformer_RevIN_ETTh1.ipynb` | 7채널 | + **RevIN** (윈도우별, 채널별 mean/std) | 윈도우별 정규화 (global scaler는 보고용) | OT만 |
 
 7, 8장과 가장 큰 차이: 이 장의 모델은 **Transformer Encoder + Flatten + Dense(24)로 24개를 한 번에 출력**합니다(direct multi-horizon). 자기회귀 반복이 없으므로 **exposure bias가 없고**, causal mask도 쓰지 않습니다(입력이 과거뿐이라 미래 누수가 없음).
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-41. [시계열 Patch] 한눈에 보기 (Patch Transformer 3종 공통 설정)
 
@@ -19222,6 +19917,8 @@ FS3: 7채널 raw ─windows─► X_raw (N,96,7) ─apply_revin (윈도우별 me
      ─patch, CI─► 같은 모델 ─► (N,24,7) normalized residual ─+ baseline_norm, ×std + mean (RevIN⁻¹)─► 원래 단위
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-42. [시계열 Patch] FS1 / FS2 / FS3 차이 나란히 보기 (side-by-side)
 
 | 항목 | FS1 Univariate | FS2 Multivariate CI | FS3 CI + RevIN |
@@ -19239,6 +19936,8 @@ FS3: 7채널 raw ─windows─► X_raw (N,96,7) ─apply_revin (윈도우별 me
 | 예측 복원 | `X_test[:, -1, 0][:, None] + pred_res` → `scaler.inverse_transform` | reshape → transpose → `+ baseline` → `* ot_scale + ot_mean` | reshape → transpose → `+ baseline_norm` → `* test_std + test_mean` |
 | 평가 | OT | OT만 (`OT_IDX = 6`) | OT만, 원래 단위로 먼저 계산 후 보고용 정규화 |
 | 학습 곡선 y축 | Residual MSE | Residual MSE | RevIN-Normalized Residual MSE |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-43. [시계열 Patch] shape 추적표와 파라미터 수 (Patch Transformer)
 
@@ -19284,6 +19983,8 @@ PATCH_LEN, STRIDE에 따른 token 수와 파라미터 (직접 계산, LOOKBACK 9
 | 32 | 16 | 5 | 320 | 7,704 | 77,080 |
 | 48 | 24 | 3 | 192 | 4,632 | 74,904 |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-44. [시계열 Patch] 노트북/교안 결과 수치 (FS1 / FS2 / FS3 / Last Value)
 
 노트북 파일에는 실행 출력이 저장되어 있지 않습니다. FS1, FS2 값은 **FS2, FS3 노트북 비교 셀에 하드코딩된 값**입니다. FS3 값은 노트북에도 교안에도 적혀 있지 않습니다(직접 실행해야 함). Last Value는 수업 데이터로 **직접 계산**했습니다(같은 test 윈도우 2,494개, OT).
@@ -19301,6 +20002,8 @@ PATCH_LEN, STRIDE에 따른 token 수와 파라미터 (직접 계산, LOOKBACK 9
 - **Patch Transformer(FS1, FS2)는 이 실습 시리즈에서 처음으로 Last-Value baseline을 이깁니다**(MAE 1.38, 1.36 < 1.46). 자기회귀 반복이 없어 오차가 누적되지 않는 direct multi-horizon 구조 + residual target + patch token의 효과입니다.
 - FS2는 FS1보다 MAE는 조금 좋고(1.3584 < 1.3808) MSE는 조금 나쁩니다(3.7878 > 3.5340). 큰 오차가 몇 개 더 있다는 뜻입니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-45. [I-JEPA] 실습 소개와 자료 출처 (자기지도학습 I-JEPA (L20))
 
 > 수업 GitHub `labs/L20_IJEPA_SSL.ipynb` (Mini I-JEPA: Self-Supervised Representation Learning)를 정리했습니다.
@@ -19309,6 +20012,8 @@ PATCH_LEN, STRIDE에 따른 token 수와 파라미터 (직접 계산, LOOKBACK 9
 > 원본 노트북에는 실행 출력이 저장되어 있지 않습니다. 그래서 12-49의 수치는 **코드로 계산되는 값(shape, 파라미터 수)** 만 적었고, 손실, 정확도는 직접 실행해서 채워야 합니다.
 
 **검색 키워드:** I-JEPA, JEPA, 자기지도학습, self-supervised, SSL, context encoder, target encoder, predictor, EMA, stop_gradient, latent prediction, linear probe, 선형 탐침, patchify, extract_patches, 마스크 블록, target block, CIFAR-10, MAE 비교
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-46. [I-JEPA] 한눈에 보기 (I-JEPA overview, 데이터, shape, 손실, 지표)
 
@@ -19350,6 +20055,8 @@ linear probe      (N, 64) → Dense(10) → (N, 10) logits
 | 정답 만드는 곳 | 원본 이미지 pixel | target encoder(전체 이미지 입력) 출력에서 target 위치 선택 |
 | 정답 쪽 학습 | 없음 | EMA로 천천히 따라감, stop-gradient |
 | 디코더 | pixel decoder | predictor (target 위치 query + cross-attention) |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-47. [I-JEPA] 핵심 함수, 클래스 직접 구현 해설 (인자, 반환 shape, 수식)
 
@@ -19396,6 +20103,8 @@ Predictor (cross-attention)
 | Q | `target_token + target_position_embedding[target 위치]` (target의 pixel 내용은 없음, **위치만**) | (B, 9, 64) |
 | K | context encoder 출력 `context_repr` | (B, 55, 64) |
 | V | context encoder 출력 `context_repr` (K와 같음) | (B, 55, 64) |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-48. [I-JEPA] shape 추적표 (I-JEPA 레이어별 입력/출력, 파라미터 수)
 
@@ -19447,6 +20156,8 @@ Predictor (cross-attention)
 | 사전학습 step 수 | 10000 // 128 = 78 step/epoch, 5 epoch = 390 step |
 | probe fit 분할 | train 8,000 / val 2,000 (`validation_split=0.2`, 뒤쪽 20%) |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-49. [I-JEPA] 노트북 결과 수치 (I-JEPA 출력값)
 
 **검색 키워드:** 결과, 정확도, loss 값, linear probe accuracy
@@ -19468,6 +20179,8 @@ Predictor (cross-attention)
 
 > 정확도를 해석할 때: CIFAR-10은 10 class라 찍기 정확도는 약 0.10입니다. Random encoder도 위치별 patch 정보를 평균한 feature라 0.10보다는 높게 나옵니다. 노트북 설명대로 짧은 사전학습에서는 JEPA와 Random의 차이가 작을 수 있습니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-50. [VLM] 실습 소개와 자료 출처 (비전-언어 모델: CLIP/SigLIP 제로샷, BLIP 캡션, VQA, Florence-2 (L21))
 
 > 수업 GitHub `labs/L21_01_CLIP_SigLIP_ZeroShot.ipynb`, `L21_02_BLIP_Caption_VQA.ipynb`, `L21_03_Florence2_Multitask.ipynb` 세 노트북을 정리했습니다.
@@ -19488,6 +20201,8 @@ Predictor (cross-attention)
 | BLIP VQA | `"Salesforce/blip-vqa-base"` | `BlipProcessor`, `BlipForQuestionAnswering` | `"Salesforce/blip-vqa-capfilt-large"` |
 | BLIP 이미지-텍스트 매칭 | (노트북 없음) | `BlipForImageTextRetrieval` | `"Salesforce/blip-itm-base-coco"` |
 | Florence-2 | `"microsoft/Florence-2-base-ft"` | `AutoProcessor`, `AutoModelForMultimodalLM` (`trust_remote_code=True`) | `"microsoft/Florence-2-large-ft"`, `"microsoft/Florence-2-base"`, `"microsoft/Florence-2-large"` |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-51. [VLM] 한눈에 보기 (L21 세 실습 비교: CLIP, SigLIP, BLIP, Florence-2)
 
@@ -19521,6 +20236,8 @@ SigLIP: l_k = t · cos(img, text_k) + b        p_k = sigmoid(l_k)            각
 → 두 모델은 확률 값 자체보다 '순위'를 비교한다
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-52. [VLM] NumPy로 softmax vs sigmoid, logit scale 효과 직접 계산
 
 ```python
@@ -19541,6 +20258,8 @@ print("sum                :", softmax(100 * cos).sum())       # 1.0
 t, b = 10.0, -10.0                                            # SigLIP 초기값 예시 (학습 후 값은 모델마다 다름)
 print("sigmoid(t*cos + b) :", sigmoid(t * cos + b).round(4))  # 각각 독립, 합 ≠ 1
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-53. [VLM] [Lab 1] shape 추적표 (CLIP ViT-B/32, SigLIP base)
 
@@ -19564,6 +20283,8 @@ print(image_input.shape, text_tokens.shape, image_features.shape, text_features.
 print({k: v.shape for k, v in inputs.items()})
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-54. [VLM] Florence-2 shape 정리
 
 | 단계 | shape / 값 |
@@ -19574,6 +20295,8 @@ print({k: v.shape for k, v in inputs.items()})
 | `batch_decode(..., skip_special_tokens=False)[0]` | `"</s><s>...<loc_k>...</s>"` 형태 문자열 |
 | `post_process_generation(...)` | `{task_prompt: 문자열 또는 dict}` |
 | `bboxes` | 리스트 길이 = 검출 수, 각 `[x1, y1, x2, y2]` pixel 좌표 (float) |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-55. [VLM] 노트북 결과 수치 (L21 출력 형식)
 
@@ -19594,12 +20317,16 @@ print({k: v.shape for k, v in inputs.items()})
 
 > 참고: 9-16의 참고처럼 노트북 CLIP 셀은 logit scale 없이 softmax해서 확률이 20% 근처로 평평하게 나오는 것이 정상입니다. 순위로 판단합니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-56. [VAE] 실습 소개와 자료 출처 (VAE MNIST (L22))
 
 > 수업 GitHub `labs/L22_VAE_MNIST.ipynb` 정리입니다. MNIST로 **2차원 latent VAE**를 만들고, reconstruction, latent space 산점도, prior sampling 생성, latent grid(manifold), latent interpolation까지 합니다.
 > 노트북 코드는 그대로 두고 줄마다 한국어 주석을 붙였습니다. 여러 줄로 쪼개진 인자는 주석을 달기 위해 한 줄로 모은 곳이 있지만 내용은 같습니다.
 > 이 환경에서는 TensorFlow가 없어 **문법 검사만** 했습니다. 처음 쓸 때 한 번 실행해 보세요.
 > **검색 키워드:** VAE, Variational Autoencoder, 변분 오토인코더, Sampling, reparameterization, 재매개변수화, KL divergence, KL loss, reconstruction loss, 재구성 손실, ELBO, z_mean, z_log_var, latent space, 잠재 공간, manifold, interpolation, 보간, prior, N(0, I), train_step, test_step, GradientTape, β-VAE, beta, CVAE
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-57. [VAE] 한눈에 보기 (VAE overview, 입력→출력 shape)
 
@@ -19626,6 +20353,8 @@ x (28×28×1)
  → Decoder → x_hat (28×28×1, sigmoid)
 손실 = BCE(x, x_hat) 픽셀 합 + KL(q(z|x) ‖ N(0, I))
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-58. [VAE] 손실 수식 (reconstruction BCE, KL divergence, ELBO)
 
@@ -19666,6 +20395,8 @@ x = np.array([[[1.0, 0.0], [1.0, 0.0]]])        # (1, 2, 2)
 x_hat = np.array([[[0.9, 0.1], [0.8, 0.2]]])
 print(bce_sum(x, x_hat))   # -(ln0.9 + ln0.9 + ln0.8 + ln0.8) = 0.2107 + 0.4463 = [0.657]
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-59. [VAE] shape 추적표 (encoder, decoder summary)
 
@@ -19724,6 +20455,8 @@ LATENT_DIM을 바꾸면 달라지는 곳: z_mean, z_log_var = 128·d + d 씩, de
 | `figure` (grid 캔버스) | (420, 420) |
 | `z_interp` / `interp_images` | (10, 2) / (10, 28, 28, 1) |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-60. [VAE] 노트북 결과 수치 (VAE 결과)
 
 **검색 키워드:** VAE 결과, VAE loss 값, reconstruction loss 값, KL 값
@@ -19743,6 +20476,8 @@ for k, v in history.history.items():
     print(f"{k:28s} 마지막 epoch = {v[-1]:.4f}")
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-61. [GAN] 실습 소개와 자료 출처 (GAN: DCGAN MNIST, ProGAN 사전학습 모델 (L23))
 
 > 수업 GitHub `labs/L23_01_DCGAN_MNIST.ipynb` (DCGAN을 직접 구현해 MNIST 생성)와 `labs/L23_02_ProGAN_Pretrained.ipynb` (TensorFlow Hub의 사전학습 ProGAN으로 128×128 얼굴 이미지 생성) 정리입니다.
@@ -19760,6 +20495,8 @@ for k, v in history.history.items():
 | 출력 | 28×28×1 흑백 (tanh, -1~1) | 128×128×3 RGB (0~1) |
 | 핵심 코드 | `train_step` (GradientTape 2개, optimizer 2개) | `hub.KerasLayer('https://tfhub.dev/google/progan-128/1')` |
 | 시각화 | epoch별 fixed_noise 생성, loss 곡선, 25장 생성, 10단계 보간 | seed별 생성 4장, 8단계 보간 |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-62. [GAN] DCGAN 한눈에 보기 (DCGAN overview, 입력→출력 shape)
 
@@ -19785,6 +20522,8 @@ z ~ N(0, I) (B,100) ─▶ Generator ─▶ fake (B,28,28,1) ─┐
 real (B,28,28,1), [-1,1] ─────────────────────────────┘
 D 목표: real → 1, fake → 0          G 목표: fake → 1 (D를 속이기)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-63. [GAN] GAN 손실 수식 (minimax, non-saturating)
 
@@ -19842,6 +20581,8 @@ print(round(d_loss, 4), round(g_loss, 4))
 
 이상적인 균형 상태 (D(x) = D(G(z)) = 0.5)의 손실값: D loss = 2·ln 2 ≈ **1.386**, G loss = ln 2 ≈ **0.693**. 학습 중 값이 이 근처를 오가면 둘이 비슷한 속도로 학습 중입니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-64. [GAN] Conv2DTranspose / Conv2D 출력 크기 계산
 
 - `padding="same"`: Conv2D 출력 = ⌈입력 / stride⌉, Conv2DTranspose 출력 = 입력 × stride
@@ -19860,6 +20601,8 @@ print(conv_out(7, 5, 2, transpose=True), conv_out(14, 5, 2, transpose=True))   #
 print(conv_out(28, 5, 2), conv_out(14, 5, 2))                                  # 14 7
 print(conv_out(7, 5, 2, "valid", True))                                        # 17 (valid면 28이 안 나옴)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-65. [GAN] DCGAN shape 추적표 (Generator, Discriminator summary)
 
@@ -19907,6 +20650,8 @@ print(conv_out(7, 5, 2, "valid", True))                                        #
 | `fixed_noise` / `new_noise` | (16, 100) / (25, 100) |
 | `z1`, `z2` / `z_interp` | (1, 100) / (10, 100) |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-66. [GAN] DCGAN 노트북 결과 수치
 
 **검색 키워드:** DCGAN 결과, G loss 값, D loss 값
@@ -19928,6 +20673,8 @@ for i, (g, d) in enumerate(zip(gen_loss_history, disc_loss_history), 1):
     print(f"{i:>5} {g:>8.4f} {d:>8.4f}")
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-67. [GAN] ProGAN 한눈에 보기 (Pretrained ProGAN, TensorFlow Hub)
 
 **검색 키워드:** ProGAN 요약, progan-128, tensorflow_hub, hub.KerasLayer, latent_dim 512, 128x128, progressive growing, fade-in, minibatch standard deviation
@@ -19943,6 +20690,8 @@ for i, (g, d) in enumerate(zip(gen_loss_history, disc_loss_history), 1):
 | 손실, 학습 | 없음 (추론만) |
 | 강의 핵심 (구현 안 함) | Progressive Growing (4×4 → 8×8 → … → 1024×1024로 층을 점점 추가), Fade-in (새 해상도 층을 α로 서서히 섞음), Minibatch std (D가 배치 다양성을 보게 해 mode collapse 완화) |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-68. [GAN] shape 추적표 (ProGAN)
 
 | 텐서 | shape | 비고 |
@@ -19955,6 +20704,8 @@ for i, (g, d) in enumerate(zip(gen_loss_history, disc_loss_history), 1):
 | `interpolated_images` | (8, 128, 128, 3) | 노트북 4절 출력 "Interpolated images" |
 | `interpolated_images[i]` | (128, 128, 3) | |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-69. [GAN] 노트북 결과 수치 (ProGAN)
 
 | 항목 | 값 | 출처 |
@@ -19964,6 +20715,8 @@ for i, (g, d) in enumerate(zip(gen_loss_history, disc_loss_history), 1):
 | Interpolated images | (8, 128, 128, 3) | 노트북 4절 (8단계) |
 | 생성 이미지 자체 | 노트북 파일에 출력이 저장되어 있지 않음 | 직접 실행해서 확인 |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-70. [VQ-VAE] 실습 소개와 자료 출처 (VQ-VAE 이미지 토큰 (L24))
 
 > 수업 GitHub `labs/L24_VQVAE_Image_Tokens_Playground.ipynb` (VQ-VAE Image Tokens Playground, AI Programming 마지막 실습)를 정리했습니다.
@@ -19972,6 +20725,8 @@ for i, (g, d) in enumerate(zip(gen_loss_history, disc_loss_history), 1):
 > 원본 노트북에는 실행 출력이 저장되어 있지 않습니다. 12-73의 파라미터 수는 **레이어 정의로 직접 계산한 값**이고, 손실, 사용 code 수 등은 직접 실행해서 채워야 합니다.
 
 **검색 키워드:** VQ-VAE, vector quantization, 벡터 양자화, codebook, 코드북, image token, 이미지 토큰, VectorQuantizer, straight-through estimator, STE, commitment loss, codebook loss, stop_gradient, nearest neighbor, argmin, token map, token edit, token remix, random tokens, codebook usage, perplexity, prior, PixelCNN, Transformer prior, VQGAN, DALL·E, Fashion-MNIST
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-71. [VQ-VAE] 한눈에 보기 (VQ-VAE overview, 데이터, shape, 손실)
 
@@ -20012,6 +20767,8 @@ token sequence (49,)                  token_map.flatten()
 | 손실 | 재구성 + KL | 재구성 + codebook + β·commitment |
 | 샘플링 | z ~ N(0, I) → decoder | token map을 **prior model**로 생성 → decoder (무작위 token은 잘 안 됨) |
 | 미분 | reparameterization trick | straight-through estimator |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 12-72. [VQ-VAE] shape 추적표 (VQ-VAE 레이어별 입력/출력, 파라미터 수)
 
@@ -20070,6 +20827,8 @@ token sequence (49,)                  token_map.flatten()
 | 압축 비율 | 784 pixel(각 0~1 실수) → 49 token(각 6 bit, 2⁶ = 64) |
 | step 수 | 60000 / 128 = 469 step/epoch (마지막 배치 96장) |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-73. [VQ-VAE] 노트북 결과 수치 (VQ-VAE 출력값)
 
 **검색 키워드:** 결과, used codes, loss 값, token map 값
@@ -20088,6 +20847,8 @@ token sequence (49,)                  token_map.flatten()
 
 > token 번호 자체에는 사람이 읽을 수 있는 의미가 없습니다(노트북 11절). 같은 이미지라도 다시 학습하면 번호가 달라집니다. 중요한 것은 **모든 이미지가 같은 codebook을 공유**한다는 점입니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 12-74. [VQ-VAE] VQ-VAE → VQGAN → DALL-E 연결 정리 (노트북 17절, 20절)
 
 **검색 키워드:** VQGAN, DALL-E, DALL·E, PixelCNN prior, Transformer prior, autoregressive, 2단계 학습, stage 1 stage 2
@@ -20105,9 +20866,13 @@ VQGAN    Better Image Tokens + Transformer Prior
 DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New Image Tokens → Image Decoder
 ```
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 13. 자주 나는 오류와 해결
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 13-1. 자주 나는 오류와 해결 (기말 범위 공통)
 
@@ -20129,6 +20894,8 @@ DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New 
 | VAE 결과가 흐릿함 | 정상 동작(재구성 손실 평균화) | 평가용으로는 정상. KL 가중치(β)를 줄이면 덜 흐려짐 |
 | 시계열 예측이 데이터 누수 | 섞어서 분할, 전체 데이터로 scaler fit | 시간 순서 분할, train 구간으로만 `scaler.fit` |
 | Colab 런타임 끊김 후 변수 없음 | 세션 초기화 | 위 셀부터 다시 실행. 모델 학습 결과는 `model.save` 해두기 |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 13-2. [CNN] 자주 나는 오류와 해결 (CNN, transfer learning errors)
 
@@ -20157,6 +20924,8 @@ DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New 
 | 학습이 매우 느림 | CPU 런타임 | 런타임 → 런타임 유형 변경 → GPU, `tf.config.list_physical_devices("GPU")` 확인 |
 | `AttributeError: module 'keras' has no attribute ...` / tf.keras와 keras 혼용 | `import keras`(Keras 3)와 `tf.keras`, `tensorflow.keras`를 섞음 | 한 가지로 통일 (이 문서는 `tensorflow.keras`) |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 13-3. [CIFAR-10 TensorBoard] 자주 나는 오류와 해결 (TensorBoard, Colab)
 
 **검색 키워드:** TensorBoard 안 뜸, No dashboards are active, reload_ext, 포트, 로그 폴더, 매직 명령 SyntaxError, histogram 안 보임, Graphs 비어 있음, run 너무 많음
@@ -20178,6 +20947,8 @@ DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New 
 | 학습이 매우 느림 (CIFAR-10) | CPU 런타임, `histogram_freq=1`의 오버헤드 | GPU 런타임, 필요하면 `histogram_freq=5` |
 | Colab에서 TensorBoard 창이 빈 화면 | 브라우저 서드파티 쿠키 차단 | 쿠키 허용, 또는 로그를 zip으로 받아 로컬 실행 (2-9 (5)), 또는 `history`로 직접 그림 (6-3) |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 13-4. [LSTM 텍스트] 자주 나는 오류와 해결 (IMDB LSTM)
 
 **검색 키워드:** LSTM 오류, pad_sequences import 오류, ValueError object array, mask 오류, cuDNN
@@ -20193,6 +20964,8 @@ DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New 
 | `binary_crossentropy`인데 `Dense(2, softmax)` 사용 시 shape 오류 | 출력과 손실 짝 불일치 | 이진: `Dense(1, sigmoid)` + `binary_crossentropy` / 2클래스 softmax: `Dense(2, softmax)` + `sparse_categorical_crossentropy` |
 | 단일 예측에서 `expected shape=(None, 200), found shape=(200,)` | 배치 차원 없음 | `X_test[i:i+1]` 또는 `X_test[i][None, :]` |
 | Reuters에서 loss가 `nan`이거나 shape 오류 | 정수 라벨에 `categorical_crossentropy` | 정수 라벨이면 `sparse_categorical_crossentropy` |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 13-5. [Transformer 텍스트] 자주 나는 오류와 해결 (Transformer text)
 
@@ -20211,6 +20984,8 @@ DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New 
 | `ResourceExhaustedError` (OOM) | MAX_LEN, batch, embed_dim을 크게 키움 (attention은 T²) | `batch_size` 줄이기, `MAX_LEN` 줄이기 |
 | Reuters `ValueError: Shapes (None, 1) and (None, 46) are incompatible` | 정수 라벨에 `categorical_crossentropy` | `sparse_categorical_crossentropy` (또는 `to_categorical`) |
 | IMDB 정확도 0.5에 머묾 | lr 너무 큼 / 출력층과 손실 불일치 | `Dense(1, sigmoid)` + `binary_crossentropy`, Adam 기본 lr |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 13-6. [ViT 전이학습] 자주 나는 오류와 해결 (ViT, Hugging Face, Keras 3)
 
@@ -20234,6 +21009,8 @@ DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New 
 | 같은 세션에서 4장/6장 Keras 3 코드가 `keras.ops` 오류 | `TF_USE_LEGACY_KERAS=1` 세션 | ViT 실습 후에는 **런타임 재시작** 후 다른 실습 실행 |
 | `HTTPError 401/404` 모델 다운로드 실패 | 체크포인트 이름 오타, 인터넷 끊김 | 이름 확인 (`google/vit-base-patch16-224-in21k`), 런타임 인터넷 확인 |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 13-7. [IK Transformer] 자주 나는 오류와 해결 (Transformer IK)
 
 **검색 키워드:** IK 오류, Drive 경로 오류, Lambda 저장 오류, PE shape 오류, inverse_transform 오류
@@ -20253,6 +21030,8 @@ DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New 
 | `train_test_split`으로 섞어서 나눔 | 시간 순서 분할 규칙 위반 (윈도우 겹침 누수) | 인덱스로 순서대로 자르기 (셀 4) |
 | 4장과 이름이 같은 `TransformerEncoder` 충돌 | 같은 세션에서 두 실습의 클래스를 연달아 정의 | 나중에 정의한 것이 덮어씀. IK 셀 8을 다시 실행하거나 이름을 `IKEncoder`로 |
 | ViT 실습 뒤 `keras.ops` 오류 | `TF_USE_LEGACY_KERAS=1` 세션 | 런타임 재시작 |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 13-8. [시계열 Decoder] 자주 나는 오류와 해결 (Decoder-only 시계열)
 
@@ -20274,6 +21053,8 @@ DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New 
 | `model.save` 후 `load_model`에서 Lambda 오류 | Keras 3는 Lambda 직렬화가 안전하지 않다고 막음 | `save_weights` / `load_weights` 사용, 또는 `keras.config.enable_unsafe_deserialization()` 후 로드 |
 | 같은 코드인데 결과 수치가 교안과 다름 | GPU 비결정성, 시드 방식 차이 | 직접 실행한 값을 보고, Last-Value baseline(1.4597°C)으로 정상 여부 판단 |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 13-9. [시계열 Enc-Dec] 자주 나는 오류와 해결 (Encoder-Decoder)
 
 | 증상 | 원인 | 해결 |
@@ -20289,6 +21070,8 @@ DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New 
 | OOM | 추론 배치 512 | `EVAL_BATCH_SIZE = 256` 또는 128 |
 | `@tf.function` 함수가 변형 후에도 예전 길이로 동작 | 전역 `CONTEXT_LEN`, `PRED_LEN`을 추적 시점에 고정 | 함수 정의 셀 다시 실행 |
 | `model.save` / `load_model`에서 Lambda, 사용자 레이어 오류 | Keras 3 직렬화 제한 | `save_weights` / `load_weights` 사용 |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 13-10. [시계열 Patch] 자주 나는 오류와 해결 (Patch Transformer)
 
@@ -20309,6 +21092,8 @@ DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New 
 | OOM (FS2/FS3) | 학습 샘플 84,525개, predict 배치 512 | `batch_size` 줄이기, `model.predict(..., batch_size=256)` |
 | Drive 경로 오류 `Path(...)` | Drive 미마운트 | GitHub raw URL 문자열로 `pd.read_csv` |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 13-11. [I-JEPA] 자주 나는 오류와 해결 (I-JEPA)
 
 **검색 키워드:** 오류, 에러, extract_patches 4D, set_weights 오류, Unknown variable, None gradient, Keras 3, dtype
@@ -20328,6 +21113,8 @@ DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New 
 | `from_logits` 경고, 정확도 이상 | Dense(10)에 softmax를 붙이고 `from_logits=True` | 둘 중 하나만: logits + `from_logits=True` (노트북 방식) |
 | `NameError: all_indices` | 셀 7을 건너뛰고 셀 8 이후 실행 | 셀 순서대로 실행 (`extract_features`도 전역 `all_indices` 사용) |
 | `ValueError` from `y_train` shape (N,1) | `squeeze()` 빠짐 | `y_train = y_train.squeeze()` (sparse CE는 (N,)도 (N,1)도 되지만 인덱싱/비교에서 문제) |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 13-12. [VLM] 자주 나는 오류와 해결 (HuggingFace 로딩, CUDA, dtype, Florence 후처리)
 
@@ -20356,6 +21143,8 @@ DALL·E   [Text Tokens] + [Image Tokens] → Autoregressive Transformer → New 
 | `num_return_sequences has to be smaller or equal to num_beams` | beam 수보다 많은 문장 요청 | `num_beams ≥ num_return_sequences` 또는 `do_sample=True` |
 | 모델 다운로드가 느리거나 `HF_TOKEN` 경고 | 익명 다운로드 (공개 모델이라 경고만) | 무시해도 됨. 막히면 런타임 재시작 후 다시 실행 |
 | CPU 런타임에서 매우 느림 | GPU 미사용 | 런타임 → 런타임 유형 변경 → T4 GPU, 이후 **모든 셀 다시 실행** |
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 13-13. [VAE] 자주 나는 오류와 해결 (VAE)
 
@@ -20391,6 +21180,8 @@ vae.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-3))
 history = vae.fit(x_train, validation_data=x_test, epochs=EPOCHS, batch_size=BATCH_SIZE)
 recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 ```
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 13-14. [GAN] 자주 나는 오류와 해결 (DCGAN, ProGAN)
 
@@ -20429,6 +21220,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 | 같은 seed인데 이미지가 바뀜, 보간 시작 이미지가 "Seed 12345" 그림과 다름 | `tf.random.normal(seed=...)`의 내부 카운터 (같은 seed로 두 번째 호출하면 다른 값) | `tf.random.stateless_normal([1, 512], seed=[s, 0])` (13-13-3) |
 | GPU 메모리 부족 (OOM) | 한 번에 너무 많은 z (예: 256장) | 16~32장씩 나눠 호출 |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 13-15. [VQ-VAE] 자주 나는 오류와 해결 (VQ-VAE)
 
 **검색 키워드:** 오류, 에러, IndexError recon, shape mismatch decoder, Conv2D 3차원 입력, add_loss, codebook collapse, tab20 색, int dtype
@@ -20449,9 +21242,13 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 | tf.keras 2.x에서 `add_loss` 관련 경고/오류 | Keras 버전 차이 | Colab 기본(Keras 3)에서는 그대로 동작. 오류 시 `import keras` 대신 `from tensorflow import keras`로 통일 (혼용 금지) |
 | GPU 메모리 부족 (prior 학습, CIFAR-10) | 배치 큼 | `batch_size` 줄이기, `encoder.predict(..., batch_size=256)` |
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ---
 
 ## 14. 꼭 기억할 것, 시험 전 체크리스트
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 14-1. 시험 전 체크리스트 (기말)
 
@@ -20489,6 +21286,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 - GAN: D 학습 때 진짜=1, 가짜=0 / G 학습 때 가짜에 라벨 1 (non-saturating), D 가중치는 G 학습 때 고정
 - VQ-VAE: 인코더 출력 → 코드북에서 가장 가까운 벡터로 교체, straight-through로 기울기 전달
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 14-2. [CNN] 꼭 기억할 것 (CNN, transfer learning summary)
 
 **검색 키워드:** 꼭 기억, 요약, 정리, 핵심
@@ -20502,6 +21301,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 - 오분류 분석: `y_pred = argmax(predict)`, `np.where(y_pred != y_true)[0]`, 4×5 격자 `True | Pred`. Fashion-MNIST는 Shirt, T-shirt/top, Pullover, Coat끼리 많이 헷갈린다.
 - 전이학습: `EfficientNetB3(weights="imagenet", include_top=False)` + `base.trainable = False`(stage 1, 슬라이드) → GAP + Dense 헤드 학습 → 뒤쪽 층만 풀고 BN 동결, lr 1e-5로 **재컴파일** 후 미세조정(stage 2). EfficientNet 입력은 0~255 그대로.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 14-3. [CIFAR-10 TensorBoard] 꼭 기억할 것 (TensorBoard)
 
 **검색 키워드:** 꼭 기억, TensorBoard 요약
@@ -20514,6 +21315,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 - CIFAR-10: `(50000, 32, 32, 3)`, 라벨 `(50000, 1)` → 원핫 `(50000, 10)`, 시각화 제목은 `class_names[int(y_train[i, 0])]`, `imshow`는 cmap 없이.
 - 모델: [Conv32-BN-ReLU ×2, Pool, Dropout 0.25] → [Conv64 ×2, Pool, Dropout 0.25] → Flatten 4096 → Dense 128 → Dropout 0.5 → Dense 10, Total 591,850 params. 학습 `validation_split=0.25, epochs=30, batch_size=128`, EarlyStopping patience 8.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 14-4. [LSTM 텍스트] 꼭 기억할 것 (IMDB LSTM)
 
 1. **Token ID는 크기에 의미가 없는 vocabulary index**이고, `Embedding(V, d)`가 E ∈ ℝ^(V×d)의 행을 꺼내 학습 가능한 벡터로 바꿉니다 (파라미터 V×d).
@@ -20523,6 +21326,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 5. LSTM 파라미터 = 4(DH + H² + H), GRU = 3(DH + H² + 2H), SimpleRNN = DH + H² + H, Bidirectional은 2배. `MAX_LEN`은 파라미터 수와 무관합니다.
 6. LSTM은 cₜ = fₜ⊙cₜ₋₁ + iₜ⊙c̃ₜ 의 덧셈 경로로 Vanilla RNN의 기울기 소실을 완화합니다.
 7. 16강 교안 결과: Test accuracy 0.8522, Test loss 0.3587.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 14-5. [Transformer 텍스트] 꼭 기억할 것 (Transformer text)
 
@@ -20534,6 +21339,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 6. Lab4 PDF 결과: IMDB **0.8482**, Reuters **0.7729**. IMDB는 epoch 2 이후 val loss 증가로 조기 종료.
 7. 파라미터 대부분은 토큰 임베딩(320,000)입니다. 인코더 블록 하나는 8,544개.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 14-6. [ViT 전이학습] 꼭 기억할 것 (ViT 전이학습)
 
 1. 흐름: **CIFAR-10 32×32 → processor(224×224, mean/std 0.5, 채널 우선) → 사전학습 ViT-Base/16 → 새 10-class head → 작은 lr(5e-5)로 3 epoch fine-tuning**.
@@ -20543,6 +21350,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 5. fixed_v2 핵심 수정: **버전 고정**(`transformers==4.57.1`, `tf-keras`), **`TF_USE_LEGACY_KERAS=1`을 tensorflow import 전에**, `ignore_mismatched_sizes`, `use_safetensors=False`, shuffle/prefetch.
 6. 설치 후 **런타임 재시작**. 이 세션에서는 Keras 3 코드(4장, 6장)를 같이 돌리지 않습니다.
 7. 노트북과 PDF 모두 결과 수치가 없습니다. 1,000장, 3 epoch라 성능 경쟁 실험이 아닙니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 14-7. [IK Transformer] 꼭 기억할 것 (Transformer IK)
 
@@ -20554,6 +21363,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 6. PDF 결과: overall **1.2858**, q3 0.0696(최소) ~ q6 3.4395(최대). Train loss는 감소, val loss는 초기 이후 증가 → **overfitting**.
 7. 설정: EMBED 64, heads 4, FFN 128, 블록 2, Adam 1e-4, MSE, batch 64, patience 10, 파라미터 71,942.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 14-8. [시계열 Decoder] 꼭 기억할 것 (Decoder-only 시계열)
 
 1. Decoder 입력은 **과거 96 + 정답 미래 앞 23 = 119**, target은 **한 칸 밀린 미래 24**입니다. 손실은 마지막 24개 위치(95~118)에서만 계산합니다.
@@ -20563,6 +21374,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 5. Residual은 r(t+k) = x(t+k) − x(t)를 학습하고 x̂ = x(t) + r̂로 복원합니다. baseline x(t)는 24 step 내내 고정이고, 버퍼에는 **복원한 절대값**을 넣습니다.
 6. 교안 결과 MAE: Direct 5.93°C, Residual 2.13°C, Last-Value 1.46°C. **Last-Value baseline을 반드시 같이 보고**합니다.
 7. Chronological split 70/15/15, 스케일러는 train에만 fit, 윈도우는 split 안에서 따로 만듭니다.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 14-9. [시계열 Enc-Dec] 꼭 기억할 것 (Encoder-Decoder)
 
@@ -20574,6 +21387,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 6. 교안 결과 MAE: Enc-Dec 1.68°C < Dec-only 2.13°C, 하지만 Last Value 1.46°C가 가장 좋습니다.
 7. OT scaler와 aux scaler는 따로, 둘 다 train에만 fit. °C 복원은 `ot_scaler`.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 14-10. [시계열 Patch] 꼭 기억할 것 (Patch Transformer)
 
 1. **N_PATCHES = (LOOKBACK − PATCH_LEN) // STRIDE + 1 = (96 − 16) // 8 + 1 = 11.** 모델 입력 `(B, 11, 16)`, patch 하나가 token 하나.
@@ -20583,6 +21398,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 5. RevIN: 윈도우, 채널별 μ, σ (shape `(B, 1, C)`)로 입력과 정답을 정규화, 예측은 `(baseline_norm + pred) · σ + μ`로 복원. 정답도 입력 윈도우 통계를 씁니다.
 6. FS2/FS3의 평가는 **OT 열만**(`OT_IDX = 6`). FS2는 `scaler.mean_[6]`, `scale_[6]`로 °C 복원, FS3는 `report_scaler`로 보고용 정규화.
 7. 노트북 값: FS1 MAE 1.3808°C, FS2 1.3584°C로 **Last Value 1.4597°C를 이깁니다**(7, 8장 모델은 못 이김).
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 14-11. [I-JEPA] 꼭 기억할 것 (I-JEPA)
 
@@ -20596,6 +21413,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 6. 서브클래싱 모델은 **dummy 호출로 build한 뒤** `set_weights`로 target = online 복사, `trainable = False`.
 7. 표현 품질은 **Linear Probe**(고정 encoder → patch 평균 64차원 → Dense(10), SCCE from_logits=True, Adam 1e-2)로 Random encoder와 비교합니다. loss 감소가 곧 좋은 표현은 아닙니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 14-12. [VLM] 꼭 기억할 것 (L21 VLM)
 
 **검색 키워드:** 꼭 기억할 것, 요약, VLM 핵심
@@ -20608,6 +21427,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 6. bbox는 `[x1, y1, x2, y2]` pixel 좌표, `patches.Rectangle((x1, y1), x2 − x1, y2 − y1)`로 그림.
 7. 이미지는 어떤 방법(URL, 업로드, Drive)이든 **PIL `.convert("RGB")`** 로 만들면 모든 processor에 그대로 들어갑니다.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 14-13. [VAE] 꼭 기억할 것 (VAE)
 
 **검색 키워드:** VAE 핵심, VAE 요약, 꼭 기억할 것 L22
@@ -20619,6 +21440,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 5. 입력은 **[0, 1]** 스케일 (decoder sigmoid, BCE와 맞춤). 복원 시각화는 `decoder.predict(z_mean)`.
 6. 생성은 학습 후 **z ~ N(0, I) → decoder**. LATENT_DIM = 2라서 산점도, 15×15 grid(±2.5), 보간을 그릴 수 있고, 차원을 바꾸면 2D 그림 코드는 바꿔야 합니다.
 7. β-VAE: total = recon + β·KL. β = 0이면 AE(빈 latent 영역 생김), β < 1과 KL annealing은 posterior collapse 완화.
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 14-14. [GAN] 꼭 기억할 것 (GAN, DCGAN, ProGAN)
 
@@ -20633,6 +21456,8 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 7. ProGAN 실습: `hub.KerasLayer('https://tfhub.dev/google/progan-128/1')`, `latent_dim = 512`, z (B, 512) → (B, 128, 128, 3) [0, 1]. 학습은 안 하고, progressive growing, fade-in, minibatch std는 **학습 방법**이라 추론에서는 보이지 않습니다.
 8. 같은 seed로 항상 같은 이미지가 필요하면 `tf.random.stateless_normal(..., seed=[s, 0])`.
 
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
+
 ### 14-15. [VQ-VAE] 꼭 기억할 것 (VQ-VAE)
 
 **검색 키워드:** 꼭 기억할 것, 요약, VQ-VAE 핵심
@@ -20646,3 +21471,6 @@ recon = vae.predict(x_test[:10], verbose=0)   # (10, 28, 28, 1)
 7. **DALL·E는 text와 image를 모두 token sequence로** 다뤄 하나의 autoregressive Transformer로 생성합니다. `token_map.flatten()` (49,)이 그 출발점입니다.
 
 ---
+
+
+<p align="right"><a href="#top">⬆ 맨 위로</a></p>
