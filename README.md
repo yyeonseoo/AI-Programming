@@ -631,6 +631,7 @@ model, loss, metrics = build_rnn_ts(LOOKBACK, X_train.shape[2], y_train.shape[1]
 | `ValueAndPositionEmbedding(max_len, embed_dim)` | 실수 `(B, T, F)` → `(B, T, d)` | 시계열 값을 `Dense(d)`로 투영 + 학습형 위치 임베딩 |
 | `SinusoidalPositionalEncoding(max_len, embed_dim)` | `(B, T, d)` → `(B, T, d)` | sin/cos 고정 위치값을 더함(학습 없음). `Dense(d)` 투영 뒤에 사용 |
 | `TransformerBlock(embed_dim, num_heads, ff_dim, dropout, causal)` | `(B, T, d)` → `(B, T, d)` | self-attention → Add & Norm → FFN → Add & Norm. `causal=True`면 미래를 가림(decoder) |
+| `TransformerDecoderBlock(embed_dim, num_heads, ff_dim)` | `(B, T_dec, d)`, 인코더 출력 `(B, T_enc, d)` → `(B, T_dec, d)` | Encoder-Decoder의 디코더. 호출 `blk(x_dec, enc_out)` |
 | `MaskedGlobalMaxPooling1D()` | `(B, T, d)` → `(B, d)` | PAD를 뺀 최댓값으로 문장 하나를 벡터 하나로 |
 
 ```python
@@ -688,6 +689,23 @@ class TransformerBlock(layers.Layer):
         return mask
 
 
+class TransformerDecoderBlock(layers.Layer):
+    """Encoder-Decoder용 디코더 블록: causal self-attention → cross-attention(인코더 출력 참조) → FFN, 각각 Add & Norm"""
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1, **kw):
+        super().__init__(**kw)
+        self.self_att  = layers.MultiHeadAttention(num_heads=num_heads, key_dim=embed_dim // num_heads, dropout=dropout)
+        self.cross_att = layers.MultiHeadAttention(num_heads=num_heads, key_dim=embed_dim // num_heads, dropout=dropout)
+        self.ffn = keras.Sequential([layers.Dense(ff_dim, activation='relu'), layers.Dense(embed_dim)])
+        self.n1, self.n2, self.n3 = layers.LayerNormalization(), layers.LayerNormalization(), layers.LayerNormalization()
+        self.d1, self.d2, self.d3 = layers.Dropout(dropout), layers.Dropout(dropout), layers.Dropout(dropout)
+    def call(self, x, enc_out):
+        a = self.self_att(x, x, use_causal_mask=True)          # 디코더 입력끼리, 미래 가림
+        x = self.n1(x + self.d1(a))
+        c = self.cross_att(x, enc_out)                          # Q = 디코더, K, V = 인코더 출력
+        x = self.n2(x + self.d2(c))
+        return self.n3(x + self.d3(self.ffn(x)))
+
+
 class MaskedGlobalMaxPooling1D(layers.Layer):
     def call(self, x, mask=None):
         if mask is not None:
@@ -700,6 +718,27 @@ class MaskedGlobalMaxPooling1D(layers.Layer):
 
 - `embed_dim`은 `num_heads`로 나누어떨어져야 합니다(head당 `key_dim = embed_dim // num_heads`).
 - 평균 풀링을 쓰라고 하면 `MaskedGlobalMaxPooling1D()` 대신 `layers.GlobalAveragePooling1D()`(mask를 자동 반영).
+
+**구조 고르기**
+
+| 구조 | 쓰는 블록 | 예 |
+|---|---|---|
+| Encoder만 | `TransformerBlock(..., causal=False)` (기본) | 텍스트 분류(Lab4 L19_01), IK(L19_03), BERT, ViT |
+| Decoder만 | `TransformerBlock(..., causal=True)` | 시계열 Decoder-only(L19_04), GPT |
+| Encoder-Decoder | 인코더 `TransformerBlock` × N + 디코더 `TransformerDecoderBlock` × N | 번역, 시계열 Enc-Dec(L19_05) |
+
+```python
+# Encoder-Decoder 시계열 예: 과거 LOOKBACK개(인코더) + 디코더 입력 HORIZON개 → 미래 HORIZON개
+enc_in = Input(shape=(LOOKBACK, N_FEATURES))
+dec_in = Input(shape=(HORIZON, 1))                     # teacher forcing: 정답을 한 칸 민 값 (학습 때)
+e = ValueAndPositionEmbedding(LOOKBACK, 64)(enc_in)
+e = TransformerBlock(64, 4, 128)(e)                    # 인코더 (미래 가림 없음)
+d = ValueAndPositionEmbedding(HORIZON, 64)(dec_in)
+d = TransformerDecoderBlock(64, 4, 128)(d, e)          # 디코더 (causal + cross-attention)
+out = Dense(1)(d)                                      # (B, HORIZON, 1)
+model = keras.Model([enc_in, dec_in], out)
+# fit: model.fit([X_enc, X_dec], Y, ...)   디코더 입력 만드는 법, 자기회귀 추론 → LABS.md 4-23, 7-14
+```
 
 [⬆ 맨 위로](#top)
 
