@@ -522,6 +522,32 @@ ConfusionMatrixDisplay(cm, display_labels=data.target_names).plot(cmap='Blues');
 print(classification_report(y_test, y_pred, digits=4))
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (21개)</summary>
+
+- **`train_test_split`**: 데이터를 랜덤하게 두 묶음으로 나눕니다. `test_size`는 뒤 묶음 비율, `random_state`는 재현용 시드, `stratify=y`는 클래스 비율 유지.
+- **`StandardScaler`**: 열마다 평균 0, 표준편차 1로 맞춥니다. train에 `fit_transform`(평균, 표준편차 계산 + 변환), val/test에는 `transform`만.
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`binary_crossentropy`**: 이진 분류 loss. 출력 1개 + sigmoid, 라벨 0/1. `from_logits=True`면 sigmoid 없는 출력을 받아 내부에서 계산.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_data`**: 직접 나눈 검증 데이터 `(X_val, y_val)`로 매 epoch 끝에 val_loss를 계산합니다.
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`(prob >= 0.5).astype(int)`**: 이진 분류 확률을 0.5 기준으로 0/1 예측으로 바꿉니다.
+- **`confusion_matrix / ConfusionMatrixDisplay`**: 행 = 실제, 열 = 예측인 개수 표. 어떤 클래스를 어떤 클래스로 헷갈렸는지 보여줍니다. Display는 그림으로.
+- **`classification_report`**: 클래스별 precision(예측한 것 중 맞은 비율), recall(실제 중 찾아낸 비율), f1, support(개수)를 표로 출력.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 1-3. 회귀 정답 코드 (Q2 concrete, regression, 원래 단위 MAE)
@@ -602,6 +628,29 @@ print('RMSE (원래 단위):', np.sqrt(mean_squared_error(y_test, y_pred)))
 print('R2:', r2_score(y_test, y_pred))
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (18개)</summary>
+
+- **`train_test_split`**: 데이터를 랜덤하게 두 묶음으로 나눕니다. `test_size`는 뒤 묶음 비율, `random_state`는 재현용 시드, `stratify=y`는 클래스 비율 유지.
+- **`StandardScaler`**: 열마다 평균 0, 표준편차 1로 맞춥니다. train에 `fit_transform`(평균, 표준편차 계산 + 변환), val/test에는 `transform`만.
+- **`inverse_transform`**: 스케일링한 값을 원래 단위로 되돌립니다. 회귀 예측을 원래 단위 MAE로 평가할 때 사용.
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`AdamW`**: Adam + weight decay(가중치를 조금씩 0 쪽으로 줄여 과적합 완화).
+- **`mse / mae`**: 회귀 loss. mse는 오차 제곱 평균(큰 오차에 민감), mae는 오차 절댓값 평균.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_data`**: 직접 나눈 검증 데이터 `(X_val, y_val)`로 매 epoch 끝에 val_loss를 계산합니다.
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`mean_absolute_error / mean_squared_error / r2_score`**: 회귀 지표. MAE 오차 절댓값 평균, MSE 오차 제곱 평균, R² 1에 가까울수록 좋음.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 1-4. 다중 분류 템플릿 (softmax, sparse_categorical_crossentropy)
@@ -636,6 +685,20 @@ model.compile(loss='sparse_categorical_crossentropy',      # 라벨이 정수면
 ---
 
 ## 2. 시작 세팅 (GPU, import, 시드, 설치, 저장)
+
+<details><summary><b>코드에 나온 것 설명</b> (9개)</summary>
+
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`sparse_categorical_crossentropy`**: 다중 분류 loss, 라벨이 정수(0..K−1)일 때. 원핫 변환 없이 사용.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`np.argmax(axis=1)`**: 확률이 가장 큰 칸의 번호 = 예측 클래스. 원핫 라벨을 정수로 되돌릴 때도 사용.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -683,6 +746,13 @@ print('GPU:', tf.config.list_physical_devices('GPU'))
 ```
 
 > 이 문서의 코드는 `keras.xxx`, `layers.xxx`, `tf.keras.xxx`, `from tensorflow.keras...` 가 섞여 있어도 TF 2.16 이상(Colab 기본)에서는 모두 같은 Keras 3를 가리키므로 함께 써도 됩니다. ViT(HuggingFace TF 모델) 문제만 예외입니다(ViT 전이학습 설치 절 참고).
+
+<details><summary><b>코드에 나온 것 설명</b> (2개)</summary>
+
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`confusion_matrix / ConfusionMatrixDisplay`**: 행 = 실제, 열 = 예측인 개수 표. 어떤 클래스를 어떤 클래스로 헷갈렸는지 보여줍니다. Display는 그림으로.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -753,6 +823,12 @@ if torch.cuda.is_available():
     torch.cuda.manual_seed_all(SEED)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 2-5. HuggingFace transformers 설치, 확인 (CLIP, SigLIP, BLIP, Florence-2, ViT)
@@ -789,6 +865,12 @@ loaded = keras.models.load_model(
 model.save_weights("my.weights.h5")      # Keras 3에서는 파일 이름이 .weights.h5 로 끝나야 함
 model.load_weights("my.weights.h5")
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`Positional embedding / encoding`**: attention은 순서를 모르므로 위치마다 벡터를 더해 순서 정보를 줍니다. 학습형(Embedding으로 위치 번호 조회) 또는 sinusoidal(sin, cos 고정값).
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -873,6 +955,12 @@ print("TensorFlow:", tf.__version__)
 print("GPU:", gpus[0].name if gpus else "사용하지 않음 (CPU)")
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 2-10. [GAN] 환경 설정
@@ -904,6 +992,12 @@ np.random.seed(SEED)
 ---
 
 ## 3. 데이터 불러오기
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -1044,6 +1138,18 @@ data = load_breast_cancer(); X, y = data.data, data.target; print(data.feature_n
 
 > 불러온 다음 나누기는 [4-1](#4-1-랜덤-622-분할-train_test_split-두-번-표이미지텍스트) (랜덤), 시계열은 [4-2](#4-2-시간-순서-분할-시계열-chronological-split-shuffle-금지) (시간 순서).
 
+<details><summary><b>코드에 나온 것 설명</b> (7개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+- **`num_words`**: `imdb/reuters.load_data(num_words=N)`: 자주 나오는 상위 N개 단어만 남기고 나머지는 OOV(2번)로 바꿉니다. vocab 크기 = Embedding의 input_dim.
+- **`astype('float32') / 255`**: 픽셀 0~255 정수를 0~1 실수로 바꿉니다. 값 범위가 작아져 학습이 안정됩니다.
+- **`LabelEncoder`**: 문자열 라벨을 0, 1, 2… 정수로 바꿉니다. `classes_`에 원래 이름이 순서대로 들어 있습니다.
+- **`Rescaling`**: 모델 안에서 입력에 값을 곱합니다. `Rescaling(1./255)`은 /255 전처리를 층으로 넣은 것.
+- **`sparse_categorical_crossentropy`**: 다중 분류 loss, 라벨이 정수(0..K−1)일 때. 원핫 변환 없이 사용.
+- **`validation_split`**: train 배열의 뒤쪽 비율만큼을 떼어 검증에 씁니다(섞기 전에 자름).
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 
@@ -1070,6 +1176,12 @@ class_names_fashion = ['T-shirt/top', 'Trouser', 'Pullover', 'Dress', 'Coat',
 class_names_cifar10 = ['airplane', 'automobile', 'bird', 'cat', 'deer',
                        'dog', 'frog', 'horse', 'ship', 'truck']
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -1148,6 +1260,12 @@ for row in image:
     print(" ".join(f"{value:3d}" for value in row))   # :3d → 3칸 폭 정수
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 3-5. [CIFAR-10 TensorBoard] 데이터 준비 (cifar10.load_data, class_names, 2x5 샘플 시각화)
@@ -1192,6 +1310,12 @@ for c, ax in enumerate(axes):
 plt.show()
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 3-6. [LSTM 텍스트] 데이터 준비 (imdb.load_data, num_words)
@@ -1216,6 +1340,13 @@ print("200 이하 비율:", (lengths <= 200).mean())       # MAX_LEN=200이 몇 
 # load_data 기본값: start_char=1 (리뷰 시작), oov_char=2 (어휘 밖 단어), index_from=3 (실제 단어는 3부터)
 # 그래서 0=PAD, 1=START, 2=OOV, 3 이상이 실제 단어
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (2개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+- **`num_words`**: `imdb/reuters.load_data(num_words=N)`: 자주 나오는 상위 N개 단어만 남기고 나머지는 OOV(2번)로 바꿉니다. vocab 크기 = Embedding의 input_dim.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -1612,6 +1743,12 @@ print(f'{len(X_train)/len(X):.0%} : {len(X_val)/len(X):.0%} : {len(X_test)/len(X
 x_tr, x_val, y_tr, y_val = train_test_split(x_train, y_train, test_size=0.2, random_state=42, stratify=y_train)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`train_test_split`**: 데이터를 랜덤하게 두 묶음으로 나눕니다. `test_size`는 뒤 묶음 비율, `random_state`는 재현용 시드, `stratify=y`는 클래스 비율 유지.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-2. 시간 순서 분할 (시계열, chronological split, shuffle 금지)
@@ -1665,6 +1802,15 @@ X_test = sc.transform(X_test.reshape(-1, F)).reshape(X_test.shape)
 y_pred_real = scaler.inverse_transform(y_pred.reshape(-1, 1)).reshape(y_pred.shape)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (4개)</summary>
+
+- **`reshape(-1, ...)`**: `-1`은 "나머지로 자동 계산". `reshape(-1, 784)`는 이미지를 한 줄로 펴기(FC 입력), `reshape(-1, 28, 28, 1)`은 채널 축 추가(CNN 입력).
+- **`StandardScaler`**: 열마다 평균 0, 표준편차 1로 맞춥니다. train에 `fit_transform`(평균, 표준편차 계산 + 변환), val/test에는 `transform`만.
+- **`inverse_transform`**: 스케일링한 값을 원래 단위로 되돌립니다. 회귀 예측을 원래 단위 MAE로 평가할 때 사용.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-5. [CNN] 전처리 (스케일링 /255, 원핫 to_categorical, reshape flatten / channel)
@@ -1705,6 +1851,15 @@ X_test_cnn = X_test.reshape(-1, 28, 28, 1)
 | 원핫 (노트북 방식) | `(N, 10)` | `categorical_crossentropy` |
 | 정수 그대로 | `(N,)` 또는 `(N, 1)` | `sparse_categorical_crossentropy` |
 
+<details><summary><b>코드에 나온 것 설명</b> (4개)</summary>
+
+- **`astype('float32') / 255`**: 픽셀 0~255 정수를 0~1 실수로 바꿉니다. 값 범위가 작아져 학습이 안정됩니다.
+- **`reshape(-1, ...)`**: `-1`은 "나머지로 자동 계산". `reshape(-1, 784)`는 이미지를 한 줄로 펴기(FC 입력), `reshape(-1, 28, 28, 1)`은 채널 축 추가(CNN 입력).
+- **`np.expand_dims`**: 지정한 위치에 크기 1인 축을 추가합니다. 이미지 `(N, 28, 28)` → `(N, 28, 28, 1)`, mask `(B, T)` → `(B, 1, T)`.
+- **`to_categorical`**: 정수 라벨을 원핫 벡터로 바꿉니다. 5 → `[0,0,0,0,0,1,0,0,0,0]`. `categorical_crossentropy`와 짝.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-6. [CIFAR-10 TensorBoard] 전처리 (스케일링 /255, to_categorical, 라벨 덮어쓰기)
@@ -1727,6 +1882,13 @@ print("y_train:", y_train.shape)            # (50000, 10)
 ```
 
 > 주의: 노트북은 `y_train`, `y_test`를 원핫으로 **덮어씁니다**. 이 셀을 두 번 실행하면 `(50000, 10, 10)`이 되어 학습 때 shape 오류가 납니다. 정수 라벨이 다시 필요하면 `y_true = np.argmax(y_test, axis=1)`.
+
+<details><summary><b>코드에 나온 것 설명</b> (2개)</summary>
+
+- **`astype('float32') / 255`**: 픽셀 0~255 정수를 0~1 실수로 바꿉니다. 값 범위가 작아져 학습이 안정됩니다.
+- **`to_categorical`**: 정수 라벨을 원핫 벡터로 바꿉니다. 5 → `[0,0,0,0,0,1,0,0,0,0]`. `categorical_crossentropy`와 짝.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -1751,6 +1913,12 @@ def decode_review(ids):
 
 print(decode_review(X_train[0])[:300])               # 첫 리뷰 앞부분
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`get_word_index()`**: 단어 → 번호 사전을 돌려줍니다. 실제 입력 번호는 3칸 밀려 있어(0 PAD, 1 시작, 2 OOV) 되돌릴 때 `i - 3`으로 찾습니다.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -1790,6 +1958,12 @@ print(pad_sequences(demo, maxlen=4, value=-1))                           # 0 대
 
 > `padding="post"`인데 `mask_zero=False`이면 LSTM이 리뷰 뒤의 0을 수십~백여 번 읽고 나서 마지막 hidden state를 냅니다. 그래서 post padding에는 `mask_zero=True`가 짝입니다. mask를 안 쓸 거면 `padding="pre"`가 유리합니다 (실제 단어가 마지막에 위치).
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`pad_sequences`**: 길이가 다른 문장(정수 리스트)을 같은 길이 `maxlen`으로 맞춥니다. 짧으면 0을 채우고 길면 자릅니다. `padding`/`truncating`='pre'(앞, 기본) 또는 'post'(뒤).
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-9. [Transformer 텍스트] 데이터 준비, 전처리 (IMDB / Reuters pad_sequences)
@@ -1823,6 +1997,15 @@ print("가장 많은 클래스:", counts.argmax(), counts.max(), "/", len(y_trai
 print("다수 클래스만 찍었을 때 test 정확도:", np.mean(y_test_r == counts.argmax()))
 print("PAD 비율(IMDB):", np.mean(X_train == 0))           # 0이 차지하는 비율 → mask가 중요한 이유
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (4개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+- **`num_words`**: `imdb/reuters.load_data(num_words=N)`: 자주 나오는 상위 N개 단어만 남기고 나머지는 OOV(2번)로 바꿉니다. vocab 크기 = Embedding의 input_dim.
+- **`pad_sequences`**: 길이가 다른 문장(정수 리스트)을 같은 길이 `maxlen`으로 맞춥니다. 짧으면 0을 채우고 길면 자릅니다. `padding`/`truncating`='pre'(앞, 기본) 또는 'post'(뒤).
+- **`np.argmax(axis=1)`**: 확률이 가장 큰 칸의 번호 = 예측 클래스. 원핫 라벨을 정수로 되돌릴 때도 사용.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -1914,6 +2097,12 @@ X_test, Y_test = scaler_X.transform(X_test_raw).astype("float32"), scaler_Y.tran
 print(X_train.mean(0).round(3), X_train.std(0).round(3))    # 약 0, 1
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`StandardScaler`**: 열마다 평균 0, 표준편차 1로 맞춥니다. train에 `fit_transform`(평균, 표준편차 계산 + 변환), val/test에는 `transform`만.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-14. [IK Transformer] 슬라이딩 윈도우 (create_sequences, TIME_STEPS=30)
@@ -1939,6 +2128,12 @@ print(X_train.shape, Y_train.shape)        # (209971, 30, 6) (209971, 6)
 # 메모리: 209,971 × 30 × 6 × 4바이트 ≈ 151MB (문제 없음)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`create_sequences (슬라이딩 윈도우)`**: 시계열을 길이 `time_steps`짜리 조각으로 한 칸씩 밀며 잘라 (샘플, 시간, 특성) 3차원 입력을 만듭니다. 정답은 각 조각 바로 다음 값.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-15. [IK Transformer] create_sequences(X, Y, time_steps) (many-to-one 윈도우)
@@ -1961,6 +2156,12 @@ xs, ys = create_sequences(Xd, Yd, 3)
 print(xs.shape, ys.shape)          # (3, 3, 2) (3, 1)
 print(xs[0].ravel(), ys[0])        # [0 1 2 3 4 5] [200.]  ← 0~2시점 입력, 2시점 정답
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`create_sequences (슬라이딩 윈도우)`**: 시계열을 길이 `time_steps`짜리 조각으로 한 칸씩 밀며 잘라 (샘플, 시간, 특성) 3차원 입력을 만듭니다. 정답은 각 조각 바로 다음 값.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -2030,6 +2231,12 @@ Y[0] = [4. 5. 6.]
 마지막 3개 입력: [3. 4. 5.] → 정답 [4. 5. 6.]
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`reshape(-1, ...)`**: `-1`은 "나머지로 자동 계산". `reshape(-1, 784)`는 이미지를 한 줄로 펴기(FC 입력), `reshape(-1, 28, 28, 1)`은 채널 축 추가(CNN 입력).
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-19. [시계열 Decoder] 전처리 (chronological split 70/15/15 + train에만 StandardScaler fit)
@@ -2057,6 +2264,12 @@ val_scaled = scaler.transform(val_raw)
 test_scaled = scaler.transform(test_raw)
 print(scaler.mean_, scaler.scale_)                     # [16.2947] [8.3485]
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`StandardScaler`**: 열마다 평균 0, 표준편차 1로 맞춥니다. train에 `fit_transform`(평균, 표준편차 계산 + 변환), val/test에는 `transform`만.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -2129,6 +2342,13 @@ aux_train, aux_val, aux_test = (aux_scaler.transform(aux[:train_end]),
 
 참고: 노트북은 `fit_transform`/`transform`을 줄마다 따로 씁니다. 위 코드는 같은 결과를 짧게 쓴 것입니다.
 
+<details><summary><b>코드에 나온 것 설명</b> (2개)</summary>
+
+- **`StandardScaler`**: 열마다 평균 0, 표준편차 1로 맞춥니다. train에 `fit_transform`(평균, 표준편차 계산 + 변환), val/test에는 `transform`만.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-23. [시계열 Enc-Dec] 윈도우 생성 (create_sequences: X_enc, X_dec, Y, Y_res)
@@ -2155,6 +2375,12 @@ X_enc_val, X_dec_val, y_val, y_val_res = create_sequences(aux_val, ot_val, CONTE
 X_enc_test, X_dec_test, y_test, y_test_res = create_sequences(aux_test, ot_test, CONTEXT_LEN, PRED_LEN)
 print(X_enc_train.shape, X_dec_train.shape, y_train_res.shape)   # (12075, 96, 6) (12075, 119, 1) (12075, 24, 1)
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`create_sequences (슬라이딩 윈도우)`**: 시계열을 길이 `time_steps`짜리 조각으로 한 칸씩 밀며 잘라 (샘플, 시간, 특성) 3차원 입력을 만듭니다. 정답은 각 조각 바로 다음 값.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -2460,6 +2686,14 @@ plt.tight_layout()
 plt.show()
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (3개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+- **`astype('float32') / 255`**: 픽셀 0~255 정수를 0~1 실수로 바꿉니다. 값 범위가 작아져 학습이 안정됩니다.
+- **`np.expand_dims`**: 지정한 위치에 크기 1인 축을 추가합니다. 이미지 `(N, 28, 28)` → `(N, 28, 28, 1)`, mask `(B, T)` → `(B, 1, T)`.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 4-35. [GAN] 데이터 준비와 전처리 ([-1, 1] 스케일, tf.data 파이프라인)
@@ -2487,6 +2721,14 @@ print("steps/epoch:", len(train_dataset))           # 234
 ---
 
 ## 5. 모델 만들기 (출력층, CNN, RNN, Transformer, 생성 모델, 사전학습 모델)
+
+<details><summary><b>코드에 나온 것 설명</b> (3개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+- **`np.expand_dims`**: 지정한 위치에 크기 1인 축을 추가합니다. 이미지 `(N, 28, 28)` → `(N, 28, 28, 1)`, mask `(B, T)` → `(B, 1, T)`.
+- **`tf.data.Dataset`**: 배열을 TensorFlow 데이터 파이프라인으로 만듭니다. 뒤에 `.shuffle(n)` 섞기, `.batch(b)` 묶기, `.prefetch(AUTOTUNE)` 다음 배치 미리 준비를 이어 붙입니다.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -2525,6 +2767,19 @@ model.summary()                          # 401,920 + 5,130 = 407,050 params
 ```
 
 > 참고: 입력을 `(28, 28)` 그대로 두고 `Sequential([Input(shape=(28, 28)), Flatten(), Dense(512, ...)...])` 처럼 모델 안에서 펼쳐도 같습니다.
+
+<details><summary><b>코드에 나온 것 설명</b> (8개)</summary>
+
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`categorical_crossentropy`**: 다중 분류 loss, 라벨이 원핫일 때. 출력 K개 + softmax.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -2565,6 +2820,21 @@ model.summary()                                    # Trainable params: 1,200,074
 ```
 
 **왜 Conv → BN → ReLU 순서인가:** Conv 출력(선형)을 BN으로 정규화한 뒤 비선형 ReLU를 거칩니다. 그래서 Conv에 `activation`을 주지 않고 `ReLU()` 층을 따로 둡니다.
+
+<details><summary><b>코드에 나온 것 설명</b> (10개)</summary>
+
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Flatten`**: 다차원 출력을 한 줄로 폅니다. CNN feature map을 Dense에 넣기 전에 사용. `(7, 7, 128)` → 6272.
+- **`Conv2D`**: 이미지에 작은 필터(`kernel_size`, 보통 3×3)를 밀며 곱해 특징(선, 모서리, 무늬)을 찾습니다. 첫 인자 = 필터 개수 = 출력 채널 수. 파라미터 = (k×k×입력채널 + 1) × 필터 수.
+- **`MaxPooling2D`**: `pool_size`(보통 2×2) 칸마다 최댓값만 남겨 가로세로를 줄입니다. 학습할 가중치 없음.
+- **`BatchNormalization`**: 배치 안에서 채널별로 평균 0, 분산 1로 맞춘 뒤 학습되는 γ, β로 조정합니다. 학습이 안정되고 빨라집니다. 보통 Conv → BN → ReLU 순서.
+- **`ReLU / LeakyReLU`**: 활성화 함수를 층으로 따로 쓴 것. ReLU는 음수를 0으로, LeakyReLU는 음수에 작은 기울기(예 0.2)를 남깁니다(GAN의 D에서 사용).
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -2607,6 +2877,27 @@ model.compile(optimizer="adam", loss="categorical_crossentropy", metrics=["accur
 ```
 
 **왜 BN 앞의 conv bias가 필요 없나:** BN은 y = γ×(x − μ)/√(σ² + ε) + β 입니다. conv 출력에 상수 b를 더해도 평균 μ에 b가 그대로 더해져 (x + b − (μ + b)) 로 상쇄됩니다. 이동은 β가 대신 맡습니다.
+
+<details><summary><b>코드에 나온 것 설명</b> (16개)</summary>
+
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Flatten`**: 다차원 출력을 한 줄로 폅니다. CNN feature map을 Dense에 넣기 전에 사용. `(7, 7, 128)` → 6272.
+- **`Conv2D`**: 이미지에 작은 필터(`kernel_size`, 보통 3×3)를 밀며 곱해 특징(선, 모서리, 무늬)을 찾습니다. 첫 인자 = 필터 개수 = 출력 채널 수. 파라미터 = (k×k×입력채널 + 1) × 필터 수.
+- **`padding='same' / 'valid'`**: 'same'은 가장자리에 0을 채워 출력 가로세로를 입력과 같게(stride 1일 때), 'valid'(기본)는 채우지 않아 (I − k)/S + 1로 줄어듭니다.
+- **`use_bias=False`**: bias를 빼는 옵션. 바로 뒤 BatchNormalization이 평균을 빼고 자기 β를 더하므로 conv의 bias는 의미가 없어 뺍니다.
+- **`MaxPooling2D`**: `pool_size`(보통 2×2) 칸마다 최댓값만 남겨 가로세로를 줄입니다. 학습할 가중치 없음.
+- **`BatchNormalization`**: 배치 안에서 채널별로 평균 0, 분산 1로 맞춘 뒤 학습되는 γ, β로 조정합니다. 학습이 안정되고 빨라집니다. 보통 Conv → BN → ReLU 순서.
+- **`ReLU / LeakyReLU`**: 활성화 함수를 층으로 따로 쓴 것. ReLU는 음수를 0으로, LeakyReLU는 음수에 작은 기울기(예 0.2)를 남깁니다(GAN의 D에서 사용).
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`categorical_crossentropy`**: 다중 분류 loss, 라벨이 원핫일 때. 출력 K개 + softmax.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -2799,6 +3090,30 @@ def show_incorrect(model, X, y_true, class_names=None, n=20, seed=42):
 # 사용 예: plot_history(history, "Deeper CNN"); show_incorrect(model, X_test, y_test)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (19개)</summary>
+
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **Functional API (keras.Model(inputs, outputs))**: 층을 함수처럼 호출해 연결하고 `Model(inputs, outputs)`로 묶습니다. 입력이 여러 개, 분기, residual 연결이 있을 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Flatten`**: 다차원 출력을 한 줄로 폅니다. CNN feature map을 Dense에 넣기 전에 사용. `(7, 7, 128)` → 6272.
+- **`Conv2D`**: 이미지에 작은 필터(`kernel_size`, 보통 3×3)를 밀며 곱해 특징(선, 모서리, 무늬)을 찾습니다. 첫 인자 = 필터 개수 = 출력 채널 수. 파라미터 = (k×k×입력채널 + 1) × 필터 수.
+- **`padding='same' / 'valid'`**: 'same'은 가장자리에 0을 채워 출력 가로세로를 입력과 같게(stride 1일 때), 'valid'(기본)는 채우지 않아 (I − k)/S + 1로 줄어듭니다.
+- **`strides`**: 필터를 몇 칸씩 건너뛰며 움직일지. 2면 출력 가로세로가 절반.
+- **`use_bias=False`**: bias를 빼는 옵션. 바로 뒤 BatchNormalization이 평균을 빼고 자기 β를 더하므로 conv의 bias는 의미가 없어 뺍니다.
+- **`MaxPooling2D`**: `pool_size`(보통 2×2) 칸마다 최댓값만 남겨 가로세로를 줄입니다. 학습할 가중치 없음.
+- **`GlobalAveragePooling2D`**: feature map 채널마다 가로세로 전체 평균을 내서 채널 수만큼의 벡터로 만듭니다. `(7, 7, 128)` → 128. Flatten보다 파라미터가 훨씬 적습니다.
+- **`BatchNormalization`**: 배치 안에서 채널별로 평균 0, 분산 1로 맞춘 뒤 학습되는 γ, β로 조정합니다. 학습이 안정되고 빨라집니다. 보통 Conv → BN → ReLU 순서.
+- **`ReLU / LeakyReLU`**: 활성화 함수를 층으로 따로 쓴 것. ReLU는 음수를 0으로, LeakyReLU는 음수에 작은 기울기(예 0.2)를 남깁니다(GAN의 D에서 사용).
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`np.argmax(axis=1)`**: 확률이 가장 큰 칸의 번호 = 예측 클래스. 원핫 라벨을 정수로 되돌릴 때도 사용.
+- **`np.where(y_pred != y_true)`**: 예측이 틀린 샘플의 인덱스를 찾습니다. 오분류 이미지 시각화에 사용.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-6. [CNN] 전이학습 단계별 코드 (tf.data resize, GlobalAveragePooling2D, 동결 freeze, 미세조정 fine-tuning)
@@ -2986,6 +3301,27 @@ model.summary()
 | Flatten 크기 | 6272 | 4096 |
 | ReduceLROnPlateau | 있음 | 없음 (TensorBoard 사용) |
 
+<details><summary><b>코드에 나온 것 설명</b> (16개)</summary>
+
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Flatten`**: 다차원 출력을 한 줄로 폅니다. CNN feature map을 Dense에 넣기 전에 사용. `(7, 7, 128)` → 6272.
+- **`Conv2D`**: 이미지에 작은 필터(`kernel_size`, 보통 3×3)를 밀며 곱해 특징(선, 모서리, 무늬)을 찾습니다. 첫 인자 = 필터 개수 = 출력 채널 수. 파라미터 = (k×k×입력채널 + 1) × 필터 수.
+- **`padding='same' / 'valid'`**: 'same'은 가장자리에 0을 채워 출력 가로세로를 입력과 같게(stride 1일 때), 'valid'(기본)는 채우지 않아 (I − k)/S + 1로 줄어듭니다.
+- **`use_bias=False`**: bias를 빼는 옵션. 바로 뒤 BatchNormalization이 평균을 빼고 자기 β를 더하므로 conv의 bias는 의미가 없어 뺍니다.
+- **`MaxPooling2D`**: `pool_size`(보통 2×2) 칸마다 최댓값만 남겨 가로세로를 줄입니다. 학습할 가중치 없음.
+- **`BatchNormalization`**: 배치 안에서 채널별로 평균 0, 분산 1로 맞춘 뒤 학습되는 γ, β로 조정합니다. 학습이 안정되고 빨라집니다. 보통 Conv → BN → ReLU 순서.
+- **`ReLU / LeakyReLU`**: 활성화 함수를 층으로 따로 쓴 것. ReLU는 음수를 0으로, LeakyReLU는 음수에 작은 기울기(예 0.2)를 남깁니다(GAN의 D에서 사용).
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`categorical_crossentropy`**: 다중 분류 loss, 라벨이 원핫일 때. 출력 K개 + softmax.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-8. [LSTM 텍스트] 모델 정의 (Embedding + LSTM + Dense)
@@ -3008,6 +3344,19 @@ lstm_model = Sequential([
 ])
 lstm_model.summary()
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (8개)</summary>
+
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Embedding`**: 단어 번호를 학습되는 벡터로 바꾸는 조회 표. `input_dim`=vocab 크기, `output_dim`=벡터 길이. 출력 (배치, maxlen, output_dim). 파라미터 = input_dim × output_dim.
+- **`mask_zero=True`**: 번호 0(PAD)을 패딩으로 표시해 뒤 층(LSTM, attention)이 그 위치를 무시하게 합니다.
+- **`LSTM / GRU / SimpleRNN`**: 시퀀스를 앞에서부터 한 단계씩 읽으며 hidden state를 갱신하는 순환층. 인자는 hidden 크기. LSTM 파라미터 = 4 × h × (입력 + h + 1), GRU는 3배, SimpleRNN은 1배.
+- **`return_sequences`**: False(기본)면 마지막 시점 출력 하나 (배치, h), True면 모든 시점 출력 (배치, 시간, h). RNN을 위로 쌓을 때는 아래층을 True로.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -3047,6 +3396,12 @@ print(np.allclose(emb_out, manual), np.allclose(emb_out, lookup))   # True True
 # '최고가'(ID 2)가 두 번 나오면 두 위치의 벡터가 완전히 같음 (위치 정보 없음)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`Embedding`**: 단어 번호를 학습되는 벡터로 바꾸는 조회 표. `input_dim`=vocab 크기, `output_dim`=벡터 길이. 출력 (배치, maxlen, output_dim). 파라미터 = input_dim × output_dim.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-10. [Transformer 텍스트] 모델 정의 (TokenAndPositionEmbedding → TransformerEncoder → MaskedGlobalMaxPooling1D)
@@ -3061,6 +3416,12 @@ imdb_model = build_classifier(num_classes=2)              # Dense(1, sigmoid)
 reuters_model = build_classifier(num_classes=46)          # Dense(46, softmax)
 print(imdb_model.output_shape, reuters_model.output_shape) # (None, 1) (None, 46)
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -3094,6 +3455,12 @@ o2 = emb(toy2).numpy()
 print(np.allclose(o2[0, 0], o2[0, 1]))                         # False (위치 벡터가 다르게 더해짐)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`Positional embedding / encoding`**: attention은 순서를 모르므로 위치마다 벡터를 더해 순서 정보를 줍니다. 학습형(Embedding으로 위치 번호 조회) 또는 sinusoidal(sin, cos 고정값).
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-12. [Transformer 텍스트] TransformerEncoder (MHSA + FFN, Post-LN, attention_mask)
@@ -3126,6 +3493,13 @@ print(scores.shape)                                            # (2, 2, 6, 6) = 
 print(np.round(keras.ops.convert_to_numpy(scores)[1, 0], 3))   # 둘째 샘플: key 1~5열(PAD)은 0
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (2개)</summary>
+
+- **`np.expand_dims`**: 지정한 위치에 크기 1인 축을 추가합니다. 이미지 `(N, 28, 28)` → `(N, 28, 28, 1)`, mask `(B, T)` → `(B, 1, T)`.
+- **`attention_mask`**: attention에서 볼 수 있는 칸(True/1)과 가릴 칸(False/0)을 직접 지정. PAD 가리기, causal mask를 직접 만들 때 사용.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-13. [Transformer 텍스트] MaskedGlobalMaxPooling1D (PAD를 −1e9로 바꾼 뒤 최대값)
@@ -3145,6 +3519,12 @@ mm = keras.ops.convert_to_tensor(np.array([[True, True, False]]))               
 print(pool(xx, mask=mm))      # [[3. -2.]]  ← PAD의 100이 무시됨
 print(pool(xx))               # [[100. 100.]] ← mask가 없으면 PAD 값이 뽑힘
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`GlobalMaxPooling1D / GlobalAveragePooling1D`**: 시퀀스의 모든 시점(토큰)을 feature별 최댓값/평균 하나로 줄여 (배치, 시간, d) → (배치, d). 문장 전체를 하나의 벡터로 요약해 분류할 때 사용.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -3272,6 +3652,17 @@ outputs = layers.Dense(6)(x)
 model = keras.Model(inputs, outputs)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (6개)</summary>
+
+- **Functional API (keras.Model(inputs, outputs))**: 층을 함수처럼 호출해 연결하고 `Model(inputs, outputs)`로 묶습니다. 입력이 여러 개, 분기, residual 연결이 있을 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Positional embedding / encoding`**: attention은 순서를 모르므로 위치마다 벡터를 더해 순서 정보를 줍니다. 학습형(Embedding으로 위치 번호 조회) 또는 sinusoidal(sin, cos 고정값).
+- **`Lambda`**: 간단한 연산을 층으로 넣습니다. `Lambda(lambda x: x[:, -1, :])`는 마지막 시점(토큰)만 꺼내기.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-17. [IK Transformer] SinusoidalPositionalEncoding(max_len, embed_dim)
@@ -3332,6 +3723,12 @@ class LastToken(layers.Layer):
         return inputs[:, -1, :]          # (B, T, d) → (B, d)
 # x = LastToken()(x)
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **커스텀 층 (class ...(layers.Layer))**: `__init__`에서 쓸 층을 만들고 `call(self, x)`에 계산 순서를 씁니다. 저장/불러오기를 하려면 `get_config`도 정의.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -3409,6 +3806,20 @@ model.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-4), loss='mse', m
 model.summary()
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (9개)</summary>
+
+- **Functional API (keras.Model(inputs, outputs))**: 층을 함수처럼 호출해 연결하고 `Model(inputs, outputs)`로 묶습니다. 입력이 여러 개, 분기, residual 연결이 있을 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Positional embedding / encoding`**: attention은 순서를 모르므로 위치마다 벡터를 더해 순서 정보를 줍니다. 학습형(Embedding으로 위치 번호 조회) 또는 sinusoidal(sin, cos 고정값).
+- **`Lambda`**: 간단한 연산을 층으로 넣습니다. `Lambda(lambda x: x[:, -1, :])`는 마지막 시점(토큰)만 꺼내기.
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`mse / mae`**: 회귀 loss. mse는 오차 제곱 평균(큰 오차에 민감), mae는 오차 절댓값 평균.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-22. [시계열 Decoder] LearnedPositionalEmbedding (학습되는 위치 임베딩)
@@ -3432,6 +3843,14 @@ class LearnedPositionalEmbedding(layers.Layer):
         positions = keras.ops.arange(0, keras.ops.shape(inputs)[1], 1)   # (T,) = 0..T-1
         return inputs + self.position_embedding(positions)              # (T, D)를 배치 축으로 브로드캐스팅
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (3개)</summary>
+
+- **`Embedding`**: 단어 번호를 학습되는 벡터로 바꾸는 조회 표. `input_dim`=vocab 크기, `output_dim`=벡터 길이. 출력 (배치, maxlen, output_dim). 파라미터 = input_dim × output_dim.
+- **`Positional embedding / encoding`**: attention은 순서를 모르므로 위치마다 벡터를 더해 순서 정보를 줍니다. 학습형(Embedding으로 위치 번호 조회) 또는 sinusoidal(sin, cos 고정값).
+- **커스텀 층 (class ...(layers.Layer))**: `__init__`에서 쓸 층을 만들고 `call(self, x)`에 계산 순서를 씁니다. 저장/불러오기를 하려면 `get_config`도 정의.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -3470,6 +3889,17 @@ class DecoderBlock(layers.Layer):
         ffn_output = self.dense2(self.dense1(x))
         return self.norm2(x + self.dropout2(ffn_output, training=training))
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (6개)</summary>
+
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`MultiHeadAttention`**: self-attention 층. `num_heads`개 head가 각각 `key_dim` 크기로 attention을 계산해 합칩니다. 호출은 `mha(query, value, key)`; self-attention이면 `mha(x, x)`.
+- **`use_causal_mask=True`**: 각 위치가 자기보다 뒤(미래) 위치를 못 보게 가립니다. decoder, 시계열 예측에서 정답 유출 방지.
+- **`LayerNormalization`**: 토큰(샘플)마다 feature 축으로 평균 0, 분산 1로 맞춥니다. Transformer에서 residual 덧셈 뒤에 사용(Add & Norm).
+- **커스텀 층 (class ...(layers.Layer))**: `__init__`에서 쓸 층을 만들고 `call(self, x)`에 계산 순서를 씁니다. 저장/불러오기를 하려면 `get_config`도 정의.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -3531,6 +3961,19 @@ print('위치 0~99 최대 차이  :', np.abs(o0[:100] - o1[:100]).max())    # 0 
 print('위치 100~ 최대 차이  :', np.abs(o0[100:] - o1[100:]).max())    # 0 보다 큼
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (8개)</summary>
+
+- **`np.expand_dims`**: 지정한 위치에 크기 1인 축을 추가합니다. 이미지 `(N, 28, 28)` → `(N, 28, 28, 1)`, mask `(B, T)` → `(B, 1, T)`.
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`MultiHeadAttention`**: self-attention 층. `num_heads`개 head가 각각 `key_dim` 크기로 attention을 계산해 합칩니다. 호출은 `mha(query, value, key)`; self-attention이면 `mha(x, x)`.
+- **`use_causal_mask=True`**: 각 위치가 자기보다 뒤(미래) 위치를 못 보게 가립니다. decoder, 시계열 예측에서 정답 유출 방지.
+- **`attention_mask`**: attention에서 볼 수 있는 칸(True/1)과 가릴 칸(False/0)을 직접 지정. PAD 가리기, causal mask를 직접 만들 때 사용.
+- **`LayerNormalization`**: 토큰(샘플)마다 feature 축으로 평균 0, 분산 1로 맞춥니다. Transformer에서 residual 덧셈 뒤에 사용(Add & Norm).
+- **커스텀 층 (class ...(layers.Layer))**: `__init__`에서 쓸 층을 만들고 `call(self, x)`에 계산 순서를 씁니다. 저장/불러오기를 하려면 `get_config`도 정의.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-25. [시계열 Enc-Dec] 모델 정의 (Encoder 스택 + Decoder 스택 + residual head)
@@ -3566,6 +4009,18 @@ model = keras.Model([encoder_inputs, decoder_inputs], forecast_residuals,
                     name='encoder_decoder_residual_forecaster')
 model.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-4), loss='mse', metrics=['mae'])
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (7개)</summary>
+
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Positional embedding / encoding`**: attention은 순서를 모르므로 위치마다 벡터를 더해 순서 정보를 줍니다. 학습형(Embedding으로 위치 번호 조회) 또는 sinusoidal(sin, cos 고정값).
+- **`Lambda`**: 간단한 연산을 층으로 넣습니다. `Lambda(lambda x: x[:, -1, :])`는 마지막 시점(토큰)만 꺼내기.
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`mse / mae`**: 회귀 loss. mse는 오차 제곱 평균(큰 오차에 민감), mae는 오차 절댓값 평균.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -3761,6 +4216,18 @@ decoder = keras.Model(latent_inputs, decoder_outputs, name="decoder")
 decoder.summary()
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (7개)</summary>
+
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Flatten`**: 다차원 출력을 한 줄로 폅니다. CNN feature map을 Dense에 넣기 전에 사용. `(7, 7, 128)` → 6272.
+- **`Reshape`**: 층 안에서 모양을 바꿉니다. `Dense(7*7*128)` 출력을 `Reshape((7, 7, 128))`로 이미지 모양으로.
+- **커스텀 층 (class ...(layers.Layer))**: `__init__`에서 쓸 층을 만들고 `call(self, x)`에 계산 순서를 씁니다. 저장/불러오기를 하려면 `get_config`도 정의.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`tf.random.normal`**: 정규분포 N(0,1) 난수 텐서를 만듭니다. GAN 노이즈 z, VAE의 ε.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 5-32. [VAE] Sampling 레이어 (reparameterization trick)
@@ -3804,6 +4271,13 @@ class Sampling(layers.Layer):
         epsilon = keras.random.normal(shape=(batch, dim), seed=self.seed_generator)
         return z_mean + ops.exp(0.5 * z_log_var) * epsilon
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (2개)</summary>
+
+- **커스텀 층 (class ...(layers.Layer))**: `__init__`에서 쓸 층을 만들고 `call(self, x)`에 계산 순서를 씁니다. 저장/불러오기를 하려면 `get_config`도 정의.
+- **`tf.random.normal`**: 정규분포 N(0,1) 난수 텐서를 만듭니다. GAN 노이즈 z, VAE의 ε.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -3855,6 +4329,26 @@ for i in range(16):
     plt.axis("off")
 plt.suptitle("Before Training"); plt.tight_layout(); plt.show()
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (15개)</summary>
+
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Flatten`**: 다차원 출력을 한 줄로 폅니다. CNN feature map을 Dense에 넣기 전에 사용. `(7, 7, 128)` → 6272.
+- **`Conv2D`**: 이미지에 작은 필터(`kernel_size`, 보통 3×3)를 밀며 곱해 특징(선, 모서리, 무늬)을 찾습니다. 첫 인자 = 필터 개수 = 출력 채널 수. 파라미터 = (k×k×입력채널 + 1) × 필터 수.
+- **`padding='same' / 'valid'`**: 'same'은 가장자리에 0을 채워 출력 가로세로를 입력과 같게(stride 1일 때), 'valid'(기본)는 채우지 않아 (I − k)/S + 1로 줄어듭니다.
+- **`strides`**: 필터를 몇 칸씩 건너뛰며 움직일지. 2면 출력 가로세로가 절반.
+- **`use_bias=False`**: bias를 빼는 옵션. 바로 뒤 BatchNormalization이 평균을 빼고 자기 β를 더하므로 conv의 bias는 의미가 없어 뺍니다.
+- **`BatchNormalization`**: 배치 안에서 채널별로 평균 0, 분산 1로 맞춘 뒤 학습되는 γ, β로 조정합니다. 학습이 안정되고 빨라집니다. 보통 Conv → BN → ReLU 순서.
+- **`ReLU / LeakyReLU`**: 활성화 함수를 층으로 따로 쓴 것. ReLU는 음수를 0으로, LeakyReLU는 음수에 작은 기울기(예 0.2)를 남깁니다(GAN의 D에서 사용).
+- **`Conv2DTranspose`**: Conv2D의 반대 방향. stride 2면 가로세로를 2배로 키웁니다. GAN generator, VAE decoder에서 작은 feature map을 이미지 크기로 키울 때 사용.
+- **`Reshape`**: 층 안에서 모양을 바꿉니다. `Dense(7*7*128)` 출력을 `Reshape((7, 7, 128))`로 이미지 모양으로.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`tf.random.normal`**: 정규분포 N(0,1) 난수 텐서를 만듭니다. GAN 노이즈 z, VAE의 ε.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -4074,6 +4568,21 @@ print("best epoch:", best_epoch, "best val_loss:", min(history.history["val_loss
 
 > 노트북 설명: "원본 notebook에서는 training에서 `reduce_lr`을 사용하지만 앞선 셀에서 정의되지 않은 경우가 있었습니다." 그래서 4.3 셀에서 `reduce_lr`을 먼저 정의합니다. 이 셀을 건너뛰면 `NameError: name 'reduce_lr' is not defined`.
 
+<details><summary><b>코드에 나온 것 설명</b> (10개)</summary>
+
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`categorical_crossentropy`**: 다중 분류 loss, 라벨이 원핫일 때. 출력 K개 + softmax.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_split`**: train 배열의 뒤쪽 비율만큼을 떼어 검증에 씁니다(섞기 전에 자름).
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`ModelCheckpoint`**: `monitor`가 가장 좋을 때마다 모델을 파일(.keras)로 저장합니다. `save_best_only=True`면 최고 기록일 때만 저장.
+- **`ReduceLROnPlateau`**: `monitor`가 `patience` epoch 연속 좋아지지 않으면 학습률에 `factor`(예 0.5)를 곱해 줄입니다. `min_lr` 아래로는 안 내려감. 후반에 작은 보폭으로 더 내려가게 함.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-2. [CIFAR-10 TensorBoard] TensorBoard 콜백 (log_dir timestamp, histogram_freq, EarlyStopping, ModelCheckpoint)
@@ -4121,6 +4630,14 @@ print("TensorBoard log directory:", log_dir)
 | `write_images` | False | 가중치를 이미지로 기록 |
 | `update_freq` | `"epoch"` | `"batch"` 또는 정수 N이면 N batch마다 기록 (더 촘촘한 곡선) |
 | `profile_batch` | 0 | 성능 프로파일링할 batch 범위 (예: `(10, 20)`) |
+
+<details><summary><b>코드에 나온 것 설명</b> (3개)</summary>
+
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`ModelCheckpoint`**: `monitor`가 가장 좋을 때마다 모델을 파일(.keras)로 저장합니다. `save_best_only=True`면 최고 기록일 때만 저장.
+- **`TensorBoard`**: 학습 기록(loss, accuracy, 가중치 분포)을 `log_dir` 폴더에 저장하는 콜백. `%tensorboard --logdir logs/fit`으로 웹 화면에서 곡선 확인, 여러 실행 비교.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -4176,6 +4693,19 @@ ConfusionMatrixDisplay(cm, display_labels=class_names).plot(cmap="Blues", xticks
 plt.show()
 print(classification_report(y_true, y_pred, target_names=class_names, digits=3))
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (8개)</summary>
+
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_split`**: train 배열의 뒤쪽 비율만큼을 떼어 검증에 씁니다(섞기 전에 자름).
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`np.argmax(axis=1)`**: 확률이 가장 큰 칸의 번호 = 예측 클래스. 원핫 라벨을 정수로 되돌릴 때도 사용.
+- **`confusion_matrix / ConfusionMatrixDisplay`**: 행 = 실제, 열 = 예측인 개수 표. 어떤 클래스를 어떤 클래스로 헷갈렸는지 보여줍니다. Display는 그림으로.
+- **`classification_report`**: 클래스별 precision(예측한 것 중 맞은 비율), recall(실제 중 찾아낸 비율), f1, support(개수)를 표로 출력.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -4340,6 +4870,32 @@ from google.colab import files
 files.download("logs.zip")      # 내 컴퓨터로 받기 → 로컬에서 tensorboard --logdir logs/fit
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (21개)</summary>
+
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Flatten`**: 다차원 출력을 한 줄로 폅니다. CNN feature map을 Dense에 넣기 전에 사용. `(7, 7, 128)` → 6272.
+- **`Conv2D`**: 이미지에 작은 필터(`kernel_size`, 보통 3×3)를 밀며 곱해 특징(선, 모서리, 무늬)을 찾습니다. 첫 인자 = 필터 개수 = 출력 채널 수. 파라미터 = (k×k×입력채널 + 1) × 필터 수.
+- **`padding='same' / 'valid'`**: 'same'은 가장자리에 0을 채워 출력 가로세로를 입력과 같게(stride 1일 때), 'valid'(기본)는 채우지 않아 (I − k)/S + 1로 줄어듭니다.
+- **`use_bias=False`**: bias를 빼는 옵션. 바로 뒤 BatchNormalization이 평균을 빼고 자기 β를 더하므로 conv의 bias는 의미가 없어 뺍니다.
+- **`MaxPooling2D`**: `pool_size`(보통 2×2) 칸마다 최댓값만 남겨 가로세로를 줄입니다. 학습할 가중치 없음.
+- **`BatchNormalization`**: 배치 안에서 채널별로 평균 0, 분산 1로 맞춘 뒤 학습되는 γ, β로 조정합니다. 학습이 안정되고 빨라집니다. 보통 Conv → BN → ReLU 순서.
+- **`ReLU / LeakyReLU`**: 활성화 함수를 층으로 따로 쓴 것. ReLU는 음수를 0으로, LeakyReLU는 음수에 작은 기울기(예 0.2)를 남깁니다(GAN의 D에서 사용).
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`categorical_crossentropy`**: 다중 분류 loss, 라벨이 원핫일 때. 출력 K개 + softmax.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_split`**: train 배열의 뒤쪽 비율만큼을 떼어 검증에 씁니다(섞기 전에 자름).
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`TensorBoard`**: 학습 기록(loss, accuracy, 가중치 분포)을 `log_dir` 폴더에 저장하는 콜백. `%tensorboard --logdir logs/fit`으로 웹 화면에서 곡선 확인, 여러 실행 비교.
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-6. [LSTM 텍스트] 컴파일, 학습 (compile, EarlyStopping, fit)
@@ -4364,6 +4920,18 @@ print("돈 epoch 수:", len(history_lstm.history["loss"]))
 print("best epoch:", int(np.argmin(history_lstm.history["val_loss"])) + 1)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (7개)</summary>
+
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`binary_crossentropy`**: 이진 분류 loss. 출력 1개 + sigmoid, 라벨 0/1. `from_logits=True`면 sigmoid 없는 출력을 받아 내부에서 계산.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_split`**: train 배열의 뒤쪽 비율만큼을 떼어 검증에 씁니다(섞기 전에 자름).
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-7. [Transformer 텍스트] 컴파일, 학습 (binary vs sparse categorical)
@@ -4384,6 +4952,19 @@ def compile_and_fit(model, X, y, binary):
 imdb_history = compile_and_fit(imdb_model, X_train, y_train, binary=True)
 reuters_history = compile_and_fit(reuters_model, X_train_r, y_train_r, binary=False)
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (8개)</summary>
+
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`binary_crossentropy`**: 이진 분류 loss. 출력 1개 + sigmoid, 라벨 0/1. `from_logits=True`면 sigmoid 없는 출력을 받아 내부에서 계산.
+- **`sparse_categorical_crossentropy`**: 다중 분류 loss, 라벨이 정수(0..K−1)일 때. 원핫 변환 없이 사용.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_split`**: train 배열의 뒤쪽 비율만큼을 떼어 검증에 씁니다(섞기 전에 자름).
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -4416,6 +4997,18 @@ print("돈 epoch:", len(history.history["loss"]),
       "best epoch:", int(np.argmin(history.history["val_loss"])) + 1)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (7개)</summary>
+
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`mse / mae`**: 회귀 loss. mse는 오차 제곱 평균(큰 오차에 민감), mae는 오차 절댓값 평균.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_data`**: 직접 나눈 검증 데이터 `(X_val, y_val)`로 매 epoch 끝에 val_loss를 계산합니다.
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-10. [시계열 Decoder] 컴파일, 학습 (teacher forcing, EarlyStopping)
@@ -4440,6 +5033,15 @@ plt.xlabel('Epoch'); plt.ylabel('MSE'); plt.title('Learning Curve')
 plt.legend(); plt.grid(True); plt.show()
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (4개)</summary>
+
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_data`**: 직접 나눈 검증 데이터 `(X_val, y_val)`로 매 epoch 끝에 val_loss를 계산합니다.
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-11. [시계열 Enc-Dec] 컴파일, 학습 (입력 리스트 [X_enc, X_dec])
@@ -4450,6 +5052,14 @@ history = model.fit([X_enc_train, X_dec_train], y_train_res,
                     validation_data=([X_enc_val, X_dec_val], y_val_res),
                     epochs=100, batch_size=64, shuffle=False, callbacks=[early_stopping], verbose=1)
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (3개)</summary>
+
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_data`**: 직접 나눈 검증 데이터 `(X_val, y_val)`로 매 epoch 끝에 val_loss를 계산합니다.
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -4598,6 +5208,16 @@ print(history.history.keys())
 #            'val_kl_loss', 'val_reconstruction_loss', 'val_total_loss'])  (순서는 버전마다 다를 수 있음)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (5개)</summary>
+
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_data`**: 직접 나눈 검증 데이터 `(X_val, y_val)`로 매 epoch 끝에 val_loss를 계산합니다.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-15. [VAE] VAE 클래스 (custom train_step, test_step)
@@ -4679,6 +5299,16 @@ class VAE(keras.Model):
 
 **`test_step`은 2, 6, 7이 없습니다** (기울기 계산, 업데이트 없음). `training=False`로 부르지만 이 모델에는 Dropout, BN이 없어 결과 차이는 없습니다. Sampling은 test_step에서도 무작위 z를 씁니다.
 
+<details><summary><b>코드에 나온 것 설명</b> (5개)</summary>
+
+- **`binary_crossentropy`**: 이진 분류 loss. 출력 1개 + sigmoid, 라벨 0/1. `from_logits=True`면 sigmoid 없는 출력을 받아 내부에서 계산.
+- **`validation_data`**: 직접 나눈 검증 데이터 `(X_val, y_val)`로 매 epoch 끝에 val_loss를 계산합니다.
+- **`GradientTape`**: 블록 안 계산을 기록했다가 `tape.gradient(loss, 변수들)`로 기울기를 구합니다. fit 대신 학습 한 스텝을 직접 쓸 때(GAN, VAE) 사용.
+- **`apply_gradients`**: `optimizer.apply_gradients(zip(grads, vars))`: 구한 기울기로 가중치를 실제로 업데이트.
+- **`train_step (커스텀)`**: fit이 배치마다 부르는 함수를 직접 정의한 것. loss 계산, 기울기, 업데이트를 원하는 대로(예: VAE 복원+KL, GAN D와 G 번갈아) 씁니다.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 6-16. [GAN] 손실, 옵티마이저, train_step (alternating training)
@@ -4715,6 +5345,18 @@ def train_step(real_images):
     discriminator_optimizer.apply_gradients(zip(disc_gradients, discriminator.trainable_variables))
     return gen_loss, disc_loss
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (7개)</summary>
+
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`binary_crossentropy`**: 이진 분류 loss. 출력 1개 + sigmoid, 라벨 0/1. `from_logits=True`면 sigmoid 없는 출력을 받아 내부에서 계산.
+- **`GradientTape`**: 블록 안 계산을 기록했다가 `tape.gradient(loss, 변수들)`로 기울기를 구합니다. fit 대신 학습 한 스텝을 직접 쓸 때(GAN, VAE) 사용.
+- **`apply_gradients`**: `optimizer.apply_gradients(zip(grads, vars))`: 구한 기울기로 가중치를 실제로 업데이트.
+- **`train_step (커스텀)`**: fit이 배치마다 부르는 함수를 직접 정의한 것. loss 계산, 기울기, 업데이트를 원하는 대로(예: VAE 복원+KL, GAN D와 G 번갈아) 씁니다.
+- **`@tf.function`**: 파이썬 함수를 그래프로 변환해 빠르게 실행합니다. 결과는 같고 속도만 빨라짐.
+- **`tf.random.normal`**: 정규분포 N(0,1) 난수 텐서를 만듭니다. GAN 노이즈 z, VAE의 ε.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -4864,6 +5506,13 @@ plt.tight_layout(); plt.show()
 | train은 감소, val은 최저점 후 상승 | 그 최저점부터 **과적합** (EarlyStopping이 그 지점 가중치 복원) |
 | val loss가 train보다 낮음 | Dropout이 학습 때만 켜져서 생길 수 있음 (이상 아님) |
 
+<details><summary><b>코드에 나온 것 설명</b> (2개)</summary>
+
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-2. [CNN] 오분류 샘플 확인 (error analysis, incorrect predictions, 4x5 grid)
@@ -4919,6 +5568,15 @@ worst = incorrect_indices[np.argsort(conf[incorrect_indices])[::-1][:10]]
 print("확신하고 틀린 인덱스:", worst)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (4개)</summary>
+
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`np.argmax(axis=1)`**: 확률이 가장 큰 칸의 번호 = 예측 클래스. 원핫 라벨을 정수로 되돌릴 때도 사용.
+- **`confusion_matrix / ConfusionMatrixDisplay`**: 행 = 실제, 열 = 예측인 개수 표. 어떤 클래스를 어떤 클래스로 헷갈렸는지 보여줍니다. Display는 그림으로.
+- **`np.where(y_pred != y_true)`**: 예측이 틀린 샘플의 인덱스를 찾습니다. 오분류 이미지 시각화에 사용.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-3. [LSTM 텍스트] 평가, 시각화, 단일 예측 (evaluate, learning curve, predict)
@@ -4952,6 +5610,16 @@ print(confusion_matrix(y_test, pred))                   # 행=실제, 열=예측
 print(classification_report(y_test, pred, target_names=["Negative", "Positive"]))
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (5개)</summary>
+
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`(prob >= 0.5).astype(int)`**: 이진 분류 확률을 0.5 기준으로 0/1 예측으로 바꿉니다.
+- **`confusion_matrix / ConfusionMatrixDisplay`**: 행 = 실제, 열 = 예측인 개수 표. 어떤 클래스를 어떤 클래스로 헷갈렸는지 보여줍니다. Display는 그림으로.
+- **`classification_report`**: 클래스별 precision(예측한 것 중 맞은 비율), recall(실제 중 찾아낸 비율), f1, support(개수)를 표로 출력.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-4. [Transformer 텍스트] 평가, 시각화 (evaluate, 두 학습곡선 나란히, 예측)
@@ -4979,6 +5647,15 @@ p_reu = reuters_model.predict(X_test_r[:5], verbose=0)                 # (5, 46)
 print(np.argmax(p_reu, axis=1), y_test_r[:5])
 print("확률 합 = 1:", p_reu.sum(axis=1))
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (4개)</summary>
+
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`np.argmax(axis=1)`**: 확률이 가장 큰 칸의 번호 = 예측 클래스. 원핫 라벨을 정수로 되돌릴 때도 사용.
+- **`(prob >= 0.5).astype(int)`**: 이진 분류 확률을 0.5 기준으로 0/1 예측으로 바꿉니다.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -5057,6 +5734,14 @@ lo, hi = Y_true[:, 0].min(), Y_true[:, 0].max()
 plt.plot([lo, hi], [lo, hi], "r--"); plt.xlabel("True q1"); plt.ylabel("Pred q1"); plt.show()
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (3개)</summary>
+
+- **`inverse_transform`**: 스케일링한 값을 원래 단위로 되돌립니다. 회귀 예측을 원래 단위 MAE로 평가할 때 사용.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`mean_absolute_error / mean_squared_error / r2_score`**: 회귀 지표. MAE 오차 절댓값 평균, MSE 오차 제곱 평균, R² 1에 가까울수록 좋음.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-7. [시계열 Decoder] 자기회귀 추론 (autoregressive inference)과 exposure bias
@@ -5113,6 +5798,14 @@ for name, pred in [('Transformer', y_pred_ar), ('Last Value', last_value_pred)]:
           'MAE(°C) %.4f' % mean_absolute_error(to_real(y_test_2d).ravel(), to_real(pred).ravel()))
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (3개)</summary>
+
+- **`reshape(-1, ...)`**: `-1`은 "나머지로 자동 계산". `reshape(-1, 784)`는 이미지를 한 줄로 펴기(FC 입력), `reshape(-1, 28, 28, 1)`은 채널 축 추가(CNN 입력).
+- **`inverse_transform`**: 스케일링한 값을 원래 단위로 되돌립니다. 회귀 예측을 원래 단위 MAE로 평가할 때 사용.
+- **`mean_absolute_error / mean_squared_error / r2_score`**: 회귀 지표. MAE 오차 절댓값 평균, MSE 오차 제곱 평균, R² 1에 가까울수록 좋음.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-10. [시계열 Decoder] autoregressive_forecast_batch (Direct, tf.function 버전)
@@ -5143,6 +5836,12 @@ def autoregressive_forecast_batch(past_batch):
                                 buffer[:, input_position + 1:, :]], axis=1)
     return tf.concat(predictions, axis=1)                                         # (B, 24, 1)
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`@tf.function`**: 파이썬 함수를 그래프로 변환해 빠르게 실행합니다. 결과는 같고 속도만 빨라짐.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -5198,6 +5897,12 @@ def autoregressive_residual_forecast_tf(past_batch):
     return tf.concat(predictions, axis=1)                             # (B, 24, 1)
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`@tf.function`**: 파이썬 함수를 그래프로 변환해 빠르게 실행합니다. 결과는 같고 속도만 빨라짐.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-12. [시계열 Enc-Dec] 추론용 모델 분리 (encoder_model, decoder_model)
@@ -5222,6 +5927,13 @@ r2 = decoder_model.predict([X_dec_test[:4], encoder_model.predict(X_enc_test[:4]
                            verbose=0)[:, -PRED_LEN:, :]
 print(np.abs(r1 - r2).max())                           # 0 에 가까움
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (2개)</summary>
+
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -5771,6 +6483,13 @@ results = vae.evaluate(x_test, batch_size=BATCH_SIZE, verbose=0, return_dict=Tru
 print(results)   # {'total_loss': ..., 'reconstruction_loss': ..., 'kl_loss': ...}
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (2개)</summary>
+
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-32. [GAN] 평가, 시각화 (loss 곡선, 새 이미지, latent interpolation)
@@ -5820,6 +6539,13 @@ print(f"D accuracy = {((p_real > 0.5).mean() + (p_fake < 0.5).mean()) / 2:.3f}")
 # 균형이 잡히면 D(real), D(fake)가 둘 다 0.5 근처. D(fake) ≈ 0, D(real) ≈ 1이면 D가 너무 강함
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (2개)</summary>
+
+- **`tf.random.normal`**: 정규분포 N(0,1) 난수 텐서를 만듭니다. GAN 노이즈 z, VAE의 ε.
+- **`(prob >= 0.5).astype(int)`**: 이진 분류 확률을 0.5 기준으로 0/1 예측으로 바꿉니다.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 7-33. [GAN] 생성, 표시 헬퍼 (노트북에는 없음, 변형 문제에서 반복을 줄임)
@@ -5860,6 +6586,12 @@ z_end = tf.random.normal([1, latent_dim], seed=11111)
 z_interp, alphas = interpolate(z_start, z_end, 8)
 show_row(generate(z_interp), [f"{a:.2f}" for a in alphas], "ProGAN Latent Space Interpolation")
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`tf.random.normal`**: 정규분포 N(0,1) 난수 텐서를 만듭니다. GAN 노이즈 z, VAE의 ε.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -6050,6 +6782,12 @@ def plot_history(history, metrics=("loss",)):
 # plot_history(history, metrics=("loss", "mae"))
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 8-2. [시계열 Decoder] 시각화 (과거 96 + 정답 24 + 예측 24)
@@ -6070,6 +6808,13 @@ plt.axvline(0, linestyle='--')
 plt.xlabel('Time Step'); plt.ylabel('OT (°C)'); plt.title('Autoregressive Forecast Example')
 plt.legend(); plt.grid(True); plt.show()
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (2개)</summary>
+
+- **`reshape(-1, ...)`**: `-1`은 "나머지로 자동 계산". `reshape(-1, 784)`는 이미지를 한 줄로 펴기(FC 입력), `reshape(-1, 28, 28, 1)`은 채널 축 추가(CNN 입력).
+- **`inverse_transform`**: 스케일링한 값을 원래 단위로 되돌립니다. 회귀 예측을 원래 단위 MAE로 평가할 때 사용.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -6119,6 +6864,12 @@ plt.ylabel('Decoder forecast position (t+1 … t+24)')
 plt.title('Cross-attention (decoder block 1, head mean)')
 plt.show()
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`use_causal_mask=True`**: 각 위치가 자기보다 뒤(미래) 위치를 못 보게 가립니다. decoder, 시계열 예측에서 정답 유출 방지.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -6217,6 +6968,12 @@ plt.tight_layout(); plt.show()
 ---
 
 ## 9. 실습별 전체 코드 (처음부터 끝까지 한 번에)
+
+<details><summary><b>코드에 나온 것 설명</b> (1개)</summary>
+
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -6475,6 +7232,41 @@ plt.show()
 
 > 참고: 노트북은 `ModelCheckpoint`로 최고 모델을 파일에 저장하지만, 평가는 `restore_best_weights=True`로 복원된 메모리 속 `model`로 합니다. 저장 파일로 평가하려면 `best = tf.keras.models.load_model("mnist_cnn2_best.keras")` 후 `best.evaluate(...)`.
 
+<details><summary><b>코드에 나온 것 설명</b> (30개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+- **`astype('float32') / 255`**: 픽셀 0~255 정수를 0~1 실수로 바꿉니다. 값 범위가 작아져 학습이 안정됩니다.
+- **`reshape(-1, ...)`**: `-1`은 "나머지로 자동 계산". `reshape(-1, 784)`는 이미지를 한 줄로 펴기(FC 입력), `reshape(-1, 28, 28, 1)`은 채널 축 추가(CNN 입력).
+- **`to_categorical`**: 정수 라벨을 원핫 벡터로 바꿉니다. 5 → `[0,0,0,0,0,1,0,0,0,0]`. `categorical_crossentropy`와 짝.
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Flatten`**: 다차원 출력을 한 줄로 폅니다. CNN feature map을 Dense에 넣기 전에 사용. `(7, 7, 128)` → 6272.
+- **`Conv2D`**: 이미지에 작은 필터(`kernel_size`, 보통 3×3)를 밀며 곱해 특징(선, 모서리, 무늬)을 찾습니다. 첫 인자 = 필터 개수 = 출력 채널 수. 파라미터 = (k×k×입력채널 + 1) × 필터 수.
+- **`padding='same' / 'valid'`**: 'same'은 가장자리에 0을 채워 출력 가로세로를 입력과 같게(stride 1일 때), 'valid'(기본)는 채우지 않아 (I − k)/S + 1로 줄어듭니다.
+- **`use_bias=False`**: bias를 빼는 옵션. 바로 뒤 BatchNormalization이 평균을 빼고 자기 β를 더하므로 conv의 bias는 의미가 없어 뺍니다.
+- **`MaxPooling2D`**: `pool_size`(보통 2×2) 칸마다 최댓값만 남겨 가로세로를 줄입니다. 학습할 가중치 없음.
+- **`BatchNormalization`**: 배치 안에서 채널별로 평균 0, 분산 1로 맞춘 뒤 학습되는 γ, β로 조정합니다. 학습이 안정되고 빨라집니다. 보통 Conv → BN → ReLU 순서.
+- **`ReLU / LeakyReLU`**: 활성화 함수를 층으로 따로 쓴 것. ReLU는 음수를 0으로, LeakyReLU는 음수에 작은 기울기(예 0.2)를 남깁니다(GAN의 D에서 사용).
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`categorical_crossentropy`**: 다중 분류 loss, 라벨이 원핫일 때. 출력 K개 + softmax.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_split`**: train 배열의 뒤쪽 비율만큼을 떼어 검증에 씁니다(섞기 전에 자름).
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`ModelCheckpoint`**: `monitor`가 가장 좋을 때마다 모델을 파일(.keras)로 저장합니다. `save_best_only=True`면 최고 기록일 때만 저장.
+- **`ReduceLROnPlateau`**: `monitor`가 `patience` epoch 연속 좋아지지 않으면 학습률에 `factor`(예 0.5)를 곱해 줄입니다. `min_lr` 아래로는 안 내려감. 후반에 작은 보폭으로 더 내려가게 함.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`np.argmax(axis=1)`**: 확률이 가장 큰 칸의 번호 = 예측 클래스. 원핫 라벨을 정수로 되돌릴 때도 사용.
+- **`np.where(y_pred != y_true)`**: 예측이 틀린 샘플의 인덱스를 찾습니다. 오분류 이미지 시각화에 사용.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-2. [CNN] Fashion-MNIST로 확장 전체 코드 (직접 해보기 1~5 정답)
@@ -6608,6 +7400,40 @@ plt.tight_layout(); plt.show()
 ```
 
 > 노트북 힌트: "Shirt, T-shirt, coat, pullover처럼 시각적으로 유사한 category는 구분하기 더 어려울 수 있습니다." 답안에는 혼동행렬 상위 쌍을 그대로 쓰면 됩니다(보통 Shirt ↔ T-shirt/top, Pullover ↔ Coat, Shirt ↔ Coat, Shirt ↔ Pullover).
+
+<details><summary><b>코드에 나온 것 설명</b> (29개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+- **`astype('float32') / 255`**: 픽셀 0~255 정수를 0~1 실수로 바꿉니다. 값 범위가 작아져 학습이 안정됩니다.
+- **`reshape(-1, ...)`**: `-1`은 "나머지로 자동 계산". `reshape(-1, 784)`는 이미지를 한 줄로 펴기(FC 입력), `reshape(-1, 28, 28, 1)`은 채널 축 추가(CNN 입력).
+- **`to_categorical`**: 정수 라벨을 원핫 벡터로 바꿉니다. 5 → `[0,0,0,0,0,1,0,0,0,0]`. `categorical_crossentropy`와 짝.
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Flatten`**: 다차원 출력을 한 줄로 폅니다. CNN feature map을 Dense에 넣기 전에 사용. `(7, 7, 128)` → 6272.
+- **`Conv2D`**: 이미지에 작은 필터(`kernel_size`, 보통 3×3)를 밀며 곱해 특징(선, 모서리, 무늬)을 찾습니다. 첫 인자 = 필터 개수 = 출력 채널 수. 파라미터 = (k×k×입력채널 + 1) × 필터 수.
+- **`padding='same' / 'valid'`**: 'same'은 가장자리에 0을 채워 출력 가로세로를 입력과 같게(stride 1일 때), 'valid'(기본)는 채우지 않아 (I − k)/S + 1로 줄어듭니다.
+- **`use_bias=False`**: bias를 빼는 옵션. 바로 뒤 BatchNormalization이 평균을 빼고 자기 β를 더하므로 conv의 bias는 의미가 없어 뺍니다.
+- **`MaxPooling2D`**: `pool_size`(보통 2×2) 칸마다 최댓값만 남겨 가로세로를 줄입니다. 학습할 가중치 없음.
+- **`BatchNormalization`**: 배치 안에서 채널별로 평균 0, 분산 1로 맞춘 뒤 학습되는 γ, β로 조정합니다. 학습이 안정되고 빨라집니다. 보통 Conv → BN → ReLU 순서.
+- **`ReLU / LeakyReLU`**: 활성화 함수를 층으로 따로 쓴 것. ReLU는 음수를 0으로, LeakyReLU는 음수에 작은 기울기(예 0.2)를 남깁니다(GAN의 D에서 사용).
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`categorical_crossentropy`**: 다중 분류 loss, 라벨이 원핫일 때. 출력 K개 + softmax.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_split`**: train 배열의 뒤쪽 비율만큼을 떼어 검증에 씁니다(섞기 전에 자름).
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`ModelCheckpoint`**: `monitor`가 가장 좋을 때마다 모델을 파일(.keras)로 저장합니다. `save_best_only=True`면 최고 기록일 때만 저장.
+- **`ReduceLROnPlateau`**: `monitor`가 `patience` epoch 연속 좋아지지 않으면 학습률에 `factor`(예 0.5)를 곱해 줄입니다. `min_lr` 아래로는 안 내려감. 후반에 작은 보폭으로 더 내려가게 함.
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`np.argmax(axis=1)`**: 확률이 가장 큰 칸의 번호 = 예측 클래스. 원핫 라벨을 정수로 되돌릴 때도 사용.
+- **`confusion_matrix / ConfusionMatrixDisplay`**: 행 = 실제, 열 = 예측인 개수 표. 어떤 클래스를 어떤 클래스로 헷갈렸는지 보여줍니다. Display는 그림으로.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -6925,6 +7751,37 @@ print(f"Test accuracy: {test_accuracy:.4f}")
 
 > `%load_ext`, `%tensorboard`는 노트북 **매직 명령**이라 `.py` 스크립트에서는 문법 오류입니다. 일반 파이썬에서는 터미널에서 `tensorboard --logdir logs/fit` 실행 후 브라우저로 `http://localhost:6006`.
 
+<details><summary><b>코드에 나온 것 설명</b> (26개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+- **`astype('float32') / 255`**: 픽셀 0~255 정수를 0~1 실수로 바꿉니다. 값 범위가 작아져 학습이 안정됩니다.
+- **`to_categorical`**: 정수 라벨을 원핫 벡터로 바꿉니다. 5 → `[0,0,0,0,0,1,0,0,0,0]`. `categorical_crossentropy`와 짝.
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Flatten`**: 다차원 출력을 한 줄로 폅니다. CNN feature map을 Dense에 넣기 전에 사용. `(7, 7, 128)` → 6272.
+- **`Conv2D`**: 이미지에 작은 필터(`kernel_size`, 보통 3×3)를 밀며 곱해 특징(선, 모서리, 무늬)을 찾습니다. 첫 인자 = 필터 개수 = 출력 채널 수. 파라미터 = (k×k×입력채널 + 1) × 필터 수.
+- **`padding='same' / 'valid'`**: 'same'은 가장자리에 0을 채워 출력 가로세로를 입력과 같게(stride 1일 때), 'valid'(기본)는 채우지 않아 (I − k)/S + 1로 줄어듭니다.
+- **`use_bias=False`**: bias를 빼는 옵션. 바로 뒤 BatchNormalization이 평균을 빼고 자기 β를 더하므로 conv의 bias는 의미가 없어 뺍니다.
+- **`MaxPooling2D`**: `pool_size`(보통 2×2) 칸마다 최댓값만 남겨 가로세로를 줄입니다. 학습할 가중치 없음.
+- **`BatchNormalization`**: 배치 안에서 채널별로 평균 0, 분산 1로 맞춘 뒤 학습되는 γ, β로 조정합니다. 학습이 안정되고 빨라집니다. 보통 Conv → BN → ReLU 순서.
+- **`ReLU / LeakyReLU`**: 활성화 함수를 층으로 따로 쓴 것. ReLU는 음수를 0으로, LeakyReLU는 음수에 작은 기울기(예 0.2)를 남깁니다(GAN의 D에서 사용).
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`categorical_crossentropy`**: 다중 분류 loss, 라벨이 원핫일 때. 출력 K개 + softmax.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_split`**: train 배열의 뒤쪽 비율만큼을 떼어 검증에 씁니다(섞기 전에 자름).
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`ModelCheckpoint`**: `monitor`가 가장 좋을 때마다 모델을 파일(.keras)로 저장합니다. `save_best_only=True`면 최고 기록일 때만 저장.
+- **`TensorBoard`**: 학습 기록(loss, accuracy, 가중치 분포)을 `log_dir` 폴더에 저장하는 콜백. `%tensorboard --logdir logs/fit`으로 웹 화면에서 곡선 확인, 여러 실행 비교.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-5. [LSTM 텍스트] 전체 코드 (IMDB LSTM 최종본, 한 번에 실행)
@@ -7065,6 +7922,32 @@ print(
 
 print(f"Positive probability: {probability:.4f}")
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (21개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+- **`num_words`**: `imdb/reuters.load_data(num_words=N)`: 자주 나오는 상위 N개 단어만 남기고 나머지는 OOV(2번)로 바꿉니다. vocab 크기 = Embedding의 input_dim.
+- **`pad_sequences`**: 길이가 다른 문장(정수 리스트)을 같은 길이 `maxlen`으로 맞춥니다. 짧으면 0을 채우고 길면 자릅니다. `padding`/`truncating`='pre'(앞, 기본) 또는 'post'(뒤).
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Embedding`**: 단어 번호를 학습되는 벡터로 바꾸는 조회 표. `input_dim`=vocab 크기, `output_dim`=벡터 길이. 출력 (배치, maxlen, output_dim). 파라미터 = input_dim × output_dim.
+- **`mask_zero=True`**: 번호 0(PAD)을 패딩으로 표시해 뒤 층(LSTM, attention)이 그 위치를 무시하게 합니다.
+- **`LSTM / GRU / SimpleRNN`**: 시퀀스를 앞에서부터 한 단계씩 읽으며 hidden state를 갱신하는 순환층. 인자는 hidden 크기. LSTM 파라미터 = 4 × h × (입력 + h + 1), GRU는 3배, SimpleRNN은 1배.
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`binary_crossentropy`**: 이진 분류 loss. 출력 1개 + sigmoid, 라벨 0/1. `from_logits=True`면 sigmoid 없는 출력을 받아 내부에서 계산.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_split`**: train 배열의 뒤쪽 비율만큼을 떼어 검증에 씁니다(섞기 전에 자름).
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`(prob >= 0.5).astype(int)`**: 이진 분류 확률을 0.5 기준으로 0/1 예측으로 바꿉니다.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -7325,6 +8208,40 @@ plt.ylabel("Loss")
 plt.legend()
 plt.show()
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (29개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+- **`num_words`**: `imdb/reuters.load_data(num_words=N)`: 자주 나오는 상위 N개 단어만 남기고 나머지는 OOV(2번)로 바꿉니다. vocab 크기 = Embedding의 input_dim.
+- **`np.expand_dims`**: 지정한 위치에 크기 1인 축을 추가합니다. 이미지 `(N, 28, 28)` → `(N, 28, 28, 1)`, mask `(B, T)` → `(B, 1, T)`.
+- **`pad_sequences`**: 길이가 다른 문장(정수 리스트)을 같은 길이 `maxlen`으로 맞춥니다. 짧으면 0을 채우고 길면 자릅니다. `padding`/`truncating`='pre'(앞, 기본) 또는 'post'(뒤).
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **Functional API (keras.Model(inputs, outputs))**: 층을 함수처럼 호출해 연결하고 `Model(inputs, outputs)`로 묶습니다. 입력이 여러 개, 분기, residual 연결이 있을 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Embedding`**: 단어 번호를 학습되는 벡터로 바꾸는 조회 표. `input_dim`=vocab 크기, `output_dim`=벡터 길이. 출력 (배치, maxlen, output_dim). 파라미터 = input_dim × output_dim.
+- **`mask_zero=True`**: 번호 0(PAD)을 패딩으로 표시해 뒤 층(LSTM, attention)이 그 위치를 무시하게 합니다.
+- **`MultiHeadAttention`**: self-attention 층. `num_heads`개 head가 각각 `key_dim` 크기로 attention을 계산해 합칩니다. 호출은 `mha(query, value, key)`; self-attention이면 `mha(x, x)`.
+- **`attention_mask`**: attention에서 볼 수 있는 칸(True/1)과 가릴 칸(False/0)을 직접 지정. PAD 가리기, causal mask를 직접 만들 때 사용.
+- **`LayerNormalization`**: 토큰(샘플)마다 feature 축으로 평균 0, 분산 1로 맞춥니다. Transformer에서 residual 덧셈 뒤에 사용(Add & Norm).
+- **`Positional embedding / encoding`**: attention은 순서를 모르므로 위치마다 벡터를 더해 순서 정보를 줍니다. 학습형(Embedding으로 위치 번호 조회) 또는 sinusoidal(sin, cos 고정값).
+- **`GlobalMaxPooling1D / GlobalAveragePooling1D`**: 시퀀스의 모든 시점(토큰)을 feature별 최댓값/평균 하나로 줄여 (배치, 시간, d) → (배치, d). 문장 전체를 하나의 벡터로 요약해 분류할 때 사용.
+- **커스텀 층 (class ...(layers.Layer))**: `__init__`에서 쓸 층을 만들고 `call(self, x)`에 계산 순서를 씁니다. 저장/불러오기를 하려면 `get_config`도 정의.
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`binary_crossentropy`**: 이진 분류 loss. 출력 1개 + sigmoid, 라벨 0/1. `from_logits=True`면 sigmoid 없는 출력을 받아 내부에서 계산.
+- **`sparse_categorical_crossentropy`**: 다중 분류 loss, 라벨이 정수(0..K−1)일 때. 원핫 변환 없이 사용.
+- **`metrics=['accuracy']`**: 학습 중 정확도도 같이 기록합니다. `history.history`에 accuracy, val_accuracy 생김.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_split`**: train 배열의 뒤쪽 비율만큼을 떼어 검증에 씁니다(섞기 전에 자름).
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`evaluate()`**: test 데이터로 loss와 metrics를 계산해 `[loss, metric1, …]` 순서로 돌려줍니다.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -7658,6 +8575,34 @@ plt.ylabel(joint_columns[joint_index])
 plt.legend()
 plt.show()
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (23개)</summary>
+
+- **`StandardScaler`**: 열마다 평균 0, 표준편차 1로 맞춥니다. train에 `fit_transform`(평균, 표준편차 계산 + 변환), val/test에는 `transform`만.
+- **`inverse_transform`**: 스케일링한 값을 원래 단위로 되돌립니다. 회귀 예측을 원래 단위 MAE로 평가할 때 사용.
+- **`create_sequences (슬라이딩 윈도우)`**: 시계열을 길이 `time_steps`짜리 조각으로 한 칸씩 밀며 잘라 (샘플, 시간, 특성) 3차원 입력을 만듭니다. 정답은 각 조각 바로 다음 값.
+- **Functional API (keras.Model(inputs, outputs))**: 층을 함수처럼 호출해 연결하고 `Model(inputs, outputs)`로 묶습니다. 입력이 여러 개, 분기, residual 연결이 있을 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`MultiHeadAttention`**: self-attention 층. `num_heads`개 head가 각각 `key_dim` 크기로 attention을 계산해 합칩니다. 호출은 `mha(query, value, key)`; self-attention이면 `mha(x, x)`.
+- **`LayerNormalization`**: 토큰(샘플)마다 feature 축으로 평균 0, 분산 1로 맞춥니다. Transformer에서 residual 덧셈 뒤에 사용(Add & Norm).
+- **`Positional embedding / encoding`**: attention은 순서를 모르므로 위치마다 벡터를 더해 순서 정보를 줍니다. 학습형(Embedding으로 위치 번호 조회) 또는 sinusoidal(sin, cos 고정값).
+- **`Lambda`**: 간단한 연산을 층으로 넣습니다. `Lambda(lambda x: x[:, -1, :])`는 마지막 시점(토큰)만 꺼내기.
+- **커스텀 층 (class ...(layers.Layer))**: `__init__`에서 쓸 층을 만들고 `call(self, x)`에 계산 순서를 씁니다. 저장/불러오기를 하려면 `get_config`도 정의.
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`mse / mae`**: 회귀 loss. mse는 오차 제곱 평균(큰 오차에 민감), mae는 오차 절댓값 평균.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_data`**: 직접 나눈 검증 데이터 `(X_val, y_val)`로 매 epoch 끝에 val_loss를 계산합니다.
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+- **`mean_absolute_error / mean_squared_error / r2_score`**: 회귀 지표. MAE 오차 절댓값 평균, MSE 오차 제곱 평균, R² 1에 가까울수록 좋음.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -8063,6 +9008,35 @@ plt.legend()
 plt.grid(True)
 plt.show()
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (24개)</summary>
+
+- **`reshape(-1, ...)`**: `-1`은 "나머지로 자동 계산". `reshape(-1, 784)`는 이미지를 한 줄로 펴기(FC 입력), `reshape(-1, 28, 28, 1)`은 채널 축 추가(CNN 입력).
+- **`StandardScaler`**: 열마다 평균 0, 표준편차 1로 맞춥니다. train에 `fit_transform`(평균, 표준편차 계산 + 변환), val/test에는 `transform`만.
+- **`inverse_transform`**: 스케일링한 값을 원래 단위로 되돌립니다. 회귀 예측을 원래 단위 MAE로 평가할 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Embedding`**: 단어 번호를 학습되는 벡터로 바꾸는 조회 표. `input_dim`=vocab 크기, `output_dim`=벡터 길이. 출력 (배치, maxlen, output_dim). 파라미터 = input_dim × output_dim.
+- **`MultiHeadAttention`**: self-attention 층. `num_heads`개 head가 각각 `key_dim` 크기로 attention을 계산해 합칩니다. 호출은 `mha(query, value, key)`; self-attention이면 `mha(x, x)`.
+- **`use_causal_mask=True`**: 각 위치가 자기보다 뒤(미래) 위치를 못 보게 가립니다. decoder, 시계열 예측에서 정답 유출 방지.
+- **`LayerNormalization`**: 토큰(샘플)마다 feature 축으로 평균 0, 분산 1로 맞춥니다. Transformer에서 residual 덧셈 뒤에 사용(Add & Norm).
+- **`Positional embedding / encoding`**: attention은 순서를 모르므로 위치마다 벡터를 더해 순서 정보를 줍니다. 학습형(Embedding으로 위치 번호 조회) 또는 sinusoidal(sin, cos 고정값).
+- **`Lambda`**: 간단한 연산을 층으로 넣습니다. `Lambda(lambda x: x[:, -1, :])`는 마지막 시점(토큰)만 꺼내기.
+- **커스텀 층 (class ...(layers.Layer))**: `__init__`에서 쓸 층을 만들고 `call(self, x)`에 계산 순서를 씁니다. 저장/불러오기를 하려면 `get_config`도 정의.
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`mse / mae`**: 회귀 loss. mse는 오차 제곱 평균(큰 오차에 민감), mae는 오차 절댓값 평균.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_data`**: 직접 나눈 검증 데이터 `(X_val, y_val)`로 매 epoch 끝에 val_loss를 계산합니다.
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`@tf.function`**: 파이썬 함수를 그래프로 변환해 빠르게 실행합니다. 결과는 같고 속도만 빨라짐.
+- **`mean_absolute_error / mean_squared_error / r2_score`**: 회귀 지표. MAE 오차 절댓값 평균, MSE 오차 제곱 평균, R² 1에 가까울수록 좋음.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -8481,6 +9455,34 @@ plt.legend()
 plt.grid(True)
 plt.show()
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (23개)</summary>
+
+- **`reshape(-1, ...)`**: `-1`은 "나머지로 자동 계산". `reshape(-1, 784)`는 이미지를 한 줄로 펴기(FC 입력), `reshape(-1, 28, 28, 1)`은 채널 축 추가(CNN 입력).
+- **`StandardScaler`**: 열마다 평균 0, 표준편차 1로 맞춥니다. train에 `fit_transform`(평균, 표준편차 계산 + 변환), val/test에는 `transform`만.
+- **`inverse_transform`**: 스케일링한 값을 원래 단위로 되돌립니다. 회귀 예측을 원래 단위 MAE로 평가할 때 사용.
+- **Functional API (keras.Model(inputs, outputs))**: 층을 함수처럼 호출해 연결하고 `Model(inputs, outputs)`로 묶습니다. 입력이 여러 개, 분기, residual 연결이 있을 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Embedding`**: 단어 번호를 학습되는 벡터로 바꾸는 조회 표. `input_dim`=vocab 크기, `output_dim`=벡터 길이. 출력 (배치, maxlen, output_dim). 파라미터 = input_dim × output_dim.
+- **`MultiHeadAttention`**: self-attention 층. `num_heads`개 head가 각각 `key_dim` 크기로 attention을 계산해 합칩니다. 호출은 `mha(query, value, key)`; self-attention이면 `mha(x, x)`.
+- **`use_causal_mask=True`**: 각 위치가 자기보다 뒤(미래) 위치를 못 보게 가립니다. decoder, 시계열 예측에서 정답 유출 방지.
+- **`LayerNormalization`**: 토큰(샘플)마다 feature 축으로 평균 0, 분산 1로 맞춥니다. Transformer에서 residual 덧셈 뒤에 사용(Add & Norm).
+- **`Positional embedding / encoding`**: attention은 순서를 모르므로 위치마다 벡터를 더해 순서 정보를 줍니다. 학습형(Embedding으로 위치 번호 조회) 또는 sinusoidal(sin, cos 고정값).
+- **`Lambda`**: 간단한 연산을 층으로 넣습니다. `Lambda(lambda x: x[:, -1, :])`는 마지막 시점(토큰)만 꺼내기.
+- **커스텀 층 (class ...(layers.Layer))**: `__init__`에서 쓸 층을 만들고 `call(self, x)`에 계산 순서를 씁니다. 저장/불러오기를 하려면 `get_config`도 정의.
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`mse / mae`**: 회귀 loss. mse는 오차 제곱 평균(큰 오차에 민감), mae는 오차 절댓값 평균.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_data`**: 직접 나눈 검증 데이터 `(X_val, y_val)`로 매 epoch 끝에 val_loss를 계산합니다.
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`mean_absolute_error / mean_squared_error / r2_score`**: 회귀 지표. MAE 오차 절댓값 평균, MSE 오차 제곱 평균, R² 1에 가까울수록 좋음.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -9079,6 +10081,36 @@ plt.legend()
 plt.grid(True)
 plt.show()
 ```
+
+<details><summary><b>코드에 나온 것 설명</b> (25개)</summary>
+
+- **`reshape(-1, ...)`**: `-1`은 "나머지로 자동 계산". `reshape(-1, 784)`는 이미지를 한 줄로 펴기(FC 입력), `reshape(-1, 28, 28, 1)`은 채널 축 추가(CNN 입력).
+- **`StandardScaler`**: 열마다 평균 0, 표준편차 1로 맞춥니다. train에 `fit_transform`(평균, 표준편차 계산 + 변환), val/test에는 `transform`만.
+- **`inverse_transform`**: 스케일링한 값을 원래 단위로 되돌립니다. 회귀 예측을 원래 단위 MAE로 평가할 때 사용.
+- **`create_sequences (슬라이딩 윈도우)`**: 시계열을 길이 `time_steps`짜리 조각으로 한 칸씩 밀며 잘라 (샘플, 시간, 특성) 3차원 입력을 만듭니다. 정답은 각 조각 바로 다음 값.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Embedding`**: 단어 번호를 학습되는 벡터로 바꾸는 조회 표. `input_dim`=vocab 크기, `output_dim`=벡터 길이. 출력 (배치, maxlen, output_dim). 파라미터 = input_dim × output_dim.
+- **`MultiHeadAttention`**: self-attention 층. `num_heads`개 head가 각각 `key_dim` 크기로 attention을 계산해 합칩니다. 호출은 `mha(query, value, key)`; self-attention이면 `mha(x, x)`.
+- **`use_causal_mask=True`**: 각 위치가 자기보다 뒤(미래) 위치를 못 보게 가립니다. decoder, 시계열 예측에서 정답 유출 방지.
+- **`LayerNormalization`**: 토큰(샘플)마다 feature 축으로 평균 0, 분산 1로 맞춥니다. Transformer에서 residual 덧셈 뒤에 사용(Add & Norm).
+- **`Positional embedding / encoding`**: attention은 순서를 모르므로 위치마다 벡터를 더해 순서 정보를 줍니다. 학습형(Embedding으로 위치 번호 조회) 또는 sinusoidal(sin, cos 고정값).
+- **`Lambda`**: 간단한 연산을 층으로 넣습니다. `Lambda(lambda x: x[:, -1, :])`는 마지막 시점(토큰)만 꺼내기.
+- **커스텀 층 (class ...(layers.Layer))**: `__init__`에서 쓸 층을 만들고 `call(self, x)`에 계산 순서를 씁니다. 저장/불러오기를 하려면 `get_config`도 정의.
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`mse / mae`**: 회귀 loss. mse는 오차 제곱 평균(큰 오차에 민감), mae는 오차 절댓값 평균.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_data`**: 직접 나눈 검증 데이터 `(X_val, y_val)`로 매 epoch 끝에 val_loss를 계산합니다.
+- **`EarlyStopping`**: `monitor`(보통 val_loss)가 `patience` epoch 연속 좋아지지 않으면 학습을 멈춥니다. `restore_best_weights=True`면 가장 좋았던 epoch의 가중치로 되돌립니다.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`@tf.function`**: 파이썬 함수를 그래프로 변환해 빠르게 실행합니다. 결과는 같고 속도만 빨라짐.
+- **`mean_absolute_error / mean_squared_error / r2_score`**: 회귀 지표. MAE 오차 절댓값 평균, MSE 오차 제곱 평균, R² 1에 가까울수록 좋음.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
@@ -12075,6 +13107,32 @@ plt.tight_layout()
 plt.show()
 ```
 
+<details><summary><b>코드에 나온 것 설명</b> (21개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+- **`astype('float32') / 255`**: 픽셀 0~255 정수를 0~1 실수로 바꿉니다. 값 범위가 작아져 학습이 안정됩니다.
+- **`np.expand_dims`**: 지정한 위치에 크기 1인 축을 추가합니다. 이미지 `(N, 28, 28)` → `(N, 28, 28, 1)`, mask `(B, T)` → `(B, 1, T)`.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Flatten`**: 다차원 출력을 한 줄로 폅니다. CNN feature map을 Dense에 넣기 전에 사용. `(7, 7, 128)` → 6272.
+- **`Reshape`**: 층 안에서 모양을 바꿉니다. `Dense(7*7*128)` 출력을 `Reshape((7, 7, 128))`로 이미지 모양으로.
+- **커스텀 층 (class ...(layers.Layer))**: `__init__`에서 쓸 층을 만들고 `call(self, x)`에 계산 순서를 씁니다. 저장/불러오기를 하려면 `get_config`도 정의.
+- **`compile()`**: 학습 방법을 정합니다: optimizer(가중치를 바꾸는 방법), loss(줄일 값), metrics(지켜볼 지표).
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`binary_crossentropy`**: 이진 분류 loss. 출력 1개 + sigmoid, 라벨 0/1. `from_logits=True`면 sigmoid 없는 출력을 받아 내부에서 계산.
+- **`fit()`**: 학습 실행. `epochs` 전체 데이터를 몇 번 볼지, `batch_size` 한 번에 몇 개씩 보고 가중치를 바꿀지, `callbacks` 학습 중 자동 동작, `verbose` 출력 양.
+- **`validation_data`**: 직접 나눈 검증 데이터 `(X_val, y_val)`로 매 epoch 끝에 val_loss를 계산합니다.
+- **`history.history`**: fit이 돌려준 기록 dict. `['loss']`, `['val_loss']`, `['accuracy']`… epoch마다 값 리스트. 학습곡선 그릴 때 사용.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`GradientTape`**: 블록 안 계산을 기록했다가 `tape.gradient(loss, 변수들)`로 기울기를 구합니다. fit 대신 학습 한 스텝을 직접 쓸 때(GAN, VAE) 사용.
+- **`apply_gradients`**: `optimizer.apply_gradients(zip(grads, vars))`: 구한 기울기로 가중치를 실제로 업데이트.
+- **`train_step (커스텀)`**: fit이 배치마다 부르는 함수를 직접 정의한 것. loss 계산, 기울기, 업데이트를 원하는 대로(예: VAE 복원+KL, GAN D와 G 번갈아) 씁니다.
+- **`tf.random.normal`**: 정규분포 N(0,1) 난수 텐서를 만듭니다. GAN 노이즈 z, VAE의 ε.
+- **`predict()`**: 입력에 대한 모델 출력을 돌려줍니다. 분류면 확률, 회귀면 값.
+
+</details>
+
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
 ### 9-20. [GAN] DCGAN 전체 코드 (MNIST, 한 번에 실행)
@@ -12287,6 +13345,35 @@ plt.show()
 ```
 
 참고: 노트북 원본의 `with` 줄은 `with tf.GradientTape() as gen_tape,          tf.GradientTape() as disc_tape:` 처럼 중간에 공백이 많이 들어가 있는데, 공백만 줄인 것이고 동작은 같습니다 (한 줄에 테이프 두 개).
+
+<details><summary><b>코드에 나온 것 설명</b> (24개)</summary>
+
+- **`load_data()`**: Keras 내장 데이터셋을 내려받아 `(X_train, y_train), (X_test, y_test)` 두 묶음으로 돌려줍니다. 처음 한 번만 다운로드, 이후 캐시 사용.
+- **`np.expand_dims`**: 지정한 위치에 크기 1인 축을 추가합니다. 이미지 `(N, 28, 28)` → `(N, 28, 28, 1)`, mask `(B, T)` → `(B, 1, T)`.
+- **`Sequential`**: 층을 리스트 순서대로 쌓는 가장 단순한 모델. 입력과 출력이 하나씩일 때 사용.
+- **`Input`**: 입력 모양을 지정합니다. 배치 크기는 빼고 씁니다. 표 (특성 수,), 흑백 이미지 (28, 28, 1), 텍스트 (maxlen,), 시계열 (time_steps, 특성 수).
+- **`Dense`**: 완전연결층. 입력 전체에 가중치를 곱해 지정한 개수의 출력을 냅니다. 마지막 층의 개수와 activation이 과제를 결정합니다(이진 1+sigmoid, 다중 K+softmax, 회귀 1+없음).
+- **`Dropout`**: 학습할 때만 지정한 비율의 뉴런 출력을 랜덤으로 0으로 만들어 과적합을 줄입니다. 예측, 평가 때는 꺼집니다.
+- **`Flatten`**: 다차원 출력을 한 줄로 폅니다. CNN feature map을 Dense에 넣기 전에 사용. `(7, 7, 128)` → 6272.
+- **`Conv2D`**: 이미지에 작은 필터(`kernel_size`, 보통 3×3)를 밀며 곱해 특징(선, 모서리, 무늬)을 찾습니다. 첫 인자 = 필터 개수 = 출력 채널 수. 파라미터 = (k×k×입력채널 + 1) × 필터 수.
+- **`padding='same' / 'valid'`**: 'same'은 가장자리에 0을 채워 출력 가로세로를 입력과 같게(stride 1일 때), 'valid'(기본)는 채우지 않아 (I − k)/S + 1로 줄어듭니다.
+- **`strides`**: 필터를 몇 칸씩 건너뛰며 움직일지. 2면 출력 가로세로가 절반.
+- **`use_bias=False`**: bias를 빼는 옵션. 바로 뒤 BatchNormalization이 평균을 빼고 자기 β를 더하므로 conv의 bias는 의미가 없어 뺍니다.
+- **`BatchNormalization`**: 배치 안에서 채널별로 평균 0, 분산 1로 맞춘 뒤 학습되는 γ, β로 조정합니다. 학습이 안정되고 빨라집니다. 보통 Conv → BN → ReLU 순서.
+- **`ReLU / LeakyReLU`**: 활성화 함수를 층으로 따로 쓴 것. ReLU는 음수를 0으로, LeakyReLU는 음수에 작은 기울기(예 0.2)를 남깁니다(GAN의 D에서 사용).
+- **`Conv2DTranspose`**: Conv2D의 반대 방향. stride 2면 가로세로를 2배로 키웁니다. GAN generator, VAE decoder에서 작은 feature map을 이미지 크기로 키울 때 사용.
+- **`Reshape`**: 층 안에서 모양을 바꿉니다. `Dense(7*7*128)` 출력을 `Reshape((7, 7, 128))`로 이미지 모양으로.
+- **`optimizer='adam' / Adam(learning_rate)`**: 가장 많이 쓰는 optimizer. 기울기 평균과 크기를 보고 가중치마다 보폭을 자동 조절합니다. 기본 학습률 0.001, `Adam(learning_rate=1e-4)`처럼 직접 지정 가능.
+- **`binary_crossentropy`**: 이진 분류 loss. 출력 1개 + sigmoid, 라벨 0/1. `from_logits=True`면 sigmoid 없는 출력을 받아 내부에서 계산.
+- **`model.summary()`**: 층별 출력 shape과 파라미터 수를 표로 출력합니다.
+- **`set_random_seed`**: numpy, python, TensorFlow 난수 시드를 한 번에 고정해 실행할 때마다 결과가 비슷하게 나오게 합니다.
+- **`GradientTape`**: 블록 안 계산을 기록했다가 `tape.gradient(loss, 변수들)`로 기울기를 구합니다. fit 대신 학습 한 스텝을 직접 쓸 때(GAN, VAE) 사용.
+- **`apply_gradients`**: `optimizer.apply_gradients(zip(grads, vars))`: 구한 기울기로 가중치를 실제로 업데이트.
+- **`train_step (커스텀)`**: fit이 배치마다 부르는 함수를 직접 정의한 것. loss 계산, 기울기, 업데이트를 원하는 대로(예: VAE 복원+KL, GAN D와 G 번갈아) 씁니다.
+- **`@tf.function`**: 파이썬 함수를 그래프로 변환해 빠르게 실행합니다. 결과는 같고 속도만 빨라짐.
+- **`tf.random.normal`**: 정규분포 N(0,1) 난수 텐서를 만듭니다. GAN 노이즈 z, VAE의 ε.
+
+</details>
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
