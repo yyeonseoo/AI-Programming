@@ -4,15 +4,15 @@
 
 > 중간고사 버전(1~14강)은 [MIDTERM.md](MIDTERM.md), 실습 노트북(L14~L24)을 그대로 옮긴 실습별 원본 코드는 [LABS.md](LABS.md)에 있습니다.
 
-> 이 문서는 **어떤 데이터, 어떤 조건이 나와도 바로 쓸 수 있는 범용 코드**를 단계별로 모았습니다. 실습(Lab)과 똑같은 문제가 아니어도 데이터 종류(표, 이미지, 텍스트, 시계열)와 과제(이진 분류, 다중 분류, 회귀)만 정하면 각 단계에서 블록 하나씩 골라 이어 붙이면 됩니다.
-> **사용처(언제) → 바꿀 곳 → 코드(복붙)** 순서입니다. 이 문서를 만든 환경에는 TensorFlow가 없어 **파이썬 문법 검사만** 했습니다. 처음 쓰는 코드는 `epochs=1`로 한 번 돌려 확인하세요.
+> 교수님 노트북(L14~L24)과 교안(Lab3, Lab4) 코드를 **단계별로 정리하고, 문제 조건에 맞춰 바꾸는 자리를 `# ◀`로 표시**했습니다. 데이터 종류(이미지, 텍스트, 시계열, 표)와 과제(이진 분류, 다중 분류, 회귀)를 정하고 각 단계 코드를 이어 붙이면 됩니다. 이 문서를 만든 환경에는 TensorFlow가 없어 **파이썬 문법 검사만** 했습니다. 처음 쓰는 코드는 `epochs=1`로 한 번 돌려 확인하세요.
 
 ## 사용법
 
 - `Ctrl+F`(Mac은 `Cmd+F`)로 **키워드**(예: `Drive`, `윈도우`, `pad_sequences`, `Conv2D`, `LSTM`, `Transformer`, `혼동행렬`, `inverse_transform`)를 검색합니다. 검색창에서 `Enter` 다음 결과, `Shift+Enter` 이전 결과.
 - 코드 블록 오른쪽 위의 **복사 버튼**으로 복사합니다.
 - 변수 이름은 문서 전체에서 통일했습니다: `df`, `X`, `y`, `X_train`, `X_val`, `X_test`, `y_train`, `y_val`, `y_test`, `model`, `history`
-- 처음부터 끝까지 한 번에 돌아가는 범용 코드는 [9. 유형별 완성 템플릿](#9-유형별-완성-템플릿)에 있습니다. 문제를 받으면 유형에 맞는 템플릿을 붙여 넣고 `바꿀 곳`만 고치는 게 가장 빠릅니다.
+- 모델 코드는 **교수님 노트북 코드 그대로**이고, 문제 조건에 맞춰 바꾸는 자리에 `# ◀` 주석이 있습니다.
+- 처음부터 끝까지 한 번에 돌아가는 코드는 [9. 유형별 완성 템플릿](#9-유형별-완성-템플릿-교수님-노트북-흐름-그대로)에 있습니다. 유형에 맞는 템플릿을 붙여 넣고 `◀` 자리만 고칩니다.
 - 문제에 실습 이름이 그대로 나오면(예: "L19_01처럼") [LABS.md](LABS.md)에서 그 실습 원본 코드를 찾습니다.
 
 **문제 푸는 순서**
@@ -56,17 +56,16 @@
   - [4-2. 표 데이터 (결측, 범주형, 스케일링)](#4-2-표-데이터-결측-범주형-스케일링)
   - [4-3. 이미지 (0~1, 채널 축, 크기, 증강)](#4-3-이미지-01-채널-축-크기-증강)
   - [4-4. 텍스트 (길이 맞추기)](#4-4-텍스트-길이-맞추기)
-  - [4-5. 시계열 (스케일링, 윈도우)](#4-5-시계열-스케일링-윈도우)
-- **[5. 모델 구성](#5-모델-구성)**
-  - [5-1. MLP (표 데이터, 펴진 이미지)](#5-1-mlp-표-데이터-펴진-이미지)
-  - [5-2. CNN (이미지 분류)](#5-2-cnn-이미지-분류)
-  - [5-3. RNN (텍스트 분류: SimpleRNN, LSTM, GRU)](#5-3-rnn-텍스트-분류-simplernn-lstm-gru)
-  - [5-4. RNN (시계열 회귀)](#5-4-rnn-시계열-회귀)
-  - [5-5. Transformer 부품 (텍스트, 시계열 공통)](#5-5-transformer-부품-텍스트-시계열-공통)
-  - [5-6. Transformer 텍스트 분류](#5-6-transformer-텍스트-분류)
-  - [5-7. Transformer 시계열 회귀](#5-7-transformer-시계열-회귀)
-  - [5-8. 사전학습 CNN 전이학습 (짧게 학습하는 버전)](#5-8-사전학습-cnn-전이학습-짧게-학습하는-버전)
-  - [5-9. 파라미터 수, 출력 크기 계산](#5-9-파라미터-수-출력-크기-계산)
+  - [4-5. 시계열 윈도우 (교수님 노트북 함수)](#4-5-시계열-윈도우-교수님-노트북-함수)
+- **[5. 모델 구성 (교수님 노트북 코드 + 바꾸는 자리)](#5-모델-구성-교수님-노트북-코드--바꾸는-자리)**
+  - [5-1. FC (MLP) (L14_01)](#5-1-fc-mlp-l14_01)
+  - [5-2. CNN (L14_01 Basic CNN, Deeper CNN)](#5-2-cnn-l14_01-basic-cnn-deeper-cnn)
+  - [5-3. LSTM 텍스트 분류 (L16)](#5-3-lstm-텍스트-분류-l16)
+  - [5-4. Transformer Encoder 텍스트 분류 (L19_01, Lab4 6~8쪽)](#5-4-transformer-encoder-텍스트-분류-l19_01-lab4-68쪽)
+  - [5-5. Transformer Encoder 회귀 (L19_03 IK, Lab4 16~17쪽)](#5-5-transformer-encoder-회귀-l19_03-ik-lab4-1617쪽)
+  - [5-6. Transformer Decoder-only 시계열 (L19_04a, Lab4)](#5-6-transformer-decoder-only-시계열-l19_04a-lab4)
+  - [5-7. Transformer Encoder-Decoder 시계열 (L19_05, Lab4)](#5-7-transformer-encoder-decoder-시계열-l19_05-lab4)
+  - [5-8. 파라미터 수, 출력 크기 계산](#5-8-파라미터-수-출력-크기-계산)
 - **[6. 컴파일, 콜백, 학습](#6-컴파일-콜백-학습)**
   - [6-1. compile](#6-1-compile)
   - [6-2. 콜백](#6-2-콜백)
@@ -80,13 +79,12 @@
   - [8-1. 학습곡선](#8-1-학습곡선)
   - [8-2. 틀린 이미지 보기 (분류)](#8-2-틀린-이미지-보기-분류)
   - [8-3. 예측 vs 실제 (회귀, 시계열)](#8-3-예측-vs-실제-회귀-시계열)
-- **[9. 유형별 완성 템플릿](#9-유형별-완성-템플릿)**
-  - [9-A. 이미지 분류 (CNN, 어떤 이미지 데이터든)](#9-a-이미지-분류-cnn-어떤-이미지-데이터든)
-  - [9-B. 텍스트 분류 (LSTM, GRU, SimpleRNN, Transformer 중 선택)](#9-b-텍스트-분류-lstm-gru-simplernn-transformer-중-선택)
-  - [9-C. 시계열 회귀 (LSTM, GRU, Transformer 중 선택)](#9-c-시계열-회귀-lstm-gru-transformer-중-선택)
-  - [9-D. 표 데이터 분류, 회귀 (MLP)](#9-d-표-데이터-분류-회귀-mlp)
-  - [9-E. CLIP zero-shot 분류 (학습 없음)](#9-e-clip-zero-shot-분류-학습-없음)
-  - [9-F. 생성 모델 (VAE, DCGAN)](#9-f-생성-모델-vae-dcgan)
+- **[9. 유형별 완성 템플릿 (교수님 노트북 흐름 그대로)](#9-유형별-완성-템플릿-교수님-노트북-흐름-그대로)**
+  - [9-A. CNN 이미지 분류 (L14_01 Deeper CNN)](#9-a-cnn-이미지-분류-l14_01-deeper-cnn)
+  - [9-B. LSTM 텍스트 분류 (L16)](#9-b-lstm-텍스트-분류-l16)
+  - [9-C. Transformer Encoder 텍스트 분류 (L19_01)](#9-c-transformer-encoder-텍스트-분류-l19_01)
+  - [9-D. Transformer Encoder 회귀 (L19_03 IK)](#9-d-transformer-encoder-회귀-l19_03-ik)
+  - [9-E. 나머지 유형 (원본 전체 코드)](#9-e-나머지-유형-원본-전체-코드)
 - **[10. 자주 나는 오류와 해결](#10-자주-나는-오류와-해결)**
 - **[11. 시험 전 체크리스트](#11-시험-전-체크리스트)**
 - **[12. 실습별 원본 코드 (LABS.md)](#12-실습별-원본-코드-labsmd)**
@@ -335,18 +333,6 @@ test_raw  = data[n_train + n_val:]
 - 분류 라벨은 스케일링하지 않습니다. 문자열 라벨이면 `LabelEncoder`로 정수로.
 - 마지막 층 크기를 데이터에서 자동으로 정하려면: `K = len(np.unique(y_train))`
 
-**자동으로 고르는 함수 (아래 모든 모델 함수가 이걸 씀)**
-
-```python
-def output_setup(task, num_classes=None, out_dim=1):
-    """task: 'binary' | 'multi' | 'regression'. 반환: (마지막 층, loss, metrics)"""
-    if task == 'binary':
-        return layers.Dense(1, activation='sigmoid'), 'binary_crossentropy', ['accuracy']
-    if task == 'multi':
-        return layers.Dense(num_classes, activation='softmax'), 'sparse_categorical_crossentropy', ['accuracy']
-    return layers.Dense(out_dim), 'mse', ['mae']
-```
-
 [⬆ 맨 위로](#top)
 
 ### 4-2. 표 데이터 (결측, 범주형, 스케일링)
@@ -455,402 +441,769 @@ print(' '.join(inv.get(i, '?') for i in X_train[0] if i > 2))
 
 [⬆ 맨 위로](#top)
 
-### 4-5. 시계열 (스케일링, 윈도우)
+### 4-5. 시계열 윈도우 (교수님 노트북 함수)
 
-**사용처:** 과거 `LOOKBACK`개 시점을 보고 미래 `HORIZON`개(1이면 다음 한 개)를 맞히는 문제.
-**바꿀 곳:** `FEATURES`(입력 열), `TARGET`(맞힐 열), `LOOKBACK`, `HORIZON`
+**① 과거 N개 → 마지막 시점 값 (many-to-one, L19_03 IK)**
 
 ```python
-FEATURES = ['HUFL', 'HULL', 'MUFL', 'MULL', 'LUFL', 'LULL', 'OT']   # 입력에 쓸 열 (목표 열 포함 가능)
-TARGET = 'OT'
-LOOKBACK, HORIZON = 96, 24
+TIME_STEPS = 30                              # ◀ 윈도우 길이
 
-# 1) 시간 순서 분할 (3-2)
-n = len(df); n_tr, n_va = int(n * 0.7), int(n * 0.15)
-tr, va, te = df[:n_tr], df[n_tr:n_tr + n_va], df[n_tr + n_va:]
+def create_sequences(X, Y, time_steps):
+    Xs, Ys = [], []
 
-# 2) 스케일러는 train으로만 fit. 목표 열은 따로 스케일러를 둬야 나중에 원래 단위로 되돌리기 쉬움
-x_scaler = StandardScaler().fit(tr[FEATURES])
-y_scaler = StandardScaler().fit(tr[[TARGET]])
-def scale(part):
-    return x_scaler.transform(part[FEATURES]).astype('float32'), y_scaler.transform(part[[TARGET]]).astype('float32').ravel()
-Xtr, ytr = scale(tr); Xva, yva = scale(va); Xte, yte = scale(te)
+    for i in range(len(X) - time_steps + 1):
+        Xs.append(X[i:i + time_steps])       # (time_steps, 입력 열 수)
+        Ys.append(Y[i + time_steps - 1])     # 윈도우 마지막 시점의 정답
 
-# 3) 슬라이딩 윈도우: 한 칸씩 밀며 (과거 LOOKBACK개 입력, 바로 뒤 HORIZON개 정답) 쌍 만들기
-def make_windows(X, y, lookback, horizon):
-    xs, ys = [], []
-    for i in range(len(X) - lookback - horizon + 1):
-        xs.append(X[i:i + lookback])                       # (lookback, 특성 수)
-        ys.append(y[i + lookback:i + lookback + horizon])  # (horizon,)
-    return np.array(xs), np.array(ys)
+    return np.array(Xs, dtype="float32"), np.array(Ys, dtype="float32")
 
-X_train, y_train = make_windows(Xtr, ytr, LOOKBACK, HORIZON)
-X_val,   y_val   = make_windows(Xva, yva, LOOKBACK, HORIZON)
-X_test,  y_test  = make_windows(Xte, yte, LOOKBACK, HORIZON)
-print(X_train.shape, y_train.shape)     # (샘플, 96, 7), (샘플, 24)
-# HORIZON=1이면 y는 (샘플, 1) → 출력층 Dense(1)
+X_train, Y_train = create_sequences(X_train, Y_train, TIME_STEPS)
+X_val, Y_val = create_sequences(X_val, Y_val, TIME_STEPS)
+X_test, Y_test = create_sequences(X_test, Y_test, TIME_STEPS)
 ```
 
-- 입력이 목표 열 하나뿐이면 `FEATURES = [TARGET]` → 입력 shape `(LOOKBACK, 1)`
-- 입력과 목표가 다른 열(예: 로봇팔 자세 → 관절 각도)이면 `TARGET`을 열 리스트로 두고 `scale`의 `.ravel()`을 빼고, `ys.append(y[i + lookback - 1])`처럼 **윈도우 마지막 시점의 목표**를 정답으로 씁니다(many-to-one).
+- ◀ **윈도우 다음 값(미래)을 맞히라고 하면** `Ys.append(Y[i + time_steps])`로 바꾸고 `range(len(X) - time_steps)`
+- ◀ **미래 H개를 맞히라고 하면** `Ys.append(Y[i + time_steps:i + time_steps + H])`, `range(len(X) - time_steps - H + 1)`, 출력층 `Dense(H)` (Y가 열 1개면 끝에 `.ravel()`)
+
+**② Decoder-only 학습용 (teacher forcing, L19_04a)**
+
+```python
+CONTEXT_LEN = 96                             # ◀ 과거 길이
+PRED_LEN = 24                                # ◀ 미래 길이
+
+def create_decoder_sequences(values, context_len=96, pred_len=24):
+    total_len = context_len + pred_len
+    X, Y = [], []
+
+    for i in range(len(values) - total_len + 1):
+        window = values[i:i + total_len]
+        X.append(window[:-1])                # 입력: 과거 96 + 미래 앞 23 (한 칸 민 정답)
+        Y.append(window[context_len:])       # 정답: 미래 24
+
+    return (
+        np.array(X, dtype='float32'),
+        np.array(Y, dtype='float32')
+    )
+
+X_train, y_train = create_decoder_sequences(train_scaled, CONTEXT_LEN, PRED_LEN)
+X_val, y_val = create_decoder_sequences(val_scaled, CONTEXT_LEN, PRED_LEN)
+X_test, y_test = create_decoder_sequences(test_scaled, CONTEXT_LEN, PRED_LEN)
+```
+
+> 분할과 스케일링은 [3-2](#3-2-시간-순서-분할-시계열)와 [4-2](#4-2-표-데이터-결측-범주형-스케일링)처럼 **시간 순서로 나눈 뒤 train으로만 fit**. Encoder-Decoder용 `create_sequences(aux, ot, ...)` → [LABS.md 4-23](LABS.md#4-23-시계열-enc-dec-윈도우-생성-create_sequences-x_enc-x_dec-y-y_res)
 
 [⬆ 맨 위로](#top)
 
-## 5. 모델 구성
+## 5. 모델 구성 (교수님 노트북 코드 + 바꾸는 자리)
 
-> 아래 함수들은 모두 **모델만 만들어 돌려주고**, 마지막 층은 [4-1의 `output_setup`](#4-1-라벨-출력층-loss-짝-가장-중요)으로 과제에 맞게 붙입니다. 층 수, 필터 수, 유닛 수, dropout 같은 숫자는 인자로 바꿉니다. 문제에서 층 구성을 정확히 지정하면 함수 안의 리스트만 그대로 바꿔 쓰면 됩니다.
+> 모델 코드는 **교수님 노트북(L14, L16, L19) 그대로**입니다. `# ◀` 주석이 붙은 줄이 문제 조건에 맞춰 바꾸는 자리입니다. 마지막 층과 loss는 [4-1 표](#4-1-라벨-출력층-loss-짝-가장-중요)대로 바꿉니다.
 
-### 5-1. MLP (표 데이터, 펴진 이미지)
-
-```python
-def build_mlp(input_dim, task, num_classes=None, out_dim=1, hidden=(64, 32), dropout=0.2):
-    out_layer, loss, metrics = output_setup(task, num_classes, out_dim)
-    model = Sequential([Input(shape=(input_dim,))])
-    for units in hidden:
-        model.add(Dense(units, activation='relu'))
-        if dropout: model.add(Dropout(dropout))
-    model.add(out_layer)
-    return model, loss, metrics
-
-model, loss, metrics = build_mlp(X_train.shape[1], task='regression')
-```
-
-[⬆ 맨 위로](#top)
-
-### 5-2. CNN (이미지 분류)
-
-**구조:** [Conv → BN → ReLU] × `convs_per_block` → MaxPool 을 블록마다 반복 → Flatten 또는 GAP → Dense → 출력
-
-| 인자 | 의미 | 바꾸는 예 |
-|---|---|---|
-| `filters` | 블록별 필터 수. 길이 = 블록 수 | `(32, 64)` 얕게, `(32, 64, 128)` 깊게 |
-| `convs_per_block` | 블록 안 Conv 수 | VGG식이면 2 |
-| `padding` | `'same'` 크기 유지, `'valid'` 매번 2씩 줄어듦 | 교안 Basic CNN은 `'valid'` |
-| `use_bn` | BatchNormalization 사용 | 없애라고 하면 False |
-| `head` | `'flatten'` 또는 `'gap'` (GlobalAveragePooling2D) | 파라미터 줄이기는 `'gap'` |
-| `dense`, `dropout` | 마지막 Dense 유닛, dropout 비율 | 교안 128, 0.3 |
-| `augment` | 증강 층 (4-3) | 없으면 None |
+### 5-1. FC (MLP) (L14_01)
 
 ```python
-def build_cnn(input_shape, task, num_classes=None, filters=(32, 64, 128), convs_per_block=1,
-              kernel=3, padding='same', use_bn=True, head='flatten', dense=128, dropout=0.3, augment=None):
-    out_layer, loss, metrics = output_setup(task, num_classes)
-    inputs = Input(shape=input_shape)
-    x = augment(inputs) if augment is not None else inputs
-    for f in filters:
-        for _ in range(convs_per_block):
-            x = Conv2D(f, kernel, padding=padding, use_bias=not use_bn)(x)   # BN이 있으면 bias 불필요
-            if use_bn: x = BatchNormalization()(x)
-            x = ReLU()(x)
-        x = MaxPooling2D(2)(x)                                                # 가로세로 절반
-    x = Flatten()(x) if head == 'flatten' else GlobalAveragePooling2D()(x)
-    if dense: x = Dense(dense, activation='relu')(x)
-    if dropout: x = Dropout(dropout)(x)
-    outputs = out_layer(x)
-    return keras.Model(inputs, outputs), loss, metrics
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Input, Dense
 
-model, loss, metrics = build_cnn(INPUT_SHAPE, task='multi', num_classes=10)
+model = Sequential([
+    Input(shape=(784,)),                    # ◀ 입력 특성 수: 이미지면 28*28=784(펴서 넣기), 표 데이터면 X_train.shape[1]
+    Dense(512, activation="relu"),          # ◀ 은닉층: 유닛 수 바꾸기, 층 추가는 이 줄 복사 (Dropout(0.2) 사이에 넣기 가능)
+    Dense(10, activation="softmax")         # ◀ 출력층: 4-1 표 (이진 Dense(1,'sigmoid'), 회귀 Dense(1))
+])
+
+model.compile(
+    optimizer="adam",
+    loss="categorical_crossentropy",        # ◀ 원핫 라벨. 정수 라벨이면 sparse_categorical_crossentropy, 회귀면 'mse'
+    metrics=["accuracy"]                    # ◀ 회귀면 ['mae']
+)
+
 model.summary()
 ```
 
-- 크기가 너무 작아지면(28×28에 블록 4개 이상) 에러가 나니 블록 수를 줄이거나 `padding='same'`.
-- 교안 Basic CNN과 똑같이: `filters=(32, 64)`, `padding='valid'`인데 교안은 MaxPool이 마지막에 한 번뿐이라 아래처럼 직접 씁니다.
+[⬆ 맨 위로](#top)
+
+### 5-2. CNN (L14_01 Basic CNN, Deeper CNN)
+
+**Basic CNN** (교안 Lab3 15쪽)
+
+```python
+from tensorflow.keras import backend as K
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import (
+    Input,
+    Conv2D,
+    BatchNormalization,
+    ReLU,
+    MaxPooling2D,
+    Flatten,
+    Dense,
+    Dropout
+)
+
+K.clear_session()
+
+model = Sequential([
+    Input(shape=(28, 28, 1)),               # ◀ 이미지 크기: MNIST/Fashion (28, 28, 1), CIFAR-10 (32, 32, 3) → X_train.shape[1:]
+
+    Conv2D(32, kernel_size=(3, 3)),         # ◀ 필터 수, kernel_size. padding 없음 → 28→26
+    BatchNormalization(),
+    ReLU(),
+
+    Conv2D(64, kernel_size=(3, 3)),         # ◀ 26→24
+    BatchNormalization(),
+    ReLU(),
+
+    MaxPooling2D(pool_size=(2, 2)),         # 24→12
+
+    Flatten(),
+    Dense(128, activation="relu"),          # ◀ 유닛 수
+    Dropout(0.3),                           # ◀ dropout 비율
+
+    Dense(10, activation="softmax")         # ◀ 클래스 수 (CIFAR-100이면 100)
+])
+
+model.summary()
+```
+
+**Deeper CNN** (교안 Lab3 20쪽)
 
 ```python
 model = Sequential([
-    Input(shape=INPUT_SHAPE),
-    Conv2D(32, 3), BatchNormalization(), ReLU(),
-    Conv2D(64, 3), BatchNormalization(), ReLU(),
-    MaxPooling2D(2), Flatten(),
-    Dense(128, activation='relu'), Dropout(0.3),
-    Dense(10, activation='softmax'),
+    Input(shape=(28, 28, 1)),               # ◀ 이미지 크기
+
+    Conv2D(
+        32,                                 # ◀ 필터 수
+        kernel_size=(3, 3),
+        padding="same",                     # 크기 유지 (28→28)
+        use_bias=False                      # 바로 뒤 BN이 bias 역할
+    ),
+    BatchNormalization(),
+    ReLU(),
+
+    Conv2D(
+        64,
+        kernel_size=(3, 3),
+        padding="same",
+        use_bias=False
+    ),
+    BatchNormalization(),
+    ReLU(),
+    MaxPooling2D(pool_size=(2, 2)),         # 28→14
+
+    Conv2D(
+        128,
+        kernel_size=(3, 3),
+        padding="same",
+        use_bias=False
+    ),
+    BatchNormalization(),
+    ReLU(),
+    MaxPooling2D(pool_size=(2, 2)),         # 14→7
+    # ◀ 블록 추가: Conv2D(...) / BatchNormalization() / ReLU() / MaxPooling2D(...) 네 줄을 복사해 여기에
+    #   (28×28이면 MaxPooling 3번까지: 7→3. 더 하면 크기가 1 이하가 되어 에러)
+
+    Flatten(),                              # ◀ 파라미터를 줄이라고 하면 GlobalAveragePooling2D()로 교체
+    Dense(128, activation="relu"),
+    Dropout(0.3),
+
+    Dense(10, activation="softmax")
 ])
+model.summary()
 ```
+
+- BN을 빼라고 하면 `BatchNormalization()` 줄을 지우고 `use_bias=False`도 지웁니다.
+- 활성화를 층으로 쓰지 않고 `Conv2D(32, (3, 3), activation='relu')`로 써도 같습니다(BN 없을 때).
 
 [⬆ 맨 위로](#top)
 
-### 5-3. RNN (텍스트 분류: SimpleRNN, LSTM, GRU)
+### 5-3. LSTM 텍스트 분류 (L16)
 
-**구조:** Embedding → RNN 층(여러 개 쌓기 가능) → 출력
+```python
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import (
+    Input, Embedding, LSTM, Dense
+)
 
-| 인자 | 의미 |
+VOCAB_SIZE = 10_000                         # ◀ imdb.load_data(num_words=...)와 같게
+MAX_LEN = 200                               # ◀ pad_sequences maxlen과 같게
+EMBED_DIM = 32                              # ◀ 단어 벡터 길이
+LSTM_UNITS = 32                             # ◀ hidden 크기
+
+lstm_model = Sequential([
+    Input(shape=(MAX_LEN,)),
+    Embedding(VOCAB_SIZE, EMBED_DIM, mask_zero=True),
+    LSTM(LSTM_UNITS),                       # ◀ 아래 '바꾸는 법' 참고
+    Dense(1, activation="sigmoid")          # ◀ Reuters(46클래스)면 Dense(46, activation="softmax")
+])
+
+lstm_model.compile(
+    optimizer="adam",
+    loss="binary_crossentropy",             # ◀ Reuters면 "sparse_categorical_crossentropy"
+    metrics=["accuracy"]
+)
+
+lstm_model.summary()
+```
+
+**`LSTM(LSTM_UNITS)` 줄을 바꾸는 법**
+
+| 요구 | 바꿀 줄 |
 |---|---|
-| `cell` | `'lstm'`, `'gru'`, `'rnn'` (SimpleRNN) |
-| `units` | 층별 hidden 크기. 길이 = 쌓는 층 수. 예 `(64,)`, `(64, 32)` |
-| `bidirectional` | 양방향 (출력 크기 2배) |
-| `embed_dim` | 단어 벡터 길이 |
-
-```python
-def build_rnn_text(vocab_size, max_len, task, num_classes=None, embed_dim=64,
-                   cell='lstm', units=(64,), bidirectional=False, dropout=0.3):
-    out_layer, loss, metrics = output_setup(task, num_classes)
-    RNN = {'lstm': LSTM, 'gru': GRU, 'rnn': SimpleRNN}[cell]
-    inputs = Input(shape=(max_len,), dtype='int32')
-    x = Embedding(vocab_size, embed_dim, mask_zero=True)(inputs)    # 0(PAD) 무시
-    for i, u in enumerate(units):
-        last = (i == len(units) - 1)
-        rnn = RNN(u, return_sequences=not last)                       # 위에 또 쌓으면 전체 시점 출력
-        x = Bidirectional(rnn)(x) if bidirectional else rnn(x)
-    if dropout: x = Dropout(dropout)(x)
-    outputs = out_layer(x)
-    return keras.Model(inputs, outputs), loss, metrics
-
-model, loss, metrics = build_rnn_text(VOCAB_SIZE, MAX_LEN, task='binary')            # IMDB
-# model, loss, metrics = build_rnn_text(VOCAB_SIZE, MAX_LEN, 'multi', num_classes=46, cell='gru', units=(64, 32))
-```
+| GRU로 | `GRU(LSTM_UNITS)` (import에 `GRU` 추가) |
+| SimpleRNN으로 | `SimpleRNN(LSTM_UNITS)` |
+| 2층으로 쌓기 | `LSTM(64, return_sequences=True),` 다음 줄 `LSTM(32),` (아래층은 모든 시점 출력) |
+| 양방향 | `Bidirectional(LSTM(LSTM_UNITS)),` (import에 `Bidirectional` 추가) |
+| dropout | `LSTM(LSTM_UNITS, dropout=0.2),` 또는 다음 줄에 `Dropout(0.3),` |
 
 [⬆ 맨 위로](#top)
 
-### 5-4. RNN (시계열 회귀)
+### 5-4. Transformer Encoder 텍스트 분류 (L19_01, Lab4 6~8쪽)
 
-**입력:** 4-5의 윈도우 `(LOOKBACK, 특성 수)` → **출력:** `HORIZON`개 값
-
-```python
-def build_rnn_ts(lookback, n_features, out_dim, cell='lstm', units=(64,), dropout=0.2):
-    RNN = {'lstm': LSTM, 'gru': GRU, 'rnn': SimpleRNN}[cell]
-    inputs = Input(shape=(lookback, n_features))
-    x = inputs
-    for i, u in enumerate(units):
-        x = RNN(u, return_sequences=(i < len(units) - 1))(x)
-    if dropout: x = Dropout(dropout)(x)
-    outputs = Dense(out_dim)(x)
-    return keras.Model(inputs, outputs), 'mse', ['mae']
-
-model, loss, metrics = build_rnn_ts(LOOKBACK, X_train.shape[2], y_train.shape[1])
-```
-
-[⬆ 맨 위로](#top)
-
-### 5-5. Transformer 부품 (텍스트, 시계열 공통)
-
-**사용처:** Transformer 모델을 만들기 전에 이 셀을 한 번 실행. 클래스 4개가 텍스트, 시계열, 분류, 회귀에 모두 쓰입니다.
-
-| 클래스 | 입력 → 출력 | 하는 일 |
-|---|---|---|
-| `TokenAndPositionEmbedding(max_len, vocab_size, embed_dim)` | 단어 번호 `(B, T)` → `(B, T, d)` | 단어 임베딩 + 학습형 위치 임베딩. PAD(0) mask 생성 |
-| `ValueAndPositionEmbedding(max_len, embed_dim)` | 실수 `(B, T, F)` → `(B, T, d)` | 시계열 값을 `Dense(d)`로 투영 + 학습형 위치 임베딩 |
-| `SinusoidalPositionalEncoding(max_len, embed_dim)` | `(B, T, d)` → `(B, T, d)` | sin/cos 고정 위치값을 더함(학습 없음). `Dense(d)` 투영 뒤에 사용 |
-| `TransformerBlock(embed_dim, num_heads, ff_dim, dropout, causal)` | `(B, T, d)` → `(B, T, d)` | self-attention → Add & Norm → FFN → Add & Norm. `causal=True`면 미래를 가림(decoder) |
-| `TransformerDecoderBlock(embed_dim, num_heads, ff_dim)` | `(B, T_dec, d)`, 인코더 출력 `(B, T_enc, d)` → `(B, T_dec, d)` | Encoder-Decoder의 디코더. 호출 `blk(x_dec, enc_out)` |
-| `MaskedGlobalMaxPooling1D()` | `(B, T, d)` → `(B, d)` | PAD를 뺀 최댓값으로 문장 하나를 벡터 하나로 |
+**① 클래스 정의 셀 (그대로 붙여 넣고 실행)**
 
 ```python
+from tensorflow import keras
+from tensorflow.keras import layers
+
 class TokenAndPositionEmbedding(layers.Layer):
-    def __init__(self, max_len, vocab_size, embed_dim, **kw):
-        super().__init__(**kw)
+    def __init__(self, max_len, vocab_size, embed_dim):
+        super().__init__()
         self.supports_masking = True
-        self.token_emb = layers.Embedding(vocab_size, embed_dim, mask_zero=True)
-        self.pos_emb = layers.Embedding(max_len, embed_dim)
-    def call(self, x):
-        positions = keras.ops.arange(0, keras.ops.shape(x)[1], 1)        # [0, 1, ..., T-1]
-        return self.token_emb(x) + self.pos_emb(positions)
-    def compute_mask(self, x, mask=None):
-        return keras.ops.not_equal(x, 0)                                 # PAD(0) 위치 False, 다음 층 call(mask=)로 전달
+
+        self.token_embedding = layers.Embedding(vocab_size, embed_dim, mask_zero=True)
+        self.position_embedding = layers.Embedding(max_len, embed_dim)
+
+    def call(self, inputs):
+        positions = keras.ops.arange(0, keras.ops.shape(inputs)[1], 1)
+        return self.token_embedding(inputs) + self.position_embedding(positions)
+
+    def compute_mask(self, inputs, mask=None):
+        return keras.ops.not_equal(inputs, 0)
 
 
-class ValueAndPositionEmbedding(layers.Layer):
-    def __init__(self, max_len, embed_dim, **kw):
-        super().__init__(**kw)
-        self.proj = layers.Dense(embed_dim)                              # 특성 F개 → d
-        self.pos_emb = layers.Embedding(max_len, embed_dim)
-    def call(self, x):
-        positions = keras.ops.arange(0, keras.ops.shape(x)[1], 1)
-        return self.proj(x) + self.pos_emb(positions)
-
-
-class SinusoidalPositionalEncoding(layers.Layer):
-    """(B, T, d)에 sin/cos 고정 위치값을 더함. 학습 파라미터 없음 (교안 IK)"""
-    def __init__(self, max_len, embed_dim, **kw):
-        super().__init__(**kw)
-        pos = np.arange(max_len)[:, None]
-        i = np.arange(embed_dim)[None, :]
-        angle = pos / np.power(10000, (2 * (i // 2)) / embed_dim)
-        pe = np.where(i % 2 == 0, np.sin(angle), np.cos(angle)).astype('float32')   # 짝수 sin, 홀수 cos
-        self.pe = keras.ops.convert_to_tensor(pe[None])                              # (1, max_len, d)
-    def call(self, x):
-        return x + self.pe[:, :keras.ops.shape(x)[1], :]
-
-
-class TransformerBlock(layers.Layer):
-    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1, causal=False, **kw):
-        super().__init__(**kw)
+class TransformerEncoder(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
         self.supports_masking = True
-        self.causal = causal
-        self.att = layers.MultiHeadAttention(num_heads=num_heads, key_dim=embed_dim // num_heads, dropout=dropout)
-        self.ffn = keras.Sequential([layers.Dense(ff_dim, activation='relu'), layers.Dense(embed_dim)])
-        self.norm1, self.norm2 = layers.LayerNormalization(), layers.LayerNormalization()
-        self.drop1, self.drop2 = layers.Dropout(dropout), layers.Dropout(dropout)
-    def call(self, x, mask=None):
-        att_mask = keras.ops.expand_dims(mask, 1) if mask is not None else None   # (B,T) → (B,1,T): PAD 열 가림
-        a = self.att(x, x, attention_mask=att_mask, use_causal_mask=self.causal)
-        x = self.norm1(x + self.drop1(a))                                # Add & Norm
-        return self.norm2(x + self.drop2(self.ffn(x)))                   # FFN → Add & Norm
-    def compute_mask(self, x, mask=None):
+
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads, key_dim=embed_dim // num_heads, dropout=dropout
+        )
+
+        self.ffn = keras.Sequential([
+            layers.Dense(ff_dim, activation="relu"),
+            layers.Dense(embed_dim)
+        ])
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs, mask=None):
+        attention_mask = None
+        if mask is not None:
+            attention_mask = keras.ops.expand_dims(mask, axis=1)
+
+        attention_output = self.attention(inputs, inputs, attention_mask=attention_mask)
+        x = self.norm1(inputs + self.dropout1(attention_output))
+
+        ffn_output = self.ffn(x)
+        return self.norm2(x + self.dropout2(ffn_output))
+
+    def compute_mask(self, inputs, mask=None):
         return mask
 
 
-class TransformerDecoderBlock(layers.Layer):
-    """Encoder-Decoder용 디코더 블록: causal self-attention → cross-attention(인코더 출력 참조) → FFN, 각각 Add & Norm"""
-    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1, **kw):
-        super().__init__(**kw)
-        self.self_att  = layers.MultiHeadAttention(num_heads=num_heads, key_dim=embed_dim // num_heads, dropout=dropout)
-        self.cross_att = layers.MultiHeadAttention(num_heads=num_heads, key_dim=embed_dim // num_heads, dropout=dropout)
-        self.ffn = keras.Sequential([layers.Dense(ff_dim, activation='relu'), layers.Dense(embed_dim)])
-        self.n1, self.n2, self.n3 = layers.LayerNormalization(), layers.LayerNormalization(), layers.LayerNormalization()
-        self.d1, self.d2, self.d3 = layers.Dropout(dropout), layers.Dropout(dropout), layers.Dropout(dropout)
-    def call(self, x, enc_out):
-        a = self.self_att(x, x, use_causal_mask=True)          # 디코더 입력끼리, 미래 가림
-        x = self.n1(x + self.d1(a))
-        c = self.cross_att(x, enc_out)                          # Q = 디코더, K, V = 인코더 출력
-        x = self.n2(x + self.d2(c))
-        return self.n3(x + self.d3(self.ffn(x)))
-
-
 class MaskedGlobalMaxPooling1D(layers.Layer):
-    def call(self, x, mask=None):
+    def call(self, inputs, mask=None):
         if mask is not None:
-            m = keras.ops.expand_dims(mask, -1)                          # (B,T,1)
-            x = keras.ops.where(m, x, keras.ops.cast(-1e9, x.dtype))    # PAD는 최댓값 후보에서 제외
-        return keras.ops.max(x, axis=1)
-    def compute_mask(self, x, mask=None):
-        return None
+            mask = keras.ops.expand_dims(mask, axis=-1)
+            inputs = keras.ops.where(mask, inputs, keras.ops.cast(-1e9, inputs.dtype))
+
+        return keras.ops.max(inputs, axis=1)
 ```
 
-- `embed_dim`은 `num_heads`로 나누어떨어져야 합니다(head당 `key_dim = embed_dim // num_heads`).
-- 평균 풀링을 쓰라고 하면 `MaskedGlobalMaxPooling1D()` 대신 `layers.GlobalAveragePooling1D()`(mask를 자동 반영).
+**② 모델 (교안 8쪽 그대로)**
 
-**구조 고르기**
+```python
+VOCAB_SIZE = 10000                          # ◀
+MAX_LEN = 200                               # ◀
+EMBED_DIM = 32                              # ◀ NUM_HEADS로 나누어떨어져야 함
+NUM_HEADS = 2                               # ◀
+FF_DIM = 64                                 # ◀
 
-| 구조 | 쓰는 블록 | 예 |
+inputs = keras.Input(
+    shape=(MAX_LEN,), dtype="int32"
+)
+
+embedding_layer = TokenAndPositionEmbedding(
+    MAX_LEN, VOCAB_SIZE, EMBED_DIM
+)
+x = embedding_layer(inputs)
+
+encoder_layer = TransformerEncoder(
+    EMBED_DIM, NUM_HEADS, FF_DIM
+)
+x = encoder_layer(x)
+# ◀ encoder 층 추가: 위 두 줄을 한 번 더 (encoder_layer2 = TransformerEncoder(...); x = encoder_layer2(x))
+
+pooling_layer = MaskedGlobalMaxPooling1D()   # ◀ 평균 풀링이면 layers.GlobalAveragePooling1D()
+x = pooling_layer(x)
+
+dropout_layer = layers.Dropout(0.2)
+x = dropout_layer(x)
+
+# IMDB
+output_layer = layers.Dense(1, activation="sigmoid")
+# Reuters
+# output_layer = layers.Dense(46, activation="softmax")     # ◀ 다중 분류면 이 줄로
+outputs = output_layer(x)
+
+model = keras.Model(inputs, outputs)
+
+model.compile(
+    optimizer="adam",
+    loss="binary_crossentropy",             # ◀ Reuters면 "sparse_categorical_crossentropy"
+    metrics=["accuracy"]
+)
+
+model.summary()
+```
+
+[⬆ 맨 위로](#top)
+
+### 5-5. Transformer Encoder 회귀 (L19_03 IK, Lab4 16~17쪽)
+
+**① 클래스 정의 셀**
+
+```python
+class SinusoidalPositionalEncoding(layers.Layer):
+    def __init__(self, max_len, embed_dim):
+        super().__init__()
+
+        positions = np.arange(max_len)[:, np.newaxis]
+        div_term = np.exp(
+            np.arange(0, embed_dim, 2) * (-np.log(10000.0) / embed_dim)
+        )
+
+        pe = np.zeros((max_len, embed_dim), dtype="float32")
+        pe[:, 0::2] = np.sin(positions * div_term)
+        pe[:, 1::2] = np.cos(positions * div_term)
+
+        self.pe = keras.ops.convert_to_tensor(pe[np.newaxis, ...])
+
+    def call(self, inputs):
+        return inputs + self.pe
+
+
+class TransformerEncoder(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.dense1 = layers.Dense(ff_dim, activation="relu")
+        self.dense2 = layers.Dense(embed_dim)
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs):
+        attention_output = self.attention(inputs, inputs)
+        x = self.norm1(inputs + self.dropout1(attention_output))
+
+        ffn_output = self.dense2(self.dense1(x))
+        return self.norm2(x + self.dropout2(ffn_output))
+```
+
+**② 모델**
+
+```python
+EMBED_DIM = 64                              # ◀
+NUM_HEADS = 4                               # ◀
+FF_DIM = 128                                # ◀
+
+inputs = keras.Input(shape=(TIME_STEPS, 6))  # ◀ (윈도우 길이, 입력 열 수) → X_train.shape[1:]
+
+projection_layer = layers.Dense(EMBED_DIM)
+x = projection_layer(inputs)
+
+position_layer = SinusoidalPositionalEncoding(TIME_STEPS, EMBED_DIM)
+x = position_layer(x)
+
+encoder1 = TransformerEncoder(EMBED_DIM, NUM_HEADS, FF_DIM)
+x = encoder1(x)
+
+encoder2 = TransformerEncoder(EMBED_DIM, NUM_HEADS, FF_DIM)
+x = encoder2(x)
+# ◀ encoder 수: 위 두 줄 단위로 추가/삭제
+
+last_token_layer = layers.Lambda(lambda x: x[:, -1, :])   # ◀ 마지막 시점만 (평균이면 layers.GlobalAveragePooling1D())
+x = last_token_layer(x)
+
+dense_layer = layers.Dense(64, activation="relu")
+x = dense_layer(x)
+
+dropout_layer = layers.Dropout(0.1)
+x = dropout_layer(x)
+
+output_layer = layers.Dense(6)               # ◀ 출력 개수 = 맞힐 열 수 (Y_train.shape[1])
+outputs = output_layer(x)
+
+model = keras.Model(inputs, outputs)
+
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=1e-4),   # ◀ 학습률
+    loss="mse",
+    metrics=["mae"]
+)
+
+model.summary()
+```
+
+**같은 입력으로 LSTM을 쓰라고 하면** (②를 이걸로 교체)
+
+```python
+model = keras.Sequential([
+    keras.Input(shape=(TIME_STEPS, 6)),      # ◀
+    layers.LSTM(64),                         # ◀ GRU, 2층(return_sequences=True) 등 5-3 표대로
+    layers.Dense(64, activation="relu"),
+    layers.Dense(6)                          # ◀
+])
+model.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-3), loss="mse", metrics=["mae"])
+```
+
+[⬆ 맨 위로](#top)
+
+### 5-6. Transformer Decoder-only 시계열 (L19_04a, Lab4)
+
+**① 클래스 정의 셀**
+
+```python
+class LearnedPositionalEmbedding(layers.Layer):
+    def __init__(self, max_len, embed_dim):
+        super().__init__()
+        self.position_embedding = layers.Embedding(
+            input_dim=max_len,
+            output_dim=embed_dim
+        )
+
+    def call(self, inputs):
+        positions = keras.ops.arange(
+            0, keras.ops.shape(inputs)[1], 1
+        )
+        position_embeddings = self.position_embedding(positions)
+        return inputs + position_embeddings
+
+
+class DecoderBlock(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.dense1 = layers.Dense(ff_dim, activation='relu')
+        self.dense2 = layers.Dense(embed_dim)
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs, training=None):
+        attention_output = self.attention(
+            inputs,
+            inputs,
+            use_causal_mask=True,              # 미래 가림 (Encoder와 다른 유일한 부분)
+            training=training
+        )
+
+        x = self.norm1(
+            inputs + self.dropout1(attention_output, training=training)
+        )
+
+        ffn_output = self.dense2(self.dense1(x))
+
+        return self.norm2(
+            x + self.dropout2(ffn_output, training=training)
+        )
+```
+
+**② 모델**
+
+```python
+EMBED_DIM = 64                               # ◀
+NUM_HEADS = 4                                # ◀
+FF_DIM = 128                                 # ◀
+DROPOUT = 0.1
+
+inputs = keras.Input(shape=(MODEL_LEN, 1))   # MODEL_LEN = CONTEXT_LEN + PRED_LEN - 1 (96 + 24 - 1 = 119)
+
+projection_layer = layers.Dense(EMBED_DIM)
+x = projection_layer(inputs)
+
+position_layer = LearnedPositionalEmbedding(
+    MODEL_LEN, EMBED_DIM
+)
+x = position_layer(x)
+
+decoder1 = DecoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+x = decoder1(x)
+
+decoder2 = DecoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+x = decoder2(x)
+
+prediction_layer = layers.Dense(1)
+all_predictions = prediction_layer(x)
+
+forecast_layer = layers.Lambda(
+    lambda x: x[:, -PRED_LEN:, :]           # 마지막 PRED_LEN개 위치만 예측으로 사용
+)
+forecast_outputs = forecast_layer(all_predictions)
+
+model = keras.Model(
+    inputs,
+    forecast_outputs,
+    name='decoder_only_forecaster'
+)
+
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=1e-4),
+    loss='mse',
+    metrics=['mae']
+)
+
+model.summary()
+```
+
+> 입력 만들기(`create_decoder_sequences`, teacher forcing)와 예측(`autoregressive_forecast_batch`, 한 칸씩 생성)은 [4-5](#4-5-시계열-윈도우-교수님-노트북-함수)와 [LABS.md 9-9](LABS.md#9-9-시계열-decoder-l19_04a-전체-코드-direct-prediction-처음부터-끝까지) 전체 코드를 그대로 씁니다.
+
+[⬆ 맨 위로](#top)
+
+### 5-7. Transformer Encoder-Decoder 시계열 (L19_05, Lab4)
+
+**① 클래스 정의 셀** (`LearnedPositionalEmbedding`은 5-6과 같음)
+
+```python
+class EncoderBlock(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.dense1 = layers.Dense(ff_dim, activation='relu')
+        self.dense2 = layers.Dense(embed_dim)
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs, training=None):
+        attention_output = self.attention(
+            inputs,
+            inputs,
+            training=training
+        )
+
+        x = self.norm1(
+            inputs + self.dropout1(attention_output, training=training)
+        )
+
+        ffn_output = self.dense2(self.dense1(x))
+
+        return self.norm2(
+            x + self.dropout2(ffn_output, training=training)
+        )
+
+
+class DecoderBlock(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+
+        self.self_attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.cross_attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.dense1 = layers.Dense(ff_dim, activation='relu')
+        self.dense2 = layers.Dense(embed_dim)
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+        self.norm3 = layers.LayerNormalization()
+
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+        self.dropout3 = layers.Dropout(dropout)
+
+    def call(self, inputs, encoder_outputs, training=None):
+        self_attention_output = self.self_attention(
+            inputs,
+            inputs,
+            use_causal_mask=True,
+            training=training
+        )
+
+        x = self.norm1(
+            inputs
+            + self.dropout1(self_attention_output, training=training)
+        )
+
+        cross_attention_output = self.cross_attention(
+            query=x,                           # Q: 디코더
+            value=encoder_outputs,             # K, V: 인코더 출력
+            key=encoder_outputs,
+            training=training
+        )
+
+        x = self.norm2(
+            x
+            + self.dropout2(cross_attention_output, training=training)
+        )
+
+        ffn_output = self.dense2(self.dense1(x))
+
+        return self.norm3(
+            x + self.dropout3(ffn_output, training=training)
+        )
+```
+
+**② 모델**
+
+```python
+EMBED_DIM = 64                               # ◀
+NUM_HEADS = 4                                # ◀
+FF_DIM = 128                                 # ◀
+DROPOUT = 0.1
+
+# ----- Encoder -----
+encoder_inputs = keras.Input(
+    shape=(CONTEXT_LEN, len(aux_columns)),   # ◀ (과거 길이, 인코더 입력 열 수)
+    name='encoder_inputs'
+)
+
+encoder_projection = layers.Dense(EMBED_DIM)
+enc = encoder_projection(encoder_inputs)
+
+encoder_position = LearnedPositionalEmbedding(
+    CONTEXT_LEN, EMBED_DIM
+)
+enc = encoder_position(enc)
+
+encoder1 = EncoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+enc = encoder1(enc)
+
+encoder2 = EncoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+encoder_outputs = encoder2(enc)
+
+# ----- Decoder -----
+decoder_inputs = keras.Input(
+    shape=(DECODER_LEN, 1),                  # DECODER_LEN = CONTEXT_LEN + PRED_LEN - 1
+    name='decoder_inputs'
+)
+
+decoder_projection = layers.Dense(EMBED_DIM)
+dec = decoder_projection(decoder_inputs)
+
+decoder_position = LearnedPositionalEmbedding(
+    DECODER_LEN, EMBED_DIM
+)
+dec = decoder_position(dec)
+
+decoder1 = DecoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+dec = decoder1(dec, encoder_outputs)
+
+decoder2 = DecoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+dec = decoder2(dec, encoder_outputs)
+
+residual_head = layers.Dense(1)
+all_residuals = residual_head(dec)
+
+forecast_layer = layers.Lambda(
+    lambda x: x[:, -PRED_LEN:, :]
+)
+forecast_residuals = forecast_layer(all_residuals)
+
+model = keras.Model(
+    [encoder_inputs, decoder_inputs],        # 입력 2개 → fit([X_enc, X_dec], y)
+    forecast_residuals,
+    name='encoder_decoder_residual_forecaster'
+)
+
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=1e-4),
+    loss='mse',
+    metrics=['mae']
+)
+
+model.summary()
+```
+
+> 데이터 만들기(`create_sequences`: X_enc, X_dec, Y, Y_res)와 추론용 모델 분리, 자기회귀 예측 → [LABS.md 9-11](LABS.md#9-11-시계열-enc-dec-전체-코드-l19_05-처음부터-끝까지)
+
+**Encoder만 / Decoder만 / Encoder-Decoder**
+
+| 구조 | 블록 | 차이 |
 |---|---|---|
-| Encoder만 | `TransformerBlock(..., causal=False)` (기본) | 텍스트 분류(Lab4 L19_01), IK(L19_03), BERT, ViT |
-| Decoder만 | `TransformerBlock(..., causal=True)` | 시계열 Decoder-only(L19_04), GPT |
-| Encoder-Decoder | 인코더 `TransformerBlock` × N + 디코더 `TransformerDecoderBlock` × N | 번역, 시계열 Enc-Dec(L19_05) |
-
-```python
-# Encoder-Decoder 시계열 예: 과거 LOOKBACK개(인코더) + 디코더 입력 HORIZON개 → 미래 HORIZON개
-enc_in = Input(shape=(LOOKBACK, N_FEATURES))
-dec_in = Input(shape=(HORIZON, 1))                     # teacher forcing: 정답을 한 칸 민 값 (학습 때)
-e = ValueAndPositionEmbedding(LOOKBACK, 64)(enc_in)
-e = TransformerBlock(64, 4, 128)(e)                    # 인코더 (미래 가림 없음)
-d = ValueAndPositionEmbedding(HORIZON, 64)(dec_in)
-d = TransformerDecoderBlock(64, 4, 128)(d, e)          # 디코더 (causal + cross-attention)
-out = Dense(1)(d)                                      # (B, HORIZON, 1)
-model = keras.Model([enc_in, dec_in], out)
-# fit: model.fit([X_enc, X_dec], Y, ...)   디코더 입력 만드는 법, 자기회귀 추론 → LABS.md 4-23, 7-14
-```
+| Encoder만 | `TransformerEncoder`, `EncoderBlock` | self-attention이 앞뒤 전부 봄 (분류, IK) |
+| Decoder만 | 5-6 `DecoderBlock` | `use_causal_mask=True` 하나 (미래 가림) |
+| Encoder-Decoder | `EncoderBlock` + 5-7 `DecoderBlock` | 디코더에 cross-attention 추가, 입력 2개 |
 
 [⬆ 맨 위로](#top)
 
-### 5-6. Transformer 텍스트 분류
-
-**구조:** 단어 번호 → TokenAndPositionEmbedding → TransformerBlock × `num_layers` → 풀링 → Dropout → 출력 (Encoder만 사용)
-
-```python
-def build_transformer_text(vocab_size, max_len, task, num_classes=None, embed_dim=32,
-                           num_heads=2, ff_dim=64, num_layers=1, dropout=0.1, head_dropout=0.2):
-    out_layer, loss, metrics = output_setup(task, num_classes)
-    inputs = Input(shape=(max_len,), dtype='int32')
-    x = TokenAndPositionEmbedding(max_len, vocab_size, embed_dim)(inputs)     # (B, T, d) + mask
-    for _ in range(num_layers):
-        x = TransformerBlock(embed_dim, num_heads, ff_dim, dropout)(x)        # mask 자동 전달
-    x = MaskedGlobalMaxPooling1D()(x)                                         # (B, d)
-    x = Dropout(head_dropout)(x)
-    outputs = out_layer(x)
-    return keras.Model(inputs, outputs), loss, metrics
-
-model, loss, metrics = build_transformer_text(VOCAB_SIZE, MAX_LEN, task='binary')          # IMDB (교안 설정)
-# model, loss, metrics = build_transformer_text(VOCAB_SIZE, MAX_LEN, 'multi', num_classes=46)  # Reuters
-```
-
-[⬆ 맨 위로](#top)
-
-### 5-7. Transformer 시계열 회귀
-
-**구조:** 윈도우 `(LOOKBACK, F)` → ValueAndPositionEmbedding → TransformerBlock × `num_layers` → 요약 → `Dense(HORIZON)`
-
-| `summary` | 요약 방법 |
-|---|---|
-| `'last'` | 마지막 시점 벡터 `x[:, -1, :]` (교안 IK, 시계열 decoder 방식) |
-| `'avg'` | 모든 시점 평균 |
-| `'flatten'` | 전부 펴기 |
-
-```python
-def build_transformer_ts(lookback, n_features, out_dim, embed_dim=64, num_heads=4, ff_dim=128,
-                         num_layers=2, dropout=0.1, causal=False, summary='last', pos='learned', head_dense=0):
-    inputs = Input(shape=(lookback, n_features))
-    if pos == 'sinusoidal':                                   # 교안 IK: Dense 투영 + sin/cos 고정 위치
-        x = layers.Dense(embed_dim)(inputs)
-        x = SinusoidalPositionalEncoding(lookback, embed_dim)(x)
-    else:                                                     # 학습형 위치 임베딩 (교안 시계열 decoder)
-        x = ValueAndPositionEmbedding(lookback, embed_dim)(inputs)
-    for _ in range(num_layers):
-        x = TransformerBlock(embed_dim, num_heads, ff_dim, dropout, causal=causal)(x)
-    if summary == 'last':
-        x = layers.Lambda(lambda t: t[:, -1, :])(x)
-    elif summary == 'avg':
-        x = GlobalAveragePooling1D()(x)
-    else:
-        x = Flatten()(x)
-    if head_dense: x = Dense(head_dense, activation='relu')(x)   # 교안 IK: Dense(64, relu)
-    outputs = Dense(out_dim)(x)
-    return keras.Model(inputs, outputs), 'mse', ['mae']
-
-model, loss, metrics = build_transformer_ts(LOOKBACK, X_train.shape[2], y_train.shape[1])
-# Decoder-only(미래를 못 보게)로 하라고 하면 causal=True
-```
-
-[⬆ 맨 위로](#top)
-
-### 5-8. 사전학습 CNN 전이학습 (짧게 학습하는 버전)
-
-**사용처:** "사전학습 모델(ResNet, EfficientNet, MobileNet)을 써서 분류하라". 백본은 얼리고 위에 분류기만 학습하면 몇 epoch면 됩니다.
-
-```python
-IMG = 96                                                    # 작게 키우면 빠름 (원래 224)
-def build_transfer(input_shape, task, num_classes=None, base='mobilenet'):
-    out_layer, loss, metrics = output_setup(task, num_classes)
-    Base, prep = {
-        'mobilenet':    (keras.applications.MobileNetV2,    keras.applications.mobilenet_v2.preprocess_input),
-        'resnet':       (keras.applications.ResNet50,       keras.applications.resnet50.preprocess_input),
-        'efficientnet': (keras.applications.EfficientNetB0, keras.applications.efficientnet.preprocess_input),
-    }[base]
-    backbone = Base(include_top=False, weights='imagenet', input_shape=(IMG, IMG, 3))
-    backbone.trainable = False                              # 백본 동결
-    inputs = Input(shape=input_shape)                       # 원래 이미지 (0~255, 아무 크기)
-    x = layers.Resizing(IMG, IMG)(inputs)
-    if input_shape[-1] == 1: x = layers.Concatenate()([x, x, x])    # 흑백 → 3채널
-    x = prep(x)                                             # 모델별 전처리 (/255 하지 말고 0~255 그대로 넣기)
-    x = backbone(x, training=False)
-    x = GlobalAveragePooling2D()(x)
-    x = Dropout(0.2)(x)
-    outputs = out_layer(x)
-    return keras.Model(inputs, outputs), loss, metrics, backbone
-
-model, loss, metrics, backbone = build_transfer(X_train.shape[1:], 'multi', num_classes=10)
-# 미세조정(fine-tuning) 2단계: 위로 학습한 뒤 backbone.trainable = True, 작은 학습률(1e-5)로 다시 compile, fit
-```
-
-[⬆ 맨 위로](#top)
-
-### 5-9. 파라미터 수, 출력 크기 계산
+### 5-8. 파라미터 수, 출력 크기 계산
 
 | 층 | 파라미터 수 | 출력 |
 |---|---|---|
 | `Dense(u)` 입력 n | (n + 1) × u | u |
-| `Conv2D(f, k)` 입력 채널 c | (k × k × c + 1) × f | `'valid'`: (H − k)/s + 1, `'same'`: H/s |
-| `MaxPooling2D(2)` | 0 | H / 2 |
+| `Conv2D(f, k)` 입력 채널 c | (k × k × c + 1) × f (`use_bias=False`면 +1 없음) | `'valid'`: (H − k)/s + 1, `'same'`: H/s |
+| `MaxPooling2D(2)` | 0 | H / 2 (내림) |
 | `Embedding(V, d)` | V × d | (T, d) |
 | `SimpleRNN(h)` 입력 d | h × (d + h + 1) | h |
 | `LSTM(h)` | 4 × h × (d + h + 1) | h |
 | `GRU(h)` (Keras 기본) | 3 × h × (d + h + 2) | h |
 | `BatchNormalization` | 4 × 채널 (학습 2, 비학습 2) | 그대로 |
 | `LayerNormalization` | 2 × d | 그대로 |
-| `MultiHeadAttention(heads, key_dim)` 입력 d | 4 × d × d + 4 × d (key_dim = d / heads일 때) | (T, d) |
+| `MultiHeadAttention` (key_dim = d / heads) | 4 × d × d + 4 × d | (T, d) |
 
 ```python
 model.summary()                                  # 층별 출력 shape, 파라미터 수
-print(model.count_params())
 ```
 
 [⬆ 맨 위로](#top)
@@ -860,8 +1213,8 @@ print(model.count_params())
 ### 6-1. compile
 
 ```python
-model.compile(optimizer=Adam(learning_rate=1e-3), loss=loss, metrics=metrics)   # loss, metrics는 5장 함수가 돌려준 값
-# 직접 쓰기 예: loss='sparse_categorical_crossentropy', metrics=['accuracy']
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])   # ◀ loss, metrics는 4-1 표대로
+# 학습률 지정: optimizer=keras.optimizers.Adam(learning_rate=1e-4)
 # optimizer 바꾸라고 하면: 'adam' / AdamW(1e-3, weight_decay=1e-4) / SGD(0.01, momentum=0.9)
 ```
 
@@ -915,10 +1268,10 @@ history = model.fit(
 ```python
 model.save('final.keras')
 best = keras.models.load_model('best.keras')
-# 커스텀 층(5-5 Transformer 부품)이 있으면:
+# 커스텀 층(5-4 ~ 5-7 클래스)이 있으면 쓴 클래스 이름을 넣기:
 # best = keras.models.load_model('best.keras', custom_objects={
-#     'TokenAndPositionEmbedding': TokenAndPositionEmbedding, 'ValueAndPositionEmbedding': ValueAndPositionEmbedding,
-#     'TransformerBlock': TransformerBlock, 'MaskedGlobalMaxPooling1D': MaskedGlobalMaxPooling1D})
+#     'TokenAndPositionEmbedding': TokenAndPositionEmbedding, 'TransformerEncoder': TransformerEncoder,
+#     'MaskedGlobalMaxPooling1D': MaskedGlobalMaxPooling1D})
 # 커스텀 층 저장이 말썽이면 ModelCheckpoint(..., save_weights_only=True)와 파일명 '.weights.h5' 사용
 ```
 
@@ -965,14 +1318,7 @@ if pred_orig.ndim == 2 and pred_orig.shape[1] > 1:
     print('스텝별 MAE:', np.abs(true_orig - pred_orig).mean(axis=0).round(3))
 ```
 
-**비교 기준(baseline): 마지막 값 그대로 예측 (시계열)**
-
-```python
-last = X_test[:, -1, FEATURES.index(TARGET)]              # 입력 윈도우의 마지막 목표값 (표준화 단위)
-base = np.repeat(last[:, None], y_test.shape[1], axis=1)
-base_orig = y_scaler.inverse_transform(base.reshape(-1, 1)).reshape(base.shape)
-print('Last-value MAE:', mean_absolute_error(true_orig.ravel(), base_orig.ravel()))
-```
+> 시계열 Last-Value baseline(마지막 값을 그대로 예측한 MAE와 비교) → [LABS.md 7-9](LABS.md#7-9-시계열-decoder-평가-표준화-단위--c-last-value-baseline)
 
 [⬆ 맨 위로](#top)
 
@@ -1027,621 +1373,407 @@ plt.scatter(true_orig.ravel(), pred_orig.ravel(), s=5, alpha=0.5)
 lim = [true_orig.min(), true_orig.max()]; plt.plot(lim, lim, 'r--')
 plt.xlabel('True'); plt.ylabel('Pred'); plt.show()
 
-# 시계열: 샘플 하나의 과거 + 정답 + 예측
-i = 0
-past = y_scaler.inverse_transform(X_test[i, :, FEATURES.index(TARGET)].reshape(-1, 1)).ravel()
-t_past = np.arange(LOOKBACK); t_fut = np.arange(LOOKBACK, LOOKBACK + HORIZON)
+# 시계열 (L19_03 방식): 테스트 샘플 순서대로 한 열 그리기
+col = 0                                               # ◀ 그릴 열 번호
 plt.figure(figsize=(12, 4))
-plt.plot(t_past, past, label='Past')
-plt.plot(t_fut, true_orig[i], label='True')
-plt.plot(t_fut, pred_orig[i], '--', label='Pred')
-plt.legend(); plt.grid(alpha=0.3); plt.show()
+plt.plot(true_orig.reshape(len(true_orig), -1)[:, col], label='True')
+plt.plot(pred_orig.reshape(len(pred_orig), -1)[:, col], label='Predicted')
+plt.xlabel('Test sample'); plt.legend(); plt.show()
+# Decoder 시계열의 '과거 96 + 정답 24 + 예측 24' 그림 → LABS.md 8-2
 ```
 
 [⬆ 맨 위로](#top)
 
-## 9. 유형별 완성 템플릿
+## 9. 유형별 완성 템플릿 (교수님 노트북 흐름 그대로)
 
-> 각 템플릿은 **[0. 기본 import 세트](#0-기본-import-세트)를 실행한 뒤** 셀 하나에 붙여 넣으면 처음부터 끝까지 돌아갑니다. 필요한 함수(출력층 설정, 모델 함수, Transformer 부품)는 템플릿 안에 다 들어 있습니다.
-> 맨 위 `바꿀 곳`만 문제 조건대로 고칩니다. 층 구성을 정확히 지정하면 템플릿 안 모델 함수의 인자(필터 수, 유닛 수, 층 수)를 바꿉니다.
+> 교수님 노트북 셀을 순서대로 이어 붙인 것입니다. **[0. 기본 import 세트](#0-기본-import-세트)를 실행한 뒤** 셀 하나에 붙여 넣으면 처음부터 끝까지 돌아갑니다.
+> `# ◀` 주석이 문제 조건에 맞춰 바꾸는 자리입니다.
 
-### 9-A. 이미지 분류 (CNN, 어떤 이미지 데이터든)
-
-**사용처:** MNIST, Fashion-MNIST, CIFAR-10/100, 폴더 이미지 분류. 흑백/컬러, 클래스 수 자동 처리.
-**바꿀 곳:** `DATASET`, CNN 설정(`FILTERS` 등), `EPOCHS`, 분할 비율
+### 9-A. CNN 이미지 분류 (L14_01 Deeper CNN)
 
 ```python
-# ===== 바꿀 곳 =====
-DATASET = 'fashion_mnist'          # 'mnist' | 'fashion_mnist' | 'cifar10' | 'cifar100' | 'folder'
-FOLDER = '/content/data/train'     # DATASET='folder'일 때 (클래스별 하위 폴더)
-FILTERS, CONVS_PER_BLOCK, PADDING, HEAD = (32, 64, 128), 1, 'same', 'flatten'
-DENSE, DROPOUT = 128, 0.3
-EPOCHS, BATCH, PATIENCE = 30, 128, 5
-VAL_RATIO = 0.2                    # train에서 떼어낼 검증 비율
-# ===================
+from tensorflow.keras.datasets import mnist                # ◀ fashion_mnist, cifar10, cifar100
+(X_train, y_train), (X_test, y_test) = mnist.load_data()   # ◀ 위와 같은 이름으로
+print(X_train.shape, X_test.shape)
 
-# [1] 불러오기
-if DATASET == 'folder':
-    ds = keras.utils.image_dataset_from_directory(FOLDER, image_size=(64, 64), batch_size=64, label_mode='int', shuffle=False)
-    X = np.concatenate([x.numpy() for x, _ in ds]); y = np.concatenate([t.numpy() for _, t in ds])
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
-else:
-    (X_train, y_train), (X_test, y_test) = getattr(keras.datasets, DATASET).load_data()
-y_train, y_test = y_train.ravel(), y_test.ravel()
+NUM_CLASSES = 10                             # ◀ CIFAR-100이면 100
 
-# [2] 나누기, 전처리
-X_train, X_val, y_train, y_val = train_test_split(X_train, y_train, test_size=VAL_RATIO, random_state=42, stratify=y_train)
-X_train, X_val, X_test = [a.astype('float32') / 255.0 for a in (X_train, X_val, X_test)]
-if X_train.ndim == 3:                                               # 흑백 → 채널 축
-    X_train, X_val, X_test = X_train[..., None], X_val[..., None], X_test[..., None]
-NUM_CLASSES = len(np.unique(y_train))
-TASK = 'binary' if NUM_CLASSES == 2 else 'multi'
-print(X_train.shape, X_val.shape, X_test.shape, NUM_CLASSES)
+# 전처리
+X_train = X_train.astype("float32") / 255.0
+X_test = X_test.astype("float32") / 255.0
 
-# [3] 모델
-def output_setup(task, num_classes=None, out_dim=1):
-    """task: 'binary' | 'multi' | 'regression'. 반환: (마지막 층, loss, metrics)"""
-    if task == 'binary':
-        return layers.Dense(1, activation='sigmoid'), 'binary_crossentropy', ['accuracy']
-    if task == 'multi':
-        return layers.Dense(num_classes, activation='softmax'), 'sparse_categorical_crossentropy', ['accuracy']
-    return layers.Dense(out_dim), 'mse', ['mae']
+from tensorflow.keras.utils import to_categorical
+y_train_onehot = to_categorical(y_train, NUM_CLASSES)
+y_test_onehot = to_categorical(y_test, NUM_CLASSES)
 
-def build_cnn(input_shape, task, num_classes=None, filters=(32, 64, 128), convs_per_block=1,
-              kernel=3, padding='same', use_bn=True, head='flatten', dense=128, dropout=0.3, augment=None):
-    out_layer, loss, metrics = output_setup(task, num_classes)
-    inputs = Input(shape=input_shape)
-    x = augment(inputs) if augment is not None else inputs
-    for f in filters:
-        for _ in range(convs_per_block):
-            x = Conv2D(f, kernel, padding=padding, use_bias=not use_bn)(x)   # BN이 있으면 bias 불필요
-            if use_bn: x = BatchNormalization()(x)
-            x = ReLU()(x)
-        x = MaxPooling2D(2)(x)                                                # 가로세로 절반
-    x = Flatten()(x) if head == 'flatten' else GlobalAveragePooling2D()(x)
-    if dense: x = Dense(dense, activation='relu')(x)
-    if dropout: x = Dropout(dropout)(x)
-    outputs = out_layer(x)
-    return keras.Model(inputs, outputs), loss, metrics
+X_train = X_train.reshape(-1, 28, 28, 1)    # ◀ 흑백만. CIFAR(컬러)는 이 두 줄 지우기
+X_test = X_test.reshape(-1, 28, 28, 1)
 
-model, loss, metrics = build_cnn(X_train.shape[1:], TASK, NUM_CLASSES, filters=FILTERS, convs_per_block=CONVS_PER_BLOCK,
-                                 padding=PADDING, head=HEAD, dense=DENSE, dropout=DROPOUT)
-model.compile(optimizer='adam', loss=loss, metrics=metrics)
+# 모델 (Deeper CNN)
+model = Sequential([
+    Input(shape=X_train.shape[1:]),          # (28, 28, 1) 또는 (32, 32, 3) 자동
+
+    Conv2D(32, kernel_size=(3, 3), padding="same", use_bias=False),   # ◀ 필터 수
+    BatchNormalization(),
+    ReLU(),
+
+    Conv2D(64, kernel_size=(3, 3), padding="same", use_bias=False),
+    BatchNormalization(),
+    ReLU(),
+    MaxPooling2D(pool_size=(2, 2)),
+
+    Conv2D(128, kernel_size=(3, 3), padding="same", use_bias=False),
+    BatchNormalization(),
+    ReLU(),
+    MaxPooling2D(pool_size=(2, 2)),
+    # ◀ 블록 추가/삭제는 Conv2D, BatchNormalization, ReLU, MaxPooling2D 단위로
+
+    Flatten(),
+    Dense(128, activation="relu"),           # ◀
+    Dropout(0.3),                            # ◀
+
+    Dense(NUM_CLASSES, activation="softmax")
+])
 model.summary()
 
-# [4] 학습
-callbacks = [
-    EarlyStopping(monitor='val_loss', patience=PATIENCE, restore_best_weights=True, verbose=1),
-    ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=max(2, PATIENCE // 3), min_lr=1e-5, verbose=1),
-]
-history = model.fit(X_train, y_train, validation_data=(X_val, y_val),
-                    epochs=EPOCHS, batch_size=BATCH, callbacks=callbacks, verbose=1)
+model.compile(
+    optimizer="adam",                        # ◀
+    loss="categorical_crossentropy",
+    metrics=["accuracy"]
+)
 
-# [5] 평가
+early_stopping = EarlyStopping(monitor="val_loss", patience=8, restore_best_weights=True, verbose=1)   # ◀ patience
+checkpoint = ModelCheckpoint("cnn_best.keras", monitor="val_loss", save_best_only=True, verbose=1)
+reduce_lr = ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=3, min_lr=1e-5, verbose=1)
+
+history = model.fit(
+    X_train,
+    y_train_onehot,
+    validation_split=0.25,                   # ◀ val을 직접 나눴으면 validation_data=(X_val, y_val_onehot)
+    epochs=30,                               # ◀
+    batch_size=128,                          # ◀
+    callbacks=[early_stopping, checkpoint, reduce_lr],
+    verbose=1
+)
+
+# 평가
+test_loss, test_accuracy = model.evaluate(X_test, y_test_onehot, verbose=0)
+print(f"Test loss: {test_loss:.4f}")
+print(f"Test accuracy: {test_accuracy:.4f}")
+
+# 학습곡선
+plt.plot(history.history["loss"], 'o-', label="Training Loss")
+plt.plot(history.history["val_loss"], 'o-', label="Validation Loss")
+plt.xlabel("Epoch"); plt.ylabel("Loss"); plt.legend(); plt.grid(); plt.show()
+
+# 혼동행렬, 틀린 이미지
+y_true = y_test.ravel()
+y_pred = np.argmax(model.predict(X_test, verbose=0), axis=1)
+print(classification_report(y_true, y_pred, digits=4))
+ConfusionMatrixDisplay(confusion_matrix(y_true, y_pred)).plot(cmap="Blues"); plt.show()
+
+incorrect_indices = np.where(y_pred != y_true)[0]
+plt.figure(figsize=(12, 10))
+for i, idx in enumerate(incorrect_indices[:20]):
+    plt.subplot(4, 5, i + 1)
+    plt.imshow(X_test[idx].squeeze(), cmap="gray" if X_test.shape[-1] == 1 else None)
+    plt.title(f"True: {y_true[idx]}, Pred: {y_pred[idx]}")
+    plt.axis("off")
+plt.tight_layout(); plt.show()
+```
+
+> Basic CNN이나 FC로 하라고 하면 모델 부분만 [5-1](#5-1-fc-mlp-l14_01), [5-2](#5-2-cnn-l14_01-basic-cnn-deeper-cnn) 코드로 바꿉니다. FC는 `reshape(-1, 28 * 28)`.
+
+[⬆ 맨 위로](#top)
+
+### 9-B. LSTM 텍스트 분류 (L16)
+
+```python
+from tensorflow.keras.datasets import imdb    # ◀ reuters (46클래스)
+
+VOCAB_SIZE = 10_000                           # ◀
+MAX_LEN = 200                                 # ◀
+EMBED_DIM = 32                                # ◀
+LSTM_UNITS = 32                               # ◀
+
+(X_train, y_train), (X_test, y_test) = imdb.load_data(
+    num_words=VOCAB_SIZE
+)
+
+X_train = pad_sequences(X_train, maxlen=MAX_LEN, padding="post", truncating="post")
+X_test = pad_sequences(X_test, maxlen=MAX_LEN, padding="post", truncating="post")
+print("X_train:", X_train.shape, "X_test:", X_test.shape)
+
+lstm_model = Sequential([
+    Input(shape=(MAX_LEN,)),
+    Embedding(VOCAB_SIZE, EMBED_DIM, mask_zero=True),
+    LSTM(LSTM_UNITS),                         # ◀ GRU / SimpleRNN / Bidirectional / 2층 → 5-3 표
+    Dense(1, activation="sigmoid")            # ◀ Reuters: Dense(46, activation="softmax")
+])
+
+lstm_model.compile(
+    optimizer="adam",
+    loss="binary_crossentropy",               # ◀ Reuters: "sparse_categorical_crossentropy"
+    metrics=["accuracy"]
+)
+lstm_model.summary()
+
+early_stopping = EarlyStopping(
+    monitor="val_loss",
+    patience=2,                               # ◀
+    restore_best_weights=True
+)
+
+history_lstm = lstm_model.fit(
+    X_train,
+    y_train,
+    validation_split=0.2,                     # ◀
+    epochs=10,                                # ◀
+    batch_size=128,                           # ◀
+    callbacks=[early_stopping],
+    verbose=1
+)
+
+lstm_loss, lstm_acc = lstm_model.evaluate(X_test, y_test, verbose=0)
+print(f"Test loss: {lstm_loss:.4f}")
+print(f"Test accuracy: {lstm_acc:.4f}")
+
+plt.plot(history_lstm.history["loss"], 'o-', label="Training Loss")
+plt.plot(history_lstm.history["val_loss"], 'o-', label="Validation Loss")
+plt.xlabel("Epoch"); plt.ylabel("Loss"); plt.legend(); plt.grid(); plt.show()
+
+# 예측 하나
+sample_id = 0                                 # ◀
+probability = lstm_model.predict(X_test[sample_id:sample_id + 1], verbose=0)[0, 0]
+prediction = int(probability >= 0.5)
+print("True label:", "Positive" if y_test[sample_id] == 1 else "Negative")
+print("Prediction:", "Positive" if prediction == 1 else "Negative")
+print(f"Positive probability: {probability:.4f}")
+# Reuters면: pred = lstm_model.predict(X_test, verbose=0).argmax(axis=1)
+```
+
+[⬆ 맨 위로](#top)
+
+### 9-C. Transformer Encoder 텍스트 분류 (L19_01)
+
+**[5-4 ① 클래스 정의 셀](#5-4-transformer-encoder-텍스트-분류-l19_01-lab4-68쪽)을 먼저 실행**한 뒤:
+
+```python
+from tensorflow.keras.datasets import imdb, reuters
+
+VOCAB_SIZE = 10000                            # ◀
+MAX_LEN = 200                                 # ◀
+EMBED_DIM = 32                                # ◀
+NUM_HEADS = 2                                 # ◀
+FF_DIM = 64                                   # ◀
+
+(X_train, y_train), (X_test, y_test) = imdb.load_data(num_words=VOCAB_SIZE)   # ◀ reuters
+X_train = pad_sequences(X_train, maxlen=MAX_LEN, padding="post", truncating="post")
+X_test = pad_sequences(X_test, maxlen=MAX_LEN, padding="post", truncating="post")
+NUM_CLASSES = int(np.max(y_train)) + 1
+print("Train:", X_train.shape, y_train.shape, "Classes:", NUM_CLASSES)
+
+inputs = keras.Input(shape=(MAX_LEN,), dtype="int32")
+
+embedding_layer = TokenAndPositionEmbedding(MAX_LEN, VOCAB_SIZE, EMBED_DIM)
+x = embedding_layer(inputs)
+
+encoder_layer = TransformerEncoder(EMBED_DIM, NUM_HEADS, FF_DIM)
+x = encoder_layer(x)
+# ◀ encoder 추가: encoder_layer2 = TransformerEncoder(EMBED_DIM, NUM_HEADS, FF_DIM); x = encoder_layer2(x)
+
+pooling_layer = MaskedGlobalMaxPooling1D()
+x = pooling_layer(x)
+
+dropout_layer = layers.Dropout(0.2)           # ◀
+x = dropout_layer(x)
+
+if NUM_CLASSES == 2:
+    output_layer = layers.Dense(1, activation="sigmoid")              # IMDB
+    loss = "binary_crossentropy"
+else:
+    output_layer = layers.Dense(NUM_CLASSES, activation="softmax")    # Reuters
+    loss = "sparse_categorical_crossentropy"
+outputs = output_layer(x)
+
+model = keras.Model(inputs, outputs)
+model.compile(optimizer="adam", loss=loss, metrics=["accuracy"])
+model.summary()
+
+early_stopping = keras.callbacks.EarlyStopping(
+    monitor="val_loss",
+    patience=2,                               # ◀
+    restore_best_weights=True
+)
+
+history = model.fit(
+    X_train,
+    y_train,
+    validation_split=0.2,                     # ◀
+    epochs=10,                                # ◀
+    batch_size=128,                           # ◀
+    callbacks=[early_stopping],
+    verbose=1
+)
+
 test_loss, test_acc = model.evaluate(X_test, y_test, verbose=0)
-print(f'Test loss: {test_loss:.4f}  Test accuracy: {test_acc:.4f}')
-prob = model.predict(X_test, verbose=0)
-y_pred = (prob.ravel() >= 0.5).astype(int) if TASK == 'binary' else prob.argmax(axis=1)
-print(classification_report(y_test, y_pred, digits=4))
-ConfusionMatrixDisplay(confusion_matrix(y_test, y_pred)).plot(cmap='Blues', xticks_rotation=45); plt.show()
+print(f"Test Accuracy: {test_acc:.4f}")
 
-# [6] 학습곡선
-keys = [k for k in history.history if not k.startswith('val_') and k != 'learning_rate']
-fig, axes = plt.subplots(1, len(keys), figsize=(6 * len(keys), 4)); axes = np.atleast_1d(axes)
-for ax, k in zip(axes, keys):
-    ax.plot(history.history[k], 'o-', ms=3, label='Train'); ax.plot(history.history['val_' + k], 'o-', ms=3, label='Validation')
-    ax.set_title(k); ax.set_xlabel('Epoch'); ax.legend(); ax.grid(alpha=0.3)
-plt.tight_layout(); plt.show()
+plt.plot(history.history["loss"], 'o-', label="Train")
+plt.plot(history.history["val_loss"], 'o-', label="Validation")
+plt.xlabel("Epoch"); plt.ylabel("Loss"); plt.legend(); plt.show()
 ```
 
-> 교안(Lab3) 설정 그대로: MNIST, `validation_split=0.25`, 원핫 + `categorical_crossentropy` → [LABS.md 9-1](LABS.md#9-1-cnn-전체-코드-mnist-fc--basic-cnn--deeper-cnn--오분류-l14_01-full-code)
+> 교안 결과: IMDB 0.8482, Reuters 0.7729
 
 [⬆ 맨 위로](#top)
 
-### 9-B. 텍스트 분류 (LSTM, GRU, SimpleRNN, Transformer 중 선택)
+### 9-D. Transformer Encoder 회귀 (L19_03 IK)
 
-**사용처:** IMDB(이진), Reuters(다중), 또는 CSV 문장 열 분류. 이진/다중 자동.
-**바꿀 곳:** `DATASET`, `MODEL`, `VOCAB_SIZE`, `MAX_LEN`, 모델 크기
+**[5-5 ① 클래스 정의 셀](#5-5-transformer-encoder-회귀-l19_03-ik-lab4-1617쪽)을 먼저 실행**한 뒤:
 
 ```python
-# ===== 바꿀 곳 =====
-DATASET = 'imdb'                   # 'imdb' | 'reuters' | 'csv'
-CSV_PATH, TEXT_COL, LABEL_COL = '/content/drive/MyDrive/data.csv', 'text', 'label'   # DATASET='csv'일 때
-MODEL = 'transformer'              # 'transformer' | 'lstm' | 'gru' | 'rnn'
-VOCAB_SIZE, MAX_LEN = 20000, 200
-EMBED_DIM, NUM_HEADS, FF_DIM, NUM_LAYERS = 32, 2, 64, 1      # transformer
-RNN_UNITS, BIDIRECTIONAL = (64,), False                       # rnn 계열
-EPOCHS, BATCH, PATIENCE = 20, 64, 3
-VAL_RATIO = 0.2
-# ===================
+# 데이터
+csv_path = "https://raw.githubusercontent.com/dearyonghoon/course-ai-programming-2026/main/data/datasetIRB2400.csv"
+# csv_path = "/content/drive/MyDrive/Colab Notebooks/data/datasetIRB2400.csv"   # Drive (drive.mount 먼저)
+df = pd.read_csv(csv_path)                    # ◀ 파일
+print("Data shape:", df.shape)
 
-# [1] 불러오기 → 단어 번호 시퀀스
-if DATASET in ('imdb', 'reuters'):
-    (X_train, y_train), (X_test, y_test) = getattr(keras.datasets, DATASET).load_data(num_words=VOCAB_SIZE)
-    X_train = pad_sequences(X_train, maxlen=MAX_LEN, padding='post', truncating='post')
-    X_test  = pad_sequences(X_test,  maxlen=MAX_LEN, padding='post', truncating='post')
-else:
-    df = pd.read_csv(CSV_PATH).dropna(subset=[TEXT_COL, LABEL_COL])
-    y_all = LabelEncoder().fit_transform(df[LABEL_COL])
-    tr_txt, te_txt, y_train, y_test = train_test_split(df[TEXT_COL].astype(str).values, y_all, test_size=0.2,
-                                                       random_state=42, stratify=y_all)
-    vec = layers.TextVectorization(max_tokens=VOCAB_SIZE, output_sequence_length=MAX_LEN)
-    vec.adapt(tr_txt)
-    X_train, X_test = vec(tr_txt).numpy(), vec(te_txt).numpy()
+pose_columns = ["x", "y", "z", "yaw", "pitch", "roll"]                          # ◀ 입력 열
+joint_columns = ["q1_out", "q2_out", "q3_out", "q4_out", "q5_out", "q6_out"]    # ◀ 맞힐 열
 
-# [2] 검증 분할
-X_train, X_val, y_train, y_val = train_test_split(X_train, y_train, test_size=VAL_RATIO, random_state=42, stratify=y_train)
-NUM_CLASSES = len(np.unique(y_train))
-TASK = 'binary' if NUM_CLASSES == 2 else 'multi'
-print(X_train.shape, X_val.shape, X_test.shape, NUM_CLASSES, TASK)
+X = df[pose_columns].values.astype("float32")
+Y = df[joint_columns].values.astype("float32")
 
-# [3] 모델
-def output_setup(task, num_classes=None, out_dim=1):
-    """task: 'binary' | 'multi' | 'regression'. 반환: (마지막 층, loss, metrics)"""
-    if task == 'binary':
-        return layers.Dense(1, activation='sigmoid'), 'binary_crossentropy', ['accuracy']
-    if task == 'multi':
-        return layers.Dense(num_classes, activation='softmax'), 'sparse_categorical_crossentropy', ['accuracy']
-    return layers.Dense(out_dim), 'mse', ['mae']
+# 시간 순서 분할 70 / 15 / 15
+n = len(X)
+train_end = int(n * 0.70)                     # ◀
+val_end = int(n * 0.85)                       # ◀
 
-class TokenAndPositionEmbedding(layers.Layer):
-    def __init__(self, max_len, vocab_size, embed_dim, **kw):
-        super().__init__(**kw)
-        self.supports_masking = True
-        self.token_emb = layers.Embedding(vocab_size, embed_dim, mask_zero=True)
-        self.pos_emb = layers.Embedding(max_len, embed_dim)
-    def call(self, x):
-        positions = keras.ops.arange(0, keras.ops.shape(x)[1], 1)        # [0, 1, ..., T-1]
-        return self.token_emb(x) + self.pos_emb(positions)
-    def compute_mask(self, x, mask=None):
-        return keras.ops.not_equal(x, 0)                                 # PAD(0) 위치 False, 다음 층 call(mask=)로 전달
+X_train_raw, Y_train_raw = X[:train_end], Y[:train_end]
+X_val_raw, Y_val_raw = X[train_end:val_end], Y[train_end:val_end]
+X_test_raw, Y_test_raw = X[val_end:], Y[val_end:]
 
+# 표준화: train으로만 fit
+scaler_X = StandardScaler()
+scaler_Y = StandardScaler()
 
-class ValueAndPositionEmbedding(layers.Layer):
-    def __init__(self, max_len, embed_dim, **kw):
-        super().__init__(**kw)
-        self.proj = layers.Dense(embed_dim)                              # 특성 F개 → d
-        self.pos_emb = layers.Embedding(max_len, embed_dim)
-    def call(self, x):
-        positions = keras.ops.arange(0, keras.ops.shape(x)[1], 1)
-        return self.proj(x) + self.pos_emb(positions)
+X_train = scaler_X.fit_transform(X_train_raw).astype("float32")
+Y_train = scaler_Y.fit_transform(Y_train_raw).astype("float32")
+X_val = scaler_X.transform(X_val_raw).astype("float32")
+Y_val = scaler_Y.transform(Y_val_raw).astype("float32")
+X_test = scaler_X.transform(X_test_raw).astype("float32")
+Y_test = scaler_Y.transform(Y_test_raw).astype("float32")
 
+# 윈도우
+TIME_STEPS = 30                               # ◀
 
-class SinusoidalPositionalEncoding(layers.Layer):
-    """(B, T, d)에 sin/cos 고정 위치값을 더함. 학습 파라미터 없음 (교안 IK)"""
-    def __init__(self, max_len, embed_dim, **kw):
-        super().__init__(**kw)
-        pos = np.arange(max_len)[:, None]
-        i = np.arange(embed_dim)[None, :]
-        angle = pos / np.power(10000, (2 * (i // 2)) / embed_dim)
-        pe = np.where(i % 2 == 0, np.sin(angle), np.cos(angle)).astype('float32')   # 짝수 sin, 홀수 cos
-        self.pe = keras.ops.convert_to_tensor(pe[None])                              # (1, max_len, d)
-    def call(self, x):
-        return x + self.pe[:, :keras.ops.shape(x)[1], :]
+def create_sequences(X, Y, time_steps):
+    Xs, Ys = [], []
+    for i in range(len(X) - time_steps + 1):
+        Xs.append(X[i:i + time_steps])
+        Ys.append(Y[i + time_steps - 1])      # ◀ 미래 값이면 4-5 참고
+    return np.array(Xs, dtype="float32"), np.array(Ys, dtype="float32")
 
+X_train, Y_train = create_sequences(X_train, Y_train, TIME_STEPS)
+X_val, Y_val = create_sequences(X_val, Y_val, TIME_STEPS)
+X_test, Y_test = create_sequences(X_test, Y_test, TIME_STEPS)
+print("Train:", X_train.shape, Y_train.shape)
 
-class TransformerBlock(layers.Layer):
-    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1, causal=False, **kw):
-        super().__init__(**kw)
-        self.supports_masking = True
-        self.causal = causal
-        self.att = layers.MultiHeadAttention(num_heads=num_heads, key_dim=embed_dim // num_heads, dropout=dropout)
-        self.ffn = keras.Sequential([layers.Dense(ff_dim, activation='relu'), layers.Dense(embed_dim)])
-        self.norm1, self.norm2 = layers.LayerNormalization(), layers.LayerNormalization()
-        self.drop1, self.drop2 = layers.Dropout(dropout), layers.Dropout(dropout)
-    def call(self, x, mask=None):
-        att_mask = keras.ops.expand_dims(mask, 1) if mask is not None else None   # (B,T) → (B,1,T): PAD 열 가림
-        a = self.att(x, x, attention_mask=att_mask, use_causal_mask=self.causal)
-        x = self.norm1(x + self.drop1(a))                                # Add & Norm
-        return self.norm2(x + self.drop2(self.ffn(x)))                   # FFN → Add & Norm
-    def compute_mask(self, x, mask=None):
-        return mask
+# 모델
+EMBED_DIM = 64                                # ◀
+NUM_HEADS = 4                                 # ◀
+FF_DIM = 128                                  # ◀
 
+inputs = keras.Input(shape=(TIME_STEPS, len(pose_columns)))
 
-class MaskedGlobalMaxPooling1D(layers.Layer):
-    def call(self, x, mask=None):
-        if mask is not None:
-            m = keras.ops.expand_dims(mask, -1)                          # (B,T,1)
-            x = keras.ops.where(m, x, keras.ops.cast(-1e9, x.dtype))    # PAD는 최댓값 후보에서 제외
-        return keras.ops.max(x, axis=1)
-    def compute_mask(self, x, mask=None):
-        return None
+projection_layer = layers.Dense(EMBED_DIM)
+x = projection_layer(inputs)
 
-def build_transformer_text(vocab_size, max_len, task, num_classes=None, embed_dim=32,
-                           num_heads=2, ff_dim=64, num_layers=1, dropout=0.1, head_dropout=0.2):
-    out_layer, loss, metrics = output_setup(task, num_classes)
-    inputs = Input(shape=(max_len,), dtype='int32')
-    x = TokenAndPositionEmbedding(max_len, vocab_size, embed_dim)(inputs)     # (B, T, d) + mask
-    for _ in range(num_layers):
-        x = TransformerBlock(embed_dim, num_heads, ff_dim, dropout)(x)        # mask 자동 전달
-    x = MaskedGlobalMaxPooling1D()(x)                                         # (B, d)
-    x = Dropout(head_dropout)(x)
-    outputs = out_layer(x)
-    return keras.Model(inputs, outputs), loss, metrics
+position_layer = SinusoidalPositionalEncoding(TIME_STEPS, EMBED_DIM)
+x = position_layer(x)
 
-def build_rnn_text(vocab_size, max_len, task, num_classes=None, embed_dim=64,
-                   cell='lstm', units=(64,), bidirectional=False, dropout=0.3):
-    out_layer, loss, metrics = output_setup(task, num_classes)
-    RNN = {'lstm': LSTM, 'gru': GRU, 'rnn': SimpleRNN}[cell]
-    inputs = Input(shape=(max_len,), dtype='int32')
-    x = Embedding(vocab_size, embed_dim, mask_zero=True)(inputs)    # 0(PAD) 무시
-    for i, u in enumerate(units):
-        last = (i == len(units) - 1)
-        rnn = RNN(u, return_sequences=not last)                       # 위에 또 쌓으면 전체 시점 출력
-        x = Bidirectional(rnn)(x) if bidirectional else rnn(x)
-    if dropout: x = Dropout(dropout)(x)
-    outputs = out_layer(x)
-    return keras.Model(inputs, outputs), loss, metrics
+encoder1 = TransformerEncoder(EMBED_DIM, NUM_HEADS, FF_DIM)
+x = encoder1(x)
 
-if MODEL == 'transformer':
-    model, loss, metrics = build_transformer_text(VOCAB_SIZE, MAX_LEN, TASK, NUM_CLASSES, EMBED_DIM, NUM_HEADS, FF_DIM, NUM_LAYERS)
-else:
-    model, loss, metrics = build_rnn_text(VOCAB_SIZE, MAX_LEN, TASK, NUM_CLASSES, cell=MODEL,
-                                          units=RNN_UNITS, bidirectional=BIDIRECTIONAL)
-model.compile(optimizer='adam', loss=loss, metrics=metrics)
+encoder2 = TransformerEncoder(EMBED_DIM, NUM_HEADS, FF_DIM)
+x = encoder2(x)
+
+last_token_layer = layers.Lambda(lambda x: x[:, -1, :])
+x = last_token_layer(x)
+
+dense_layer = layers.Dense(64, activation="relu")
+x = dense_layer(x)
+
+dropout_layer = layers.Dropout(0.1)
+x = dropout_layer(x)
+
+output_layer = layers.Dense(len(joint_columns))
+outputs = output_layer(x)
+
+model = keras.Model(inputs, outputs)
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=1e-4),   # ◀
+    loss="mse",
+    metrics=["mae"]
+)
 model.summary()
 
-# [4] 학습
-callbacks = [
-    EarlyStopping(monitor='val_loss', patience=PATIENCE, restore_best_weights=True, verbose=1),
-    ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=max(2, PATIENCE // 3), min_lr=1e-5, verbose=1),
-]
-history = model.fit(X_train, y_train, validation_data=(X_val, y_val),
-                    epochs=EPOCHS, batch_size=BATCH, callbacks=callbacks, verbose=1)
+# 학습
+early_stopping = keras.callbacks.EarlyStopping(
+    monitor="val_loss",
+    patience=10,                              # ◀
+    restore_best_weights=True
+)
 
-# [5] 평가
-test_loss, test_acc = model.evaluate(X_test, y_test, verbose=0)
-print(f'Test loss: {test_loss:.4f}  Test accuracy: {test_acc:.4f}')
-prob = model.predict(X_test, verbose=0)
-y_pred = (prob.ravel() >= 0.5).astype(int) if TASK == 'binary' else prob.argmax(axis=1)
-print(classification_report(y_test, y_pred, digits=4))
-ConfusionMatrixDisplay(confusion_matrix(y_test, y_pred)).plot(cmap='Blues', xticks_rotation=45); plt.show()
+history = model.fit(
+    X_train,
+    Y_train,
+    validation_data=(X_val, Y_val),
+    epochs=100,                               # ◀
+    batch_size=64,                            # ◀
+    callbacks=[early_stopping],
+    verbose=1
+)
 
-# [6] 학습곡선
-keys = [k for k in history.history if not k.startswith('val_') and k != 'learning_rate']
-fig, axes = plt.subplots(1, len(keys), figsize=(6 * len(keys), 4)); axes = np.atleast_1d(axes)
-for ax, k in zip(axes, keys):
-    ax.plot(history.history[k], 'o-', ms=3, label='Train'); ax.plot(history.history['val_' + k], 'o-', ms=3, label='Validation')
-    ax.set_title(k); ax.set_xlabel('Epoch'); ax.legend(); ax.grid(alpha=0.3)
-plt.tight_layout(); plt.show()
+plt.plot(history.history["loss"], 'o-', label="Train")
+plt.plot(history.history["val_loss"], 'o-', label="Validation")
+plt.xlabel("Epoch"); plt.ylabel("MSE Loss"); plt.legend(); plt.show()
+
+# 원래 단위로 평가
+Y_pred_scaled = model.predict(X_test, verbose=0)
+Y_pred = scaler_Y.inverse_transform(Y_pred_scaled)
+Y_true = scaler_Y.inverse_transform(Y_test)
+
+mae = mean_absolute_error(Y_true, Y_pred)
+print(f"Overall MAE: {mae:.4f}")
+
+mae_each = np.mean(np.abs(Y_true - Y_pred), axis=0)
+for name, value in zip(joint_columns, mae_each):
+    print(f"{name}: {value:.4f}")
+
+joint_index = 0                               # ◀
+plt.plot(Y_true[:, joint_index], label="True")
+plt.plot(Y_pred[:, joint_index], label="Predicted")
+plt.xlabel("Test sample"); plt.ylabel(joint_columns[joint_index]); plt.legend(); plt.show()
 ```
 
-> 교안(Lab4 L19_01) 설정: `MAX_LEN=200, EMBED_DIM=32, NUM_HEADS=2, FF_DIM=64`, encoder 1개, max pooling, Dropout 0.2. 결과 IMDB 0.8482, Reuters 0.7729. 원본 → [LABS.md 9-6](LABS.md#9-6-transformer-텍스트-전체-코드-l19_01-최종본-imdb--reuters-한-번에-실행)
+> 다른 CSV 시계열(예: ETTh1의 OT 예측)도 `csv_path`, `pose_columns`(입력 열), `joint_columns`(맞힐 열)만 바꾸면 같은 코드로 됩니다. LSTM으로 하라고 하면 모델 부분만 [5-5 아래 LSTM 코드](#5-5-transformer-encoder-회귀-l19_03-ik-lab4-1617쪽)로 교체.
+> 교안 결과: Overall MAE 1.2858
 
 [⬆ 맨 위로](#top)
 
-### 9-C. 시계열 회귀 (LSTM, GRU, Transformer 중 선택)
+### 9-E. 나머지 유형 (원본 전체 코드)
 
-**사용처:** CSV 시계열에서 과거 N개로 미래 H개 예측(ETTh1 등), 또는 입력 열 → 목표 열 예측(로봇팔 IK 등).
-**바꿀 곳:** `CSV`, `FEATURES`, `TARGET`, `LOOKBACK`, `HORIZON`, `MODEL`, 분할 비율
-
-```python
-# ===== 바꿀 곳 =====
-CSV = 'https://raw.githubusercontent.com/dearyonghoon/course-ai-programming-2026/main/data/ETTh1.csv'
-FEATURES = ['HUFL', 'HULL', 'MUFL', 'MULL', 'LUFL', 'LULL', 'OT']   # 입력 열
-TARGET = ['OT']                    # 맞힐 열 (여러 개 가능)
-LOOKBACK, HORIZON = 96, 24         # 과거 몇 개 → 미래 몇 개
-MODE = 'future'                    # 'future': 윈도우 뒤 HORIZON개 예측 / 'last': 윈도우 마지막 시점의 TARGET 예측(IK 방식)
-MODEL = 'transformer'              # 'transformer' | 'lstm' | 'gru' | 'rnn'
-CAUSAL = False                     # Decoder-only처럼 미래를 가리려면 True
-POS, HEAD_DENSE = 'learned', 0     # 교안 IK처럼: 'sinusoidal', 64
-SPLIT = (0.7, 0.15)                # train, val 비율 (나머지 test)
-EPOCHS, BATCH, PATIENCE = 50, 64, 5
-# ===================
-
-# [1] 불러오기, 시간 순서 분할
-df = pd.read_csv(CSV)
-n = len(df); n_tr, n_va = int(n * SPLIT[0]), int(n * SPLIT[1])
-tr, va, te = df[:n_tr], df[n_tr:n_tr + n_va], df[n_tr + n_va:]
-
-# [2] 스케일링 (train으로만 fit)
-x_scaler = StandardScaler().fit(tr[FEATURES]); y_scaler = StandardScaler().fit(tr[TARGET])
-def scale(part):
-    return x_scaler.transform(part[FEATURES]).astype('float32'), y_scaler.transform(part[TARGET]).astype('float32')
-
-# [3] 윈도우
-def make_windows(X, Y, lookback, horizon, mode):
-    xs, ys = [], []
-    if mode == 'future':
-        for i in range(len(X) - lookback - horizon + 1):
-            xs.append(X[i:i + lookback]); ys.append(Y[i + lookback:i + lookback + horizon].ravel())
-    else:
-        for i in range(len(X) - lookback + 1):
-            xs.append(X[i:i + lookback]); ys.append(Y[i + lookback - 1])
-    return np.array(xs), np.array(ys)
-
-X_train, y_train = make_windows(*scale(tr), LOOKBACK, HORIZON, MODE)
-X_val,   y_val   = make_windows(*scale(va), LOOKBACK, HORIZON, MODE)
-X_test,  y_test  = make_windows(*scale(te), LOOKBACK, HORIZON, MODE)
-print(X_train.shape, y_train.shape, X_test.shape)      # (샘플, LOOKBACK, 입력 열 수), (샘플, 출력 수)
-
-# [4] 모델
-class TokenAndPositionEmbedding(layers.Layer):
-    def __init__(self, max_len, vocab_size, embed_dim, **kw):
-        super().__init__(**kw)
-        self.supports_masking = True
-        self.token_emb = layers.Embedding(vocab_size, embed_dim, mask_zero=True)
-        self.pos_emb = layers.Embedding(max_len, embed_dim)
-    def call(self, x):
-        positions = keras.ops.arange(0, keras.ops.shape(x)[1], 1)        # [0, 1, ..., T-1]
-        return self.token_emb(x) + self.pos_emb(positions)
-    def compute_mask(self, x, mask=None):
-        return keras.ops.not_equal(x, 0)                                 # PAD(0) 위치 False, 다음 층 call(mask=)로 전달
-
-
-class ValueAndPositionEmbedding(layers.Layer):
-    def __init__(self, max_len, embed_dim, **kw):
-        super().__init__(**kw)
-        self.proj = layers.Dense(embed_dim)                              # 특성 F개 → d
-        self.pos_emb = layers.Embedding(max_len, embed_dim)
-    def call(self, x):
-        positions = keras.ops.arange(0, keras.ops.shape(x)[1], 1)
-        return self.proj(x) + self.pos_emb(positions)
-
-
-class SinusoidalPositionalEncoding(layers.Layer):
-    """(B, T, d)에 sin/cos 고정 위치값을 더함. 학습 파라미터 없음 (교안 IK)"""
-    def __init__(self, max_len, embed_dim, **kw):
-        super().__init__(**kw)
-        pos = np.arange(max_len)[:, None]
-        i = np.arange(embed_dim)[None, :]
-        angle = pos / np.power(10000, (2 * (i // 2)) / embed_dim)
-        pe = np.where(i % 2 == 0, np.sin(angle), np.cos(angle)).astype('float32')   # 짝수 sin, 홀수 cos
-        self.pe = keras.ops.convert_to_tensor(pe[None])                              # (1, max_len, d)
-    def call(self, x):
-        return x + self.pe[:, :keras.ops.shape(x)[1], :]
-
-
-class TransformerBlock(layers.Layer):
-    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1, causal=False, **kw):
-        super().__init__(**kw)
-        self.supports_masking = True
-        self.causal = causal
-        self.att = layers.MultiHeadAttention(num_heads=num_heads, key_dim=embed_dim // num_heads, dropout=dropout)
-        self.ffn = keras.Sequential([layers.Dense(ff_dim, activation='relu'), layers.Dense(embed_dim)])
-        self.norm1, self.norm2 = layers.LayerNormalization(), layers.LayerNormalization()
-        self.drop1, self.drop2 = layers.Dropout(dropout), layers.Dropout(dropout)
-    def call(self, x, mask=None):
-        att_mask = keras.ops.expand_dims(mask, 1) if mask is not None else None   # (B,T) → (B,1,T): PAD 열 가림
-        a = self.att(x, x, attention_mask=att_mask, use_causal_mask=self.causal)
-        x = self.norm1(x + self.drop1(a))                                # Add & Norm
-        return self.norm2(x + self.drop2(self.ffn(x)))                   # FFN → Add & Norm
-    def compute_mask(self, x, mask=None):
-        return mask
-
-
-class MaskedGlobalMaxPooling1D(layers.Layer):
-    def call(self, x, mask=None):
-        if mask is not None:
-            m = keras.ops.expand_dims(mask, -1)                          # (B,T,1)
-            x = keras.ops.where(m, x, keras.ops.cast(-1e9, x.dtype))    # PAD는 최댓값 후보에서 제외
-        return keras.ops.max(x, axis=1)
-    def compute_mask(self, x, mask=None):
-        return None
-
-def build_transformer_ts(lookback, n_features, out_dim, embed_dim=64, num_heads=4, ff_dim=128,
-                         num_layers=2, dropout=0.1, causal=False, summary='last', pos='learned', head_dense=0):
-    inputs = Input(shape=(lookback, n_features))
-    if pos == 'sinusoidal':                                   # 교안 IK: Dense 투영 + sin/cos 고정 위치
-        x = layers.Dense(embed_dim)(inputs)
-        x = SinusoidalPositionalEncoding(lookback, embed_dim)(x)
-    else:                                                     # 학습형 위치 임베딩 (교안 시계열 decoder)
-        x = ValueAndPositionEmbedding(lookback, embed_dim)(inputs)
-    for _ in range(num_layers):
-        x = TransformerBlock(embed_dim, num_heads, ff_dim, dropout, causal=causal)(x)
-    if summary == 'last':
-        x = layers.Lambda(lambda t: t[:, -1, :])(x)
-    elif summary == 'avg':
-        x = GlobalAveragePooling1D()(x)
-    else:
-        x = Flatten()(x)
-    if head_dense: x = Dense(head_dense, activation='relu')(x)   # 교안 IK: Dense(64, relu)
-    outputs = Dense(out_dim)(x)
-    return keras.Model(inputs, outputs), 'mse', ['mae']
-
-def build_rnn_ts(lookback, n_features, out_dim, cell='lstm', units=(64,), dropout=0.2):
-    RNN = {'lstm': LSTM, 'gru': GRU, 'rnn': SimpleRNN}[cell]
-    inputs = Input(shape=(lookback, n_features))
-    x = inputs
-    for i, u in enumerate(units):
-        x = RNN(u, return_sequences=(i < len(units) - 1))(x)
-    if dropout: x = Dropout(dropout)(x)
-    outputs = Dense(out_dim)(x)
-    return keras.Model(inputs, outputs), 'mse', ['mae']
-
-if MODEL == 'transformer':
-    model, loss, metrics = build_transformer_ts(LOOKBACK, X_train.shape[2], y_train.shape[1], causal=CAUSAL,
-                                                pos=POS, head_dense=HEAD_DENSE)
-else:
-    model, loss, metrics = build_rnn_ts(LOOKBACK, X_train.shape[2], y_train.shape[1], cell=MODEL)
-model.compile(optimizer=Adam(1e-3), loss=loss, metrics=metrics)
-model.summary()
-
-# [5] 학습
-callbacks = [
-    EarlyStopping(monitor='val_loss', patience=PATIENCE, restore_best_weights=True, verbose=1),
-    ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=max(2, PATIENCE // 3), min_lr=1e-5, verbose=1),
-]
-history = model.fit(X_train, y_train, validation_data=(X_val, y_val),
-                    epochs=EPOCHS, batch_size=BATCH, callbacks=callbacks, verbose=1)
-
-# [6] 평가: 표준화 단위 + 원래 단위
-print('Test (scaled) [mse, mae]:', model.evaluate(X_test, y_test, verbose=0))
-pred = model.predict(X_test, verbose=0)
-k = len(TARGET)
-inv = lambda a: y_scaler.inverse_transform(a.reshape(-1, k)).reshape(a.shape)
-pred_o, true_o = inv(pred), inv(y_test)
-print('MAE (원래 단위):', mean_absolute_error(true_o.ravel(), pred_o.ravel()))
-print('RMSE(원래 단위):', np.sqrt(mean_squared_error(true_o.ravel(), pred_o.ravel())))
-if MODE == 'last' and k > 1:
-    print('열별 MAE:', dict(zip(TARGET, np.abs(true_o - pred_o).mean(axis=0).round(4))))
-
-# [7] 학습곡선
-keys = [k for k in history.history if not k.startswith('val_') and k != 'learning_rate']
-fig, axes = plt.subplots(1, len(keys), figsize=(6 * len(keys), 4)); axes = np.atleast_1d(axes)
-for ax, k in zip(axes, keys):
-    ax.plot(history.history[k], 'o-', ms=3, label='Train'); ax.plot(history.history['val_' + k], 'o-', ms=3, label='Validation')
-    ax.set_title(k); ax.set_xlabel('Epoch'); ax.legend(); ax.grid(alpha=0.3)
-plt.tight_layout(); plt.show()
-
-# [8] 예측 그림 (샘플 0)
-plt.figure(figsize=(12, 4))
-plt.plot(true_o[:300, 0] if MODE == 'last' else true_o[0], label='True')
-plt.plot(pred_o[:300, 0] if MODE == 'last' else pred_o[0], '--', label='Pred')
-plt.legend(); plt.grid(alpha=0.3); plt.show()
-```
-
-> **교안 IK(L19_03) 설정으로 바꾸기:** `CSV = BASE + 'datasetIRB2400.csv'` (1-2의 BASE), `FEATURES = ['x', 'y', 'z', 'yaw', 'pitch', 'roll']`, `TARGET = ['q1_out', 'q2_out', 'q3_out', 'q4_out', 'q5_out', 'q6_out']`, `LOOKBACK = 30`, `MODE = 'last'`, `POS, HEAD_DENSE = 'sinusoidal', 64`. 열 이름이 다르면 `df.columns`로 확인. (교안 결과: 전체 MAE 1.2858, 과적합 경향)
->
-> 교안 원본: IK Transformer → [LABS.md 9-8](LABS.md#9-8-ik-transformer-전체-코드-l19_03-최종본-한-번에-실행), Decoder-only 시계열(teacher forcing, 자기회귀 추론) → [LABS.md 9-9](LABS.md#9-9-시계열-decoder-l19_04a-전체-코드-direct-prediction-처음부터-끝까지), Encoder-Decoder → [LABS.md 9-11](LABS.md#9-11-시계열-enc-dec-전체-코드-l19_05-처음부터-끝까지)
-
-[⬆ 맨 위로](#top)
-
-### 9-D. 표 데이터 분류, 회귀 (MLP)
-
-**사용처:** CSV 표 데이터. 목표 열이 정수 몇 종류면 분류, 실수면 회귀로 자동 판단(직접 지정 가능).
-**바꿀 곳:** `CSV`, `TARGET`, `DROP_COLS`, `CAT_COLS`, `TASK`
-
-```python
-# ===== 바꿀 곳 =====
-CSV = None                         # 내 파일 경로. None이면 확인용으로 sklearn breast cancer 사용
-TARGET, DROP_COLS, CAT_COLS = 'target', [], []
-TASK = 'auto'                      # 'auto' | 'binary' | 'multi' | 'regression'
-HIDDEN, DROPOUT = (64, 32), 0.2
-TEST, VAL = 0.2, 0.2
-EPOCHS, BATCH, PATIENCE = 100, 32, 10
-# ===================
-
-if CSV is None:
-    from sklearn.datasets import load_breast_cancer
-    _d = load_breast_cancer(as_frame=True); df = _d.frame          # 열 30개 + 'target'
-else:
-    df = pd.read_csv(CSV)
-df = df.dropna(subset=[TARGET])
-X = pd.get_dummies(df.drop(columns=[TARGET] + DROP_COLS), columns=CAT_COLS).astype('float32')
-y = df[TARGET].values
-if TASK == 'auto':
-    is_cls = df[TARGET].dtype == object or (np.issubdtype(y.dtype, np.integer) and len(np.unique(y)) <= 20)
-    TASK = ('binary' if len(np.unique(y)) == 2 else 'multi') if is_cls else 'regression'
-if TASK != 'regression':
-    y = LabelEncoder().fit_transform(y)
-print('TASK =', TASK)
-
-strat = y if TASK != 'regression' else None
-X_tmp, X_test, y_tmp, y_test = train_test_split(X, y, test_size=TEST, random_state=42, stratify=strat)
-X_train, X_val, y_train, y_val = train_test_split(X_tmp, y_tmp, test_size=VAL / (1 - TEST), random_state=42,
-                                                  stratify=y_tmp if strat is not None else None)
-X_train = X_train.fillna(X_train.mean()); X_val = X_val.fillna(X_train.mean()); X_test = X_test.fillna(X_train.mean())
-x_scaler = StandardScaler(); X_train = x_scaler.fit_transform(X_train); X_val = x_scaler.transform(X_val); X_test = x_scaler.transform(X_test)
-if TASK == 'regression':
-    y_scaler = StandardScaler(); y_train_s = y_scaler.fit_transform(y_train.reshape(-1, 1)).ravel()
-    y_val_s = y_scaler.transform(y_val.reshape(-1, 1)).ravel()
-else:
-    y_train_s, y_val_s = y_train, y_val
-
-def output_setup(task, num_classes=None, out_dim=1):
-    """task: 'binary' | 'multi' | 'regression'. 반환: (마지막 층, loss, metrics)"""
-    if task == 'binary':
-        return layers.Dense(1, activation='sigmoid'), 'binary_crossentropy', ['accuracy']
-    if task == 'multi':
-        return layers.Dense(num_classes, activation='softmax'), 'sparse_categorical_crossentropy', ['accuracy']
-    return layers.Dense(out_dim), 'mse', ['mae']
-
-def build_mlp(input_dim, task, num_classes=None, out_dim=1, hidden=(64, 32), dropout=0.2):
-    out_layer, loss, metrics = output_setup(task, num_classes, out_dim)
-    model = Sequential([Input(shape=(input_dim,))])
-    for units in hidden:
-        model.add(Dense(units, activation='relu'))
-        if dropout: model.add(Dropout(dropout))
-    model.add(out_layer)
-    return model, loss, metrics
-
-NUM_CLASSES = len(np.unique(y_train)) if TASK != 'regression' else None
-model, loss, metrics = build_mlp(X_train.shape[1], TASK, NUM_CLASSES, hidden=HIDDEN, dropout=DROPOUT)
-model.compile(optimizer='adam', loss=loss, metrics=metrics)
-callbacks = [
-    EarlyStopping(monitor='val_loss', patience=PATIENCE, restore_best_weights=True, verbose=1),
-    ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=max(2, PATIENCE // 3), min_lr=1e-5, verbose=1),
-]
-history = model.fit(X_train, y_train_s, validation_data=(X_val, y_val_s),
-                    epochs=EPOCHS, batch_size=BATCH, callbacks=callbacks, verbose=1)
-
-if TASK == 'regression':
-    pred = y_scaler.inverse_transform(model.predict(X_test, verbose=0)).ravel()
-    print('MAE:', mean_absolute_error(y_test, pred), 'RMSE:', np.sqrt(mean_squared_error(y_test, pred)), 'R2:', r2_score(y_test, pred))
-else:
-    test_loss, test_acc = model.evaluate(X_test, y_test, verbose=0)
-    print(f'Test loss: {test_loss:.4f}  Test accuracy: {test_acc:.4f}')
-    prob = model.predict(X_test, verbose=0)
-    y_pred = (prob.ravel() >= 0.5).astype(int) if TASK == 'binary' else prob.argmax(axis=1)
-    print(classification_report(y_test, y_pred, digits=4))
-    ConfusionMatrixDisplay(confusion_matrix(y_test, y_pred)).plot(cmap='Blues', xticks_rotation=45); plt.show()
-keys = [k for k in history.history if not k.startswith('val_') and k != 'learning_rate']
-fig, axes = plt.subplots(1, len(keys), figsize=(6 * len(keys), 4)); axes = np.atleast_1d(axes)
-for ax, k in zip(axes, keys):
-    ax.plot(history.history[k], 'o-', ms=3, label='Train'); ax.plot(history.history['val_' + k], 'o-', ms=3, label='Validation')
-    ax.set_title(k); ax.set_xlabel('Epoch'); ax.legend(); ax.grid(alpha=0.3)
-plt.tight_layout(); plt.show()
-```
-
-> 중간고사 기출(이진 분류 breast cancer, 회귀 concrete)도 이 템플릿으로 풀립니다. 원래 정답 코드 → [LABS.md 1장](LABS.md#1-중간고사-기출-문제-분석-문제-구성-조건-정답-코드)
-
-[⬆ 맨 위로](#top)
-
-### 9-E. CLIP zero-shot 분류 (학습 없음)
-
-**사용처:** "CLIP으로 이미지를 분류하라", "프롬프트를 바꿔 비교하라". 학습이 없어 빠릅니다.
-**바꿀 곳:** `IMAGES`(경로 또는 URL), `CLASSES`, `TEMPLATE`
-
-```python
-# !pip install -q transformers     (Colab에는 보통 설치돼 있음)
-import torch, requests
-from io import BytesIO
-from PIL import Image
-from transformers import CLIPModel, CLIPProcessor
-
-# ===== 바꿀 곳 =====
-IMAGES = ['https://upload.wikimedia.org/wikipedia/commons/4/4d/Cat_November_2010-1a.jpg']   # 경로 또는 URL
-CLASSES = ['cat', 'dog', 'car']
-TEMPLATE = 'a photo of a {}.'
-# ===================
-
-device = 'cuda' if torch.cuda.is_available() else 'cpu'
-model = CLIPModel.from_pretrained('openai/clip-vit-base-patch32').to(device).eval()
-proc = CLIPProcessor.from_pretrained('openai/clip-vit-base-patch32')
-
-def load(p):
-    if p.startswith('http'):
-        return Image.open(BytesIO(requests.get(p, headers={'User-Agent': 'Mozilla/5.0'}).content)).convert('RGB')
-    return Image.open(p).convert('RGB')
-imgs = [load(p) for p in IMAGES]
-texts = [TEMPLATE.format(c) for c in CLASSES]
-
-inputs = proc(text=texts, images=imgs, return_tensors='pt', padding=True).to(device)
-with torch.no_grad():
-    out = model(**inputs)
-probs = out.logits_per_image.softmax(dim=-1).cpu().numpy()     # (이미지 수, 클래스 수)
-# logits = logit_scale.exp() × cos(이미지, 텍스트). 직접 보려면:
-# img_e = out.image_embeds / out.image_embeds.norm(dim=-1, keepdim=True); txt_e = out.text_embeds / ...; cos = img_e @ txt_e.T
-
-for i, p in enumerate(probs):
-    order = p.argsort()[::-1]
-    print(IMAGES[i], [(CLASSES[j], round(float(p[j]), 4)) for j in order])
-    plt.imshow(imgs[i]); plt.title(f'{CLASSES[order[0]]} ({p[order[0]]:.2f})'); plt.axis('off'); plt.show()
-```
-
-> SigLIP, BLIP 캡션, Florence-2 등 다른 VLM 원본 코드 → [LABS.md 9-16 ~ 9-18](LABS.md#9-16-vlm-lab-1-clip--siglip-전체-코드-zero-shot-classification-최종본)
-
-[⬆ 맨 위로](#top)
-
-### 9-F. 생성 모델 (VAE, DCGAN)
-
-**사용처:** VAE, GAN을 직접 학습하라는 문제. 커스텀 `train_step`이 필요해 실습 원본을 그대로 쓰는 게 안전합니다. 바꿀 곳은 데이터셋(`mnist` → `fashion_mnist`), `LATENT_DIM`, `EPOCHS` 정도입니다.
-
-| 모델 | 원본 전체 코드 | 변형 대비 |
-|---|---|---|
-| VAE (MNIST) | [LABS.md 9-19](LABS.md#9-19-vae-전체-코드-vae-mnist-완성본-한-번에-실행) | [LABS.md 10-14](LABS.md#10-14-vae-변형-출제-대비-fashion-mnist-latent_dim-β-vae-conv-vae-cvae) |
-| DCGAN (MNIST) | [LABS.md 9-20](LABS.md#9-20-gan-dcgan-전체-코드-mnist-한-번에-실행) | [LABS.md 10-15](LABS.md#10-15-gan-dcgan-변형-출제-대비-fashion-mnist-cifar-10-latent_dim-label-smoothing-keras-model-gan-cgan-latent-arithmetic) |
+| 유형 | 전체 코드 |
+|---|---|
+| 시계열 Decoder-only (teacher forcing, 자기회귀 예측) L19_04a/b | [LABS 9-9](LABS.md#9-9-시계열-decoder-l19_04a-전체-코드-direct-prediction-처음부터-끝까지), [9-10](LABS.md#9-10-시계열-decoder-l19_04b-전체-코드-residual-prediction-처음부터-끝까지) |
+| 시계열 Encoder-Decoder L19_05 | [LABS 9-11](LABS.md#9-11-시계열-enc-dec-전체-코드-l19_05-처음부터-끝까지) |
+| CIFAR-10 CNN + TensorBoard L14_02 | [LABS 9-4](LABS.md#9-4-cifar-10-tensorboard-전체-코드-cifar-10-cnn--tensorboard-l14_02-full-code) |
+| CLIP, SigLIP zero-shot L21_01 | [LABS 9-16](LABS.md#9-16-vlm-lab-1-clip--siglip-전체-코드-zero-shot-classification-최종본) |
+| VAE L22 | [LABS 9-19](LABS.md#9-19-vae-전체-코드-vae-mnist-완성본-한-번에-실행) |
+| DCGAN L23 | [LABS 9-20](LABS.md#9-20-gan-dcgan-전체-코드-mnist-한-번에-실행) |
+| 표 데이터 분류, 회귀 (중간고사 유형) | [LABS 1-2](LABS.md#1-2-이진-분류-정답-코드-q1-breast-cancer-binary-classification), [1-3](LABS.md#1-3-회귀-정답-코드-q2-concrete-regression-원래-단위-mae), [MIDTERM.md 14장](MIDTERM.md#14-기출-유형별-완성-템플릿) |
 
 [⬆ 맨 위로](#top)
 
@@ -1660,7 +1792,7 @@ for i, p in enumerate(probs):
 | `indices[...] = 20000 is not in [0, 20000)` (Embedding) | vocab보다 큰 번호 | `num_words`와 `Embedding(input_dim)`을 같게 |
 | `ValueError: Input contains NaN` | 결측치 | `dropna()` / `fillna()` |
 | `could not convert string to float` | 문자열 열이 남음 | `pd.get_dummies` 또는 `drop` |
-| `Unknown layer: 'TransformerBlock'` (load_model) | 커스텀 층 | `custom_objects={...}` (6-4) |
+| `Unknown layer: 'TransformerEncoder'` (load_model) | 커스텀 층 | `custom_objects={...}` (6-4) |
 | `embed_dim must be divisible by num_heads` 비슷한 shape 오류 | head 수로 안 나눠짐 | `EMBED_DIM % NUM_HEADS == 0` |
 | GPU 메모리 부족 (`ResourceExhausted`, OOM) | 배치나 이미지가 큼 | `batch_size` 줄이기, 이미지 작게 |
 | 너무 느림 | CPU 런타임 | 런타임 → T4 GPU, `epochs`/데이터 줄이기 |
