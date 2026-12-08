@@ -18,7 +18,7 @@
 
 **시험 문제 푸는 순서 (중간고사 형식 기준)**
 
-1. 문제 형식과 감점 포인트 확인: [1장](#1-중간고사-기출-형식과-정답-실제-문제-92점-답안-수정본) (6:2:2 분할, `validation_data`, 분류는 y 스케일링 금지, loss 곡선만, Test MSE/MAE, 원래 단위 MAE)
+1. 문제 형식 확인: [1장](#1-중간고사-기출-문제-분석-문제-구성-조건-정답-코드) (기출 문제 구성, 조건별 코드)
 2. import 붙여 넣기: [2장](#2-시작-세팅-gpu-import-시드-설치-저장)
 3. 데이터 불러오기: [3-0 범용 불러오기](#3-0-범용-데이터-불러오기-google-drive-마운트-csv-excel-이미지-폴더-zip-npy-업로드-x-y-나누기) (Drive 마운트, CSV, 이미지 폴더, zip 전부)
 4. 전처리: [4장](#4-전처리-분할-스케일링-원핫-패딩-윈도우-patch)
@@ -67,10 +67,10 @@
 
 ## 목차
 
-- **[1. 중간고사 기출 형식과 정답 (실제 문제, 92점 답안 수정본)](#1-중간고사-기출-형식과-정답-실제-문제-92점-답안-수정본)**
-  - [1-1. 92점 답안에서 고칠 점 (감점 포인트, validation_data, y 스케일링)](#1-1-92점-답안에서-고칠-점-감점-포인트-validation_data-y-스케일링)
-  - [1-2. 이진 분류 정답 템플릿 (Q1 breast cancer 수정본, binary classification)](#1-2-이진-분류-정답-템플릿-q1-breast-cancer-수정본-binary-classification)
-  - [1-3. 회귀 정답 템플릿 (Q2 concrete 수정본, regression, 원래 단위 MAE)](#1-3-회귀-정답-템플릿-q2-concrete-수정본-regression-원래-단위-mae)
+- **[1. 중간고사 기출 문제 분석 (문제 구성, 조건, 정답 코드)](#1-중간고사-기출-문제-분석-문제-구성-조건-정답-코드)**
+  - [1-1. 기출 문제 구성과 조건 (Q1 이진 분류, Q2 회귀, 조건별 코드)](#1-1-기출-문제-구성과-조건-q1-이진-분류-q2-회귀-조건별-코드)
+  - [1-2. 이진 분류 정답 코드 (Q1 breast cancer, binary classification)](#1-2-이진-분류-정답-코드-q1-breast-cancer-binary-classification)
+  - [1-3. 회귀 정답 코드 (Q2 concrete, regression, 원래 단위 MAE)](#1-3-회귀-정답-코드-q2-concrete-regression-원래-단위-mae)
   - [1-4. 다중 분류 템플릿 (softmax, sparse_categorical_crossentropy)](#1-4-다중-분류-템플릿-softmax-sparse_categorical_crossentropy)
 - **[2. 시작 세팅 (GPU, import, 시드, 설치, 저장)](#2-시작-세팅-gpu-import-시드-설치-저장)**
   - [2-1. 기말 import 한 번에 (Keras 3, tensorflow.keras, layers 전부)](#2-1-기말-import-한-번에-keras-3-tensorflowkeras-layers-전부)
@@ -104,7 +104,7 @@
 - **[4. 전처리 (분할, 스케일링, 원핫, 패딩, 윈도우, patch)](#4-전처리-분할-스케일링-원핫-패딩-윈도우-patch)**
   - [4-1. 랜덤 6:2:2 분할 (train_test_split 두 번, 표/이미지/텍스트)](#4-1-랜덤-622-분할-train_test_split-두-번-표이미지텍스트)
   - [4-2. 시간 순서 분할 (시계열, chronological split, shuffle 금지)](#4-2-시간-순서-분할-시계열-chronological-split-shuffle-금지)
-  - [4-3. validation_data vs validation_split (중간고사 감점 포인트)](#4-3-validation_data-vs-validation_split-중간고사-감점-포인트)
+  - [4-3. validation_data vs validation_split](#4-3-validation_data-vs-validation_split)
   - [4-4. 스케일링 규칙 (StandardScaler, MinMaxScaler, 이미지 /255)](#4-4-스케일링-규칙-standardscaler-minmaxscaler-이미지-255)
   - [4-5. [CNN] 전처리 (스케일링 /255, 원핫 to_categorical, reshape flatten / channel)](#4-5-cnn-전처리-스케일링-255-원핫-to_categorical-reshape-flatten--channel)
   - [4-6. [CIFAR-10 TensorBoard] 전처리 (스케일링 /255, to_categorical, 라벨 덮어쓰기)](#4-6-cifar-10-tensorboard-전처리-스케일링-255-to_categorical-라벨-덮어쓰기)
@@ -412,33 +412,37 @@
 
 ---
 
-## 1. 중간고사 기출 형식과 정답 (실제 문제, 92점 답안 수정본)
+## 1. 중간고사 기출 문제 분석 (문제 구성, 조건, 정답 코드)
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
-### 1-1. 92점 답안에서 고칠 점 (감점 포인트, validation_data, y 스케일링)
+### 1-1. 기출 문제 구성과 조건 (Q1 이진 분류, Q2 회귀, 조건별 코드)
 
-중간고사 코딩테스트는 종이로 문제를 받고, Colab에서 풀어 ipynb로 제출했습니다. 문제 조건은 아래와 같았습니다.
+중간고사 코딩테스트는 종이로 문제를 받고, Colab에서 풀어 ipynb로 제출하는 형식이었습니다.
 
-- 데이터를 train : val : test = **6 : 2 : 2** 로 나누기
-- 입력 표준화(StandardScaler, train으로만 fit)
-- epochs는 **최대 100**, EarlyStopping 사용 가능
-- 학습 곡선은 **loss만** 그리기
-- **Test MSE, Test MAE** 출력, 회귀는 **원래 단위 MAE** 출력
+| 문제 | 데이터 | 과제 | 출력층, loss |
+|---|---|---|---|
+| Q1 | `sklearn.datasets.load_breast_cancer` | 이진 분류 | `Dense(1, sigmoid)`, `binary_crossentropy` |
+| Q2 | Google Drive의 `concrete.csv` (목표 열 `strength`) | 회귀 | `Dense(1)`, `mse` |
 
-기말도 같은 형식(모델만 CNN, LSTM, Transformer 등으로 바뀜)일 가능성이 높으니, 이 장의 흐름을 모든 유형의 뼈대로 씁니다.
+문제에 붙은 조건과 그 조건을 코드로 옮기는 방법입니다.
 
+| 조건 | 코드 |
+|---|---|
+| train, val, test로 나누기 | `train_test_split` 두 번 ([4-1](#4-1-랜덤-622-분할-train_test_split-두-번-표이미지텍스트)), 학습 때 `validation_data=(X_val, y_val)` |
+| 입력 표준화 | `StandardScaler`를 train에 `fit_transform`, val, test는 `transform` |
+| epochs 최대 100, EarlyStopping 사용 가능 | `EarlyStopping(monitor='val_loss', patience=10, restore_best_weights=True)` |
+| 학습 곡선은 loss | `history.history['loss']`, `['val_loss']` |
+| Test 지표 출력 | 분류: accuracy, 혼동행렬, classification_report. 회귀: MSE, MAE |
+| 회귀는 원래 단위 MAE | y를 표준화했다면 `y_scaler.inverse_transform`으로 되돌린 뒤 MAE |
 
-| 내 답안 | 문제 | 고친 방법 |
-|---|---|---|
-| `model.fit(..., validation_split=0.2)` | 이미 나눈 `X_val, y_val`(전체의 20%)을 안 쓰고 train의 뒤 20%를 다시 잘라 검증에 씀. 실제 비율이 48 : 12 : 20 이 되고, 만들어 둔 val은 버려짐 | `validation_data=(X_val, y_val)` |
-| Q1(이진 분류)에서 `y_train_s = y_scaler.fit_transform(y)` 로 라벨까지 표준화 | 라벨 0/1이 -1.3, 0.77 같은 실수가 되어 `binary_crossentropy`가 음수가 되고 accuracy가 0에 가깝게 나옴 | **분류는 y를 절대 스케일링하지 않음.** 0/1 정수 그대로 |
-| Q1 `y = pd.DataFrame(data['target'])` | 동작은 하지만 (N, 1) DataFrame이라 나중에 `confusion_matrix` 등에 넣을 때 헷갈림 | `y = data.target` (N,) 정수 배열 |
-| Q2 `y_scaler`로 표준화한 값으로 학습, `inverse_transform`으로 원래 단위 MAE | 정답. 회귀는 y 스케일링을 해도 되고, 하면 반드시 복원해서 원래 단위 지표를 냄 | 그대로 |
+분류 라벨(0/1)은 스케일링하지 않고 정수 그대로 씁니다. 회귀 목표값은 표준화해도 되고, 그 경우 평가 전에 원래 단위로 되돌립니다.
+
+기말도 같은 흐름(불러오기 → 나누기 → 전처리 → 모델 → 학습 → 평가)에 모델만 CNN, LSTM, Transformer 등으로 바뀔 가능성이 높아서, 이 장을 모든 유형의 뼈대로 씁니다.
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
-### 1-2. 이진 분류 정답 템플릿 (Q1 breast cancer 수정본, binary classification)
+### 1-2. 이진 분류 정답 코드 (Q1 breast cancer, binary classification)
 
 **사용처:** 표 데이터 이진 분류. `load_breast_cancer`, Pima, Wine 등.
 **목적:** 6:2:2 분할 → X만 표준화 → sigmoid 출력 → loss 곡선 → Test 지표, 혼동행렬.
@@ -519,7 +523,7 @@ print(classification_report(y_test, y_pred, digits=4))
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
-### 1-3. 회귀 정답 템플릿 (Q2 concrete 수정본, regression, 원래 단위 MAE)
+### 1-3. 회귀 정답 코드 (Q2 concrete, regression, 원래 단위 MAE)
 
 **사용처:** 표 데이터 회귀. concrete strength, 집값, 연비 등.
 **목적:** X, y 모두 표준화 → Dense(1) 선형 출력 → Test MSE/MAE(표준화 단위) → `inverse_transform`으로 원래 단위 MAE.
@@ -1625,11 +1629,11 @@ test_raw = values[val_end:]
 
 <p align="right"><a href="#top">⬆ 맨 위로</a></p>
 
-### 4-3. validation_data vs validation_split (중간고사 감점 포인트)
+### 4-3. validation_data vs validation_split
 
 | 방법 | 검증에 쓰이는 데이터 | 언제 |
 |---|---|---|
-| `validation_data=(X_val, y_val)` | 직접 나눈 val | **문제에서 6:2:2 등 val을 나누라고 하면 항상 이것** |
+| `validation_data=(X_val, y_val)` | 직접 나눈 val | val을 직접 나눴을 때 |
 | `validation_split=0.2` | train 배열의 **뒤쪽 20%** (섞기 전에 자름) | val을 따로 안 나눴을 때 (수업 CNN, LSTM 노트북) |
 
 수업 노트북 완성 예시에 `validation_split`이 있어도, 문제에서 val을 나누라고 하면 `validation_data`로 바꿉니다.
