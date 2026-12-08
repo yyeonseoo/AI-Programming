@@ -956,8 +956,8 @@ keys = [k for k in history.history if not k.startswith('val_') and k != 'learnin
 fig, axes = plt.subplots(1, len(keys), figsize=(6 * len(keys), 4))
 axes = np.atleast_1d(axes)
 for ax, k in zip(axes, keys):
-    ax.plot(history.history[k], label='Train')
-    ax.plot(history.history['val_' + k], label='Validation')
+    ax.plot(history.history[k], 'o-', ms=3, label='Train')               # 'o-': 점 + 선 (epoch 1개여도 보임)
+    ax.plot(history.history['val_' + k], 'o-', ms=3, label='Validation')
     ax.set_title(k); ax.set_xlabel('Epoch'); ax.legend(); ax.grid(alpha=0.3)
 plt.tight_layout(); plt.show()
 # loss만 그리라고 하면 keys = ['loss']
@@ -1090,7 +1090,7 @@ ConfusionMatrixDisplay(confusion_matrix(y_test, y_pred)).plot(cmap='Blues', xtic
 keys = [k for k in history.history if not k.startswith('val_') and k != 'learning_rate']
 fig, axes = plt.subplots(1, len(keys), figsize=(6 * len(keys), 4)); axes = np.atleast_1d(axes)
 for ax, k in zip(axes, keys):
-    ax.plot(history.history[k], label='Train'); ax.plot(history.history['val_' + k], label='Validation')
+    ax.plot(history.history[k], 'o-', ms=3, label='Train'); ax.plot(history.history['val_' + k], 'o-', ms=3, label='Validation')
     ax.set_title(k); ax.set_xlabel('Epoch'); ax.legend(); ax.grid(alpha=0.3)
 plt.tight_layout(); plt.show()
 ```
@@ -1262,7 +1262,7 @@ ConfusionMatrixDisplay(confusion_matrix(y_test, y_pred)).plot(cmap='Blues', xtic
 keys = [k for k in history.history if not k.startswith('val_') and k != 'learning_rate']
 fig, axes = plt.subplots(1, len(keys), figsize=(6 * len(keys), 4)); axes = np.atleast_1d(axes)
 for ax, k in zip(axes, keys):
-    ax.plot(history.history[k], label='Train'); ax.plot(history.history['val_' + k], label='Validation')
+    ax.plot(history.history[k], 'o-', ms=3, label='Train'); ax.plot(history.history['val_' + k], 'o-', ms=3, label='Validation')
     ax.set_title(k); ax.set_xlabel('Epoch'); ax.legend(); ax.grid(alpha=0.3)
 plt.tight_layout(); plt.show()
 ```
@@ -1441,7 +1441,7 @@ if MODE == 'last' and k > 1:
 keys = [k for k in history.history if not k.startswith('val_') and k != 'learning_rate']
 fig, axes = plt.subplots(1, len(keys), figsize=(6 * len(keys), 4)); axes = np.atleast_1d(axes)
 for ax, k in zip(axes, keys):
-    ax.plot(history.history[k], label='Train'); ax.plot(history.history['val_' + k], label='Validation')
+    ax.plot(history.history[k], 'o-', ms=3, label='Train'); ax.plot(history.history['val_' + k], 'o-', ms=3, label='Validation')
     ax.set_title(k); ax.set_xlabel('Epoch'); ax.legend(); ax.grid(alpha=0.3)
 plt.tight_layout(); plt.show()
 
@@ -1540,7 +1540,7 @@ else:
 keys = [k for k in history.history if not k.startswith('val_') and k != 'learning_rate']
 fig, axes = plt.subplots(1, len(keys), figsize=(6 * len(keys), 4)); axes = np.atleast_1d(axes)
 for ax, k in zip(axes, keys):
-    ax.plot(history.history[k], label='Train'); ax.plot(history.history['val_' + k], label='Validation')
+    ax.plot(history.history[k], 'o-', ms=3, label='Train'); ax.plot(history.history['val_' + k], 'o-', ms=3, label='Validation')
     ax.set_title(k); ax.set_xlabel('Epoch'); ax.legend(); ax.grid(alpha=0.3)
 plt.tight_layout(); plt.show()
 ```
