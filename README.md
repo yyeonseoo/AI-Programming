@@ -13,7 +13,8 @@
 - 변수 이름은 문서 전체에서 통일했습니다: `df`, `X`, `y`, `X_train`, `X_val`, `X_test`, `y_train`, `y_val`, `y_test`, `model`, `history`
 - 모델 코드는 **교수님 노트북 코드 그대로**이고, 문제 조건에 맞춰 바꾸는 자리에 `# ◀` 주석이 있습니다.
 - 처음부터 끝까지 한 번에 돌아가는 코드는 [9. 유형별 완성 템플릿](#9-유형별-완성-템플릿-교수님-노트북-흐름-그대로)에 있습니다. 유형에 맞는 템플릿을 붙여 넣고 `◀` 자리만 고칩니다.
-- 문제에 실습 이름이 그대로 나오면(예: "L19_01처럼") [LABS.md](LABS.md)에서 그 실습 원본 코드를 찾습니다.
+- **기말 범위 실습 노트북 20개 전체 코드**는 [10장](#10-실습-코드-전체-교수님-노트북-그대로-부분별로-골라-쓰기)에 소제목 단위로 있습니다(데이터, 클래스, 학습, 평가를 골라 복사).
+- 실습별 상세 설명, 변형 대비, 직접 해보기 정답은 [LABS.md](LABS.md)에 있습니다.
 
 **문제 푸는 순서**
 
@@ -84,10 +85,31 @@
   - [9-B. LSTM 텍스트 분류 (L16)](#9-b-lstm-텍스트-분류-l16)
   - [9-C. Transformer Encoder 텍스트 분류 (L19_01)](#9-c-transformer-encoder-텍스트-분류-l19_01)
   - [9-D. Transformer Encoder 회귀 (L19_03 IK)](#9-d-transformer-encoder-회귀-l19_03-ik)
-  - [9-E. 나머지 유형 (원본 전체 코드)](#9-e-나머지-유형-원본-전체-코드)
-- **[10. 자주 나는 오류와 해결](#10-자주-나는-오류와-해결)**
-- **[11. 시험 전 체크리스트](#11-시험-전-체크리스트)**
-- **[12. 실습별 원본 코드 (LABS.md)](#12-실습별-원본-코드-labsmd)**
+  - [9-E. 나머지 유형 (10장 실습 코드로)](#9-e-나머지-유형-10장-실습-코드로)
+- **[10. 실습 코드 전체 (교수님 노트북 그대로, 부분별로 골라 쓰기)](#10-실습-코드-전체-교수님-노트북-그대로-부분별로-골라-쓰기)**
+  - [10-1. L14_01 MNIST FC → Basic CNN → Deeper CNN (Lab3)](#10-1-l14_01-mnist-fc--basic-cnn--deeper-cnn-lab3)
+  - [10-2. L14_02 CIFAR-10 CNN + TensorBoard (Lab3)](#10-2-l14_02-cifar-10-cnn--tensorboard-lab3)
+  - [10-3. L16 IMDB LSTM 감정 분류](#10-3-l16-imdb-lstm-감정-분류)
+  - [10-4. L19_01 Transformer Encoder 텍스트 분류 IMDB, Reuters (Lab4)](#10-4-l19_01-transformer-encoder-텍스트-분류-imdb-reuters-lab4)
+  - [10-5. L19_02 ViT 전이학습 CIFAR-10 (Lab4)](#10-5-l19_02-vit-전이학습-cifar-10-lab4)
+  - [10-6. L19_03 Transformer Encoder 역기구학 IK (Lab4)](#10-6-l19_03-transformer-encoder-역기구학-ik-lab4)
+  - [10-7. L19_04a Transformer Decoder-only 시계열 Direct (Lab4)](#10-7-l19_04a-transformer-decoder-only-시계열-direct-lab4)
+  - [10-8. L19_04b Transformer Decoder-only 시계열 Residual (Lab4)](#10-8-l19_04b-transformer-decoder-only-시계열-residual-lab4)
+  - [10-9. L19_05 Transformer Encoder-Decoder 시계열 (Lab4)](#10-9-l19_05-transformer-encoder-decoder-시계열-lab4)
+  - [10-10. L19_FS_01 Patch Transformer 단변량 (Lab4 Further Study)](#10-10-l19_fs_01-patch-transformer-단변량-lab4-further-study)
+  - [10-11. L19_FS_02 Patch Transformer 다변량 Channel Independence](#10-11-l19_fs_02-patch-transformer-다변량-channel-independence)
+  - [10-12. L19_FS_03 Patch Transformer 다변량 CI + RevIN](#10-12-l19_fs_03-patch-transformer-다변량-ci--revin)
+  - [10-13. L20 I-JEPA 자기지도학습 CIFAR-10](#10-13-l20-i-jepa-자기지도학습-cifar-10)
+  - [10-14. L21_01 CLIP, SigLIP zero-shot 분류](#10-14-l21_01-clip-siglip-zero-shot-분류)
+  - [10-15. L21_02 BLIP 캡션, VQA](#10-15-l21_02-blip-캡션-vqa)
+  - [10-16. L21_03 Florence-2 캡션, 객체 검출, grounding](#10-16-l21_03-florence-2-캡션-객체-검출-grounding)
+  - [10-17. L22 VAE MNIST](#10-17-l22-vae-mnist)
+  - [10-18. L23_01 DCGAN MNIST](#10-18-l23_01-dcgan-mnist)
+  - [10-19. L23_02 ProGAN 사전학습 모델](#10-19-l23_02-progan-사전학습-모델)
+  - [10-20. L24 VQ-VAE 이미지 토큰](#10-20-l24-vq-vae-이미지-토큰)
+- **[11. 자주 나는 오류와 해결](#11-자주-나는-오류와-해결)**
+- **[12. 시험 전 체크리스트](#12-시험-전-체크리스트)**
+- **[13. 실습 설명, 변형 대비 (LABS.md)](#13-실습-설명-변형-대비-labsmd)**
 
 [⬆ 맨 위로](#top)
 
@@ -1763,21 +1785,7808 @@ plt.xlabel("Test sample"); plt.ylabel(joint_columns[joint_index]); plt.legend();
 
 [⬆ 맨 위로](#top)
 
-### 9-E. 나머지 유형 (원본 전체 코드)
+### 9-E. 나머지 유형 (10장 실습 코드로)
 
-| 유형 | 전체 코드 |
+| 유형 | 실습 코드 |
 |---|---|
-| 시계열 Decoder-only (teacher forcing, 자기회귀 예측) L19_04a/b | [LABS 9-9](LABS.md#9-9-시계열-decoder-l19_04a-전체-코드-direct-prediction-처음부터-끝까지), [9-10](LABS.md#9-10-시계열-decoder-l19_04b-전체-코드-residual-prediction-처음부터-끝까지) |
-| 시계열 Encoder-Decoder L19_05 | [LABS 9-11](LABS.md#9-11-시계열-enc-dec-전체-코드-l19_05-처음부터-끝까지) |
-| CIFAR-10 CNN + TensorBoard L14_02 | [LABS 9-4](LABS.md#9-4-cifar-10-tensorboard-전체-코드-cifar-10-cnn--tensorboard-l14_02-full-code) |
-| CLIP, SigLIP zero-shot L21_01 | [LABS 9-16](LABS.md#9-16-vlm-lab-1-clip--siglip-전체-코드-zero-shot-classification-최종본) |
-| VAE L22 | [LABS 9-19](LABS.md#9-19-vae-전체-코드-vae-mnist-완성본-한-번에-실행) |
-| DCGAN L23 | [LABS 9-20](LABS.md#9-20-gan-dcgan-전체-코드-mnist-한-번에-실행) |
+| CIFAR-10 CNN + TensorBoard | [10-2](#10-2-l14_02-cifar-10-cnn--tensorboard-lab3) |
+| ViT 전이학습 | [10-5](#10-5-l19_02-vit-전이학습-cifar-10-lab4) |
+| 시계열 Decoder-only (teacher forcing, 자기회귀 예측) | [10-7](#10-7-l19_04a-transformer-decoder-only-시계열-direct-lab4) Direct, [10-8](#10-8-l19_04b-transformer-decoder-only-시계열-residual-lab4) Residual |
+| 시계열 Encoder-Decoder | [10-9](#10-9-l19_05-transformer-encoder-decoder-시계열-lab4) |
+| Patch Transformer | [10-10](#10-10-l19_fs_01-patch-transformer-단변량-lab4-further-study), [10-11](#10-11-l19_fs_02-patch-transformer-다변량-channel-independence), [10-12](#10-12-l19_fs_03-patch-transformer-다변량-ci--revin) |
+| I-JEPA | [10-13](#10-13-l20-i-jepa-자기지도학습-cifar-10) |
+| CLIP, SigLIP / BLIP / Florence-2 | [10-14](#10-14-l21_01-clip-siglip-zero-shot-분류), [10-15](#10-15-l21_02-blip-캡션-vqa), [10-16](#10-16-l21_03-florence-2-캡션-객체-검출-grounding) |
+| VAE | [10-17](#10-17-l22-vae-mnist) |
+| DCGAN / ProGAN | [10-18](#10-18-l23_01-dcgan-mnist), [10-19](#10-19-l23_02-progan-사전학습-모델) |
+| VQ-VAE | [10-20](#10-20-l24-vq-vae-이미지-토큰) |
 | 표 데이터 분류, 회귀 (중간고사 유형) | [LABS 1-2](LABS.md#1-2-이진-분류-정답-코드-q1-breast-cancer-binary-classification), [1-3](LABS.md#1-3-회귀-정답-코드-q2-concrete-regression-원래-단위-mae), [MIDTERM.md 14장](MIDTERM.md#14-기출-유형별-완성-템플릿) |
 
 [⬆ 맨 위로](#top)
 
-## 10. 자주 나는 오류와 해결
+## 10. 실습 코드 전체 (교수님 노트북 그대로, 부분별로 골라 쓰기)
+
+> 기말 범위 노트북 전부를 **교수님 코드 그대로** 옮겼습니다. 노트북의 소제목 단위로 나눠 두었으니 필요한 부분만 복사해 씁니다(데이터만, 클래스만, 학습만 등).
+> 문제 조건에 맞춰 바꾸는 자리(상수, 데이터, 입력 shape, 출력층, epochs, batch, patience, 학습률, 프롬프트 등)에 `# ◀` 표시를 붙였습니다.
+> 셀은 위에서부터 순서대로 실행해야 앞에서 만든 변수를 뒤에서 씁니다. 각 실습의 상세 설명, 변형 대비, 직접 해보기 정답은 [LABS.md](LABS.md)에 있습니다.
+
+### 10-1. L14_01 MNIST FC → Basic CNN → Deeper CNN (Lab3)
+
+노트북: `L14_01_CNN.ipynb`
+
+#### 1.1 Dataset 불러오기
+
+```python
+from tensorflow.keras.datasets import mnist
+
+(X_train, y_train), (X_test, y_test) = mnist.load_data()   # ◀
+
+print('Train size:', X_train.shape[0])
+print('Test size:', X_test.shape[0])
+print(X_train.shape)
+print(X_test.shape)
+```
+
+#### 1.2 Pixel 값 확인
+
+```python
+image = X_train[0]
+
+for row in image:
+    print(" ".join(f"{value:3d}" for value in row))
+```
+
+#### 1.3 Input Scaling
+
+```python
+X_train = X_train.astype("float32") / 255.0
+X_test = X_test.astype("float32") / 255.0
+```
+
+#### 1.4 Label Encoding
+
+```python
+from tensorflow.keras.utils import to_categorical
+
+y_train_onehot = to_categorical(y_train, 10)
+y_test_onehot = to_categorical(y_test, 10)
+
+print("Original label:", y_train[0])
+print("One-hot label:", y_train_onehot[0])
+```
+
+#### 2.1 Image Flattening
+
+```python
+X_train = X_train.reshape(-1, 28 * 28)
+X_test = X_test.reshape(-1, 28 * 28)
+
+print("X_train:", X_train.shape)
+print("X_test:", X_test.shape)
+```
+
+#### 2.2 FC Network 구성
+
+```python
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Input, Dense
+
+model = Sequential([
+    Input(shape=(784,)),   # ◀
+    Dense(512, activation="relu"),   # ◀
+    Dense(10, activation="softmax")   # ◀
+])
+
+model.compile(
+    optimizer="adam",
+    loss="categorical_crossentropy",
+    metrics=["accuracy"]
+)
+
+model.summary()
+```
+
+#### 2.3 FC Network 학습
+
+```python
+from tensorflow.keras.callbacks import (
+    EarlyStopping,
+    ModelCheckpoint
+)
+
+early_stopping = EarlyStopping(
+    monitor="val_loss",
+    patience=10,   # ◀
+    restore_best_weights=True
+)
+
+checkpoint = ModelCheckpoint(
+    "mnist_fc_best.keras",
+    monitor="val_loss",
+    save_best_only=True
+)
+
+history = model.fit(
+    X_train,
+    y_train_onehot,
+    validation_split=0.25,   # ◀
+    epochs=30,   # ◀
+    batch_size=200,   # ◀
+    callbacks=[early_stopping, checkpoint],
+    verbose=1
+)
+```
+
+#### 2.4 FC Network 평가
+
+```python
+test_loss, test_accuracy = model.evaluate(
+    X_test,
+    y_test_onehot,
+    verbose=0
+)
+
+print(f"Test loss: {test_loss:.4f}")
+print(f"Test accuracy: {test_accuracy:.4f}")
+```
+
+#### 2.5 Learning Curve
+
+```python
+import matplotlib.pyplot as plt
+
+plt.plot(history.history["loss"],
+         label="Training Loss")   # ◀
+plt.plot(history.history["val_loss"],
+         label="Validation Loss")   # ◀
+
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+#### 3.1 Image Shape 복원
+
+```python
+X_train = X_train.reshape(-1, 28, 28, 1)
+X_test = X_test.reshape(-1, 28, 28, 1)
+
+print("X_train:", X_train.shape)
+print("X_test:", X_test.shape)
+```
+
+#### 3.2 Basic CNN 구성
+
+```python
+from tensorflow.keras import backend as K
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import (
+    Input,
+    Conv2D,
+    BatchNormalization,
+    ReLU,
+    MaxPooling2D,
+    Flatten,
+    Dense,
+    Dropout
+)
+
+K.clear_session()
+
+model = Sequential([
+    Input(shape=(28, 28, 1)),   # ◀
+
+    Conv2D(32, kernel_size=(3, 3)),   # ◀
+    BatchNormalization(),
+    ReLU(),
+
+    Conv2D(64, kernel_size=(3, 3)),   # ◀
+    BatchNormalization(),
+    ReLU(),
+
+    MaxPooling2D(pool_size=(2, 2)),
+
+    Flatten(),
+    Dense(128, activation="relu"),   # ◀
+    Dropout(0.3),   # ◀
+
+    Dense(10, activation="softmax")   # ◀
+])
+
+model.summary()
+```
+
+#### 3.3 Basic CNN Compile 및 Training
+
+```python
+from tensorflow.keras.callbacks import (
+    EarlyStopping,
+    ModelCheckpoint
+)
+
+model.compile(
+    optimizer="adam",
+    loss="categorical_crossentropy",
+    metrics=["accuracy"]
+)
+
+early_stopping = EarlyStopping(
+    monitor="val_loss",
+    patience=5,   # ◀
+    restore_best_weights=True
+)
+
+checkpoint = ModelCheckpoint(
+    "mnist_cnn1_best.keras",
+    monitor="val_loss",
+    save_best_only=True
+)
+
+history = model.fit(
+    X_train,
+    y_train_onehot,
+    validation_split=0.25,   # ◀
+    epochs=30,   # ◀
+    batch_size=200,   # ◀
+    callbacks=[early_stopping, checkpoint],
+    verbose=1
+)
+```
+
+#### 3.4 Basic CNN 평가
+
+```python
+test_loss, test_accuracy = model.evaluate(
+    X_test,
+    y_test_onehot,
+    verbose=0
+)
+
+print(f"Test loss: {test_loss:.4f}")
+print(f"Test accuracy: {test_accuracy:.4f}")
+```
+
+#### 3.5 Learning Curve
+
+```python
+import matplotlib.pyplot as plt
+
+plt.plot(
+    history.history["loss"],
+    label="Training Loss"   # ◀
+)
+plt.plot(
+    history.history["val_loss"],
+    label="Validation Loss"   # ◀
+)
+
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+#### 4.1 Deeper CNN 구성
+
+```python
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import (
+    Input,
+    Conv2D,
+    BatchNormalization,
+    ReLU,
+    MaxPooling2D,
+    Flatten,
+    Dense,
+    Dropout
+)
+
+model = Sequential([
+    Input(shape=(28, 28, 1)),   # ◀
+
+    Conv2D(
+        32,
+        kernel_size=(3, 3),
+        padding="same",
+        use_bias=False
+    ),
+    BatchNormalization(),
+    ReLU(),
+
+    Conv2D(
+        64,
+        kernel_size=(3, 3),
+        padding="same",
+        use_bias=False
+    ),
+    BatchNormalization(),
+    ReLU(),
+    MaxPooling2D(pool_size=(2, 2)),
+
+    Conv2D(
+        128,
+        kernel_size=(3, 3),
+        padding="same",
+        use_bias=False
+    ),
+    BatchNormalization(),
+    ReLU(),
+    MaxPooling2D(pool_size=(2, 2)),
+
+    Flatten(),
+    Dense(128, activation="relu"),   # ◀
+    Dropout(0.3),   # ◀
+
+    Dense(10, activation="softmax")   # ◀
+])
+model.summary()
+```
+
+#### 4.2 Model Compile
+
+```python
+model.compile(
+    optimizer="adam",
+    loss="categorical_crossentropy",
+    metrics=["accuracy"]
+)
+```
+
+#### 4.3 Training Callbacks
+
+```python
+from tensorflow.keras.callbacks import ReduceLROnPlateau
+
+early_stopping = EarlyStopping(
+    monitor="val_loss",
+    patience=8,   # ◀
+    restore_best_weights=True,
+    verbose=1
+)
+
+checkpoint = ModelCheckpoint(
+    "mnist_cnn2_best.keras",
+    monitor="val_loss",
+    save_best_only=True,
+    verbose=1
+)
+
+reduce_lr = ReduceLROnPlateau(
+    monitor="val_loss",
+    factor=0.5,
+    patience=3,   # ◀
+    min_lr=1e-5,
+    verbose=1
+)
+```
+
+#### 4.4 Deeper CNN 학습
+
+```python
+history = model.fit(
+    X_train,
+    y_train_onehot,
+    validation_split=0.25,   # ◀
+    epochs=30,   # ◀
+    batch_size=128,   # ◀
+    callbacks=[
+        early_stopping,
+        checkpoint,
+        reduce_lr
+    ],
+    verbose=1
+)
+```
+
+#### 4.5 Deeper CNN 평가
+
+```python
+test_loss, test_accuracy = model.evaluate(
+    X_test,
+    y_test_onehot,
+    verbose=0
+)
+
+print(f"Test loss: {test_loss:.4f}")
+print(f"Test accuracy: {test_accuracy:.4f}")
+```
+
+#### 4.6 Learning Curve
+
+```python
+plt.plot(history.history["loss"], label="Training Loss")   # ◀
+plt.plot(history.history["val_loss"], label="Validation Loss")   # ◀
+
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+#### 5.1 잘못 분류된 Sample 확인
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Predict test samples
+y_prob = model.predict(X_test, verbose=0)
+y_pred = np.argmax(y_prob, axis=1)
+y_true = np.argmax(y_test_onehot, axis=1)
+
+# Find incorrect predictions
+incorrect_indices = np.where(y_pred != y_true)[0]
+
+print("Number of incorrect predictions:",
+      len(incorrect_indices))
+
+# Randomly select 20 incorrect samples
+rng = np.random.default_rng(42)
+sample_indices = rng.choice(
+    incorrect_indices,
+    size=min(20, len(incorrect_indices)),
+    replace=False
+)
+
+# Visualize incorrect samples
+fig, axes = plt.subplots(4, 5, figsize=(10, 8))
+
+for ax, idx in zip(axes.ravel(), sample_indices):
+    ax.imshow(X_test[idx].squeeze(), cmap="gray")
+    ax.set_title(
+        f"True: {y_true[idx]} | Pred: {y_pred[idx]}",
+        fontsize=10
+    )
+    ax.axis("off")
+
+plt.suptitle(
+    "Examples of Incorrect Predictions",
+    fontsize=16
+)
+plt.tight_layout()
+plt.show()
+```
+
+#### 6.1 Dataset 교체
+
+```python
+from tensorflow.keras.datasets import fashion_mnist
+import matplotlib.pyplot as plt
+
+(X_train, y_train), (X_test, y_test) = fashion_mnist.load_data()   # ◀
+
+print('Train size:', X_train.shape[0])
+print('Test size:', X_test.shape[0])
+print(X_train.shape)
+print(X_test.shape)
+
+plt.imshow(X_train[0], cmap = 'gray')
+plt.show()
+plt.imshow(X_train[59999], cmap = 'gray')
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-2. L14_02 CIFAR-10 CNN + TensorBoard (Lab3)
+
+노트북: `L14_02_TensorBoard.ipynb`
+
+#### Lab 3: CIFAR-10 CNN Training with TensorBoard
+
+```python
+import datetime
+import numpy as np
+import matplotlib.pyplot as plt
+import tensorflow as tf
+
+from tensorflow.keras.datasets import cifar10
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import (
+    Input, Conv2D, BatchNormalization, ReLU,
+    MaxPooling2D, Flatten, Dense, Dropout
+)
+from tensorflow.keras.callbacks import (
+    TensorBoard, EarlyStopping, ModelCheckpoint
+)
+from tensorflow.keras.utils import to_categorical
+
+tf.keras.utils.set_random_seed(42)
+print("TensorFlow version:", tf.__version__)
+```
+
+#### 1. CIFAR-10 Dataset 불러오기
+
+```python
+(X_train, y_train), (X_test, y_test) = cifar10.load_data()   # ◀
+
+class_names = [   # ◀
+    "airplane", "automobile", "bird", "cat", "deer",
+    "dog", "frog", "horse", "ship", "truck"
+]
+
+print("Train size:", X_train.shape[0])
+print("Test size:", X_test.shape[0])
+print("X_train:", X_train.shape)
+print("X_test:", X_test.shape)
+print("y_train:", y_train.shape)
+print("y_test:", y_test.shape)
+
+fig, axes = plt.subplots(2, 5, figsize=(10, 4))
+
+for i, ax in enumerate(axes.ravel()):
+    ax.imshow(X_train[i])
+    ax.set_title(class_names[int(y_train[i, 0])])
+    ax.axis("off")
+
+plt.tight_layout()
+plt.show()
+```
+
+#### 2. Dataset Preprocessing
+
+```python
+X_train = X_train.astype("float32") / 255.0
+X_test = X_test.astype("float32") / 255.0
+
+y_train = to_categorical(y_train, 10)
+y_test = to_categorical(y_test, 10)
+
+print("X_train:", X_train.shape)
+print("y_train:", y_train.shape)
+```
+
+#### 3. CNN 구성
+
+```python
+model = Sequential([
+    Input(shape=(32, 32, 3)),   # ◀
+
+    Conv2D(32, (3, 3), padding="same", use_bias=False),   # ◀
+    BatchNormalization(),
+    ReLU(),
+    Conv2D(32, (3, 3), padding="same", use_bias=False),   # ◀
+    BatchNormalization(),
+    ReLU(),
+    MaxPooling2D((2, 2)),
+    Dropout(0.25),   # ◀
+
+    Conv2D(64, (3, 3), padding="same", use_bias=False),   # ◀
+    BatchNormalization(),
+    ReLU(),
+    Conv2D(64, (3, 3), padding="same", use_bias=False),   # ◀
+    BatchNormalization(),
+    ReLU(),
+    MaxPooling2D((2, 2)),
+    Dropout(0.25),   # ◀
+
+    Flatten(),
+    Dense(128, activation="relu"),   # ◀
+    Dropout(0.5),   # ◀
+    Dense(10, activation="softmax")   # ◀
+])
+
+model.compile(
+    optimizer="adam",
+    loss="categorical_crossentropy",
+    metrics=["accuracy"]
+)
+
+model.summary()
+```
+
+#### 4. TensorBoard 추가
+
+```python
+log_dir = "logs/fit/" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+
+tensorboard_cb = TensorBoard(
+    log_dir=log_dir,
+    histogram_freq=1
+)
+
+early_stopping = EarlyStopping(
+    monitor="val_loss",
+    patience=8,   # ◀
+    restore_best_weights=True,
+    verbose=1
+)
+
+checkpoint = ModelCheckpoint(
+    "cifar10_cnn_best.keras",
+    monitor="val_loss",
+    save_best_only=True,
+    verbose=1
+)
+
+print("TensorBoard log directory:", log_dir)
+```
+
+#### 5. Model Training
+
+```python
+history = model.fit(
+    X_train,
+    y_train,
+    validation_split=0.25,   # ◀
+    epochs=30,   # ◀
+    batch_size=128,   # ◀
+    callbacks=[
+        tensorboard_cb,
+        early_stopping,
+        checkpoint
+    ],
+    verbose=1
+)
+```
+
+#### 6. Model 평가
+
+```python
+test_loss, test_accuracy = model.evaluate(
+    X_test,
+    y_test,
+    verbose=0
+)
+
+print(f"Test loss: {test_loss:.4f}")
+print(f"Test accuracy: {test_accuracy:.4f}")
+```
+
+#### 7. TensorBoard 실행
+
+```python
+%load_ext tensorboard
+%tensorboard --logdir logs/fit
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-3. L16 IMDB LSTM 감정 분류
+
+노트북: `L16_IMDB_LSTM.ipynb`
+
+#### 1. 라이브러리와 기본 설정
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+import tensorflow as tf
+
+from tensorflow.keras.datasets import imdb
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+from tensorflow.keras.callbacks import EarlyStopping
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import (
+    Input, Embedding, LSTM, Dense
+)
+
+tf.keras.utils.set_random_seed(42)
+
+VOCAB_SIZE = 10_000   # ◀
+MAX_LEN = 200   # ◀
+EMBED_DIM = 32   # ◀
+LSTM_UNITS = 32   # ◀
+```
+
+#### 2. IMDB Dataset 불러오기
+
+```python
+(X_train, y_train), (X_test, y_test) = imdb.load_data(   # ◀
+    num_words=VOCAB_SIZE   # ◀
+)
+
+print("Train samples:", len(X_train))
+print("Test samples:", len(X_test))
+print("First label:", y_train[0])
+print("First review length:", len(X_train[0]))
+print("First 20 word indices:", X_train[0][:20])
+```
+
+#### 3. Sequence 길이 맞추기
+
+```python
+X_train = pad_sequences(
+    X_train,
+    maxlen=MAX_LEN,   # ◀
+    padding="post",
+    truncating="post"
+)
+
+X_test = pad_sequences(
+    X_test,
+    maxlen=MAX_LEN,   # ◀
+    padding="post",
+    truncating="post"
+)
+
+print("X_train:", X_train.shape)
+print("X_test:", X_test.shape)
+```
+
+#### 4. Basic LSTM Classifier
+
+```python
+lstm_model = Sequential([
+    Input(shape=(MAX_LEN,)),   # ◀
+    Embedding(VOCAB_SIZE, EMBED_DIM, mask_zero=True),
+    LSTM(LSTM_UNITS),   # ◀
+    Dense(1, activation="sigmoid")   # ◀
+])
+
+lstm_model.compile(
+    optimizer="adam",
+    loss="binary_crossentropy",
+    metrics=["accuracy"]
+)
+
+lstm_model.summary()
+```
+
+#### 5. Model Training
+
+```python
+early_stopping = EarlyStopping(
+    monitor="val_loss",
+    patience=2,   # ◀
+    restore_best_weights=True
+)
+
+history_lstm = lstm_model.fit(
+    X_train,
+    y_train,
+    validation_split=0.2,   # ◀
+    epochs=10,   # ◀
+    batch_size=128,   # ◀
+    callbacks=[early_stopping],
+    verbose=1
+)
+```
+
+#### 6. Test Set 평가
+
+```python
+lstm_loss, lstm_acc = lstm_model.evaluate(
+    X_test,
+    y_test,
+    verbose=0
+)
+
+print(f"Test loss: {lstm_loss:.4f}")
+print(f"Test accuracy: {lstm_acc:.4f}")
+```
+
+#### 7. Learning Curve
+
+```python
+plt.plot(history_lstm.history["loss"], label="Training Loss")   # ◀
+plt.plot(history_lstm.history["val_loss"], label="Validation Loss")   # ◀
+
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.legend()
+plt.grid()
+plt.show()
+```
+
+#### 8. Review 하나의 Prediction 확인
+
+```python
+sample_id = 0
+sample = X_test[sample_id:sample_id + 1]
+
+probability = lstm_model.predict(
+    sample,
+    verbose=0
+)[0, 0]
+
+prediction = int(probability >= 0.5)
+
+print(
+    "True label:",
+    "Positive" if y_test[sample_id] == 1 else "Negative"
+)
+
+print(
+    "Prediction:",
+    "Positive" if prediction == 1 else "Negative"
+)
+
+print(f"Positive probability: {probability:.4f}")
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-4. L19_01 Transformer Encoder 텍스트 분류 IMDB, Reuters (Lab4)
+
+노트북: `L19_01_Transformer_Encoder_Text.ipynb`
+
+#### 1. 실습 환경 설정
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+import tensorflow as tf
+
+from tensorflow import keras
+from tensorflow.keras import layers
+from tensorflow.keras.datasets import imdb, reuters
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+
+tf.keras.utils.set_random_seed(42)
+
+VOCAB_SIZE = 10000   # ◀
+MAX_LEN = 200   # ◀
+EMBED_DIM = 32   # ◀
+NUM_HEADS = 2   # ◀
+FF_DIM = 64   # ◀
+```
+
+#### 2. Transformer Encoder 구성
+
+```python
+class TokenAndPositionEmbedding(layers.Layer):
+    def __init__(self, max_len, vocab_size, embed_dim):
+        super().__init__()
+        self.supports_masking = True
+
+        self.token_embedding = layers.Embedding(vocab_size, embed_dim, mask_zero=True)
+        self.position_embedding = layers.Embedding(max_len, embed_dim)
+
+    def call(self, inputs):
+        positions = keras.ops.arange(0, keras.ops.shape(inputs)[1], 1)
+        return self.token_embedding(inputs) + self.position_embedding(positions)
+
+    def compute_mask(self, inputs, mask=None):
+        return keras.ops.not_equal(inputs, 0)
+
+
+class TransformerEncoder(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+        self.supports_masking = True
+
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads, key_dim=embed_dim // num_heads, dropout=dropout
+        )
+
+        self.ffn = keras.Sequential([
+            layers.Dense(ff_dim, activation="relu"),
+            layers.Dense(embed_dim)
+        ])
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs, mask=None):
+        attention_mask = None
+        if mask is not None:
+            attention_mask = keras.ops.expand_dims(mask, axis=1)
+
+        attention_output = self.attention(inputs, inputs, attention_mask=attention_mask)
+        x = self.norm1(inputs + self.dropout1(attention_output))
+
+        ffn_output = self.ffn(x)
+        return self.norm2(x + self.dropout2(ffn_output))
+
+    def compute_mask(self, inputs, mask=None):
+        return mask
+
+
+class MaskedGlobalMaxPooling1D(layers.Layer):
+    def call(self, inputs, mask=None):
+        if mask is not None:
+            mask = keras.ops.expand_dims(mask, axis=-1)
+            inputs = keras.ops.where(mask, inputs, keras.ops.cast(-1e9, inputs.dtype))
+
+        return keras.ops.max(inputs, axis=1)
+```
+
+#### Classification Model
+
+```python
+def build_classifier(num_classes):
+    inputs = keras.Input(shape=(MAX_LEN,), dtype="int32")   # ◀
+
+    embedding_layer = TokenAndPositionEmbedding(MAX_LEN, VOCAB_SIZE, EMBED_DIM)
+    x = embedding_layer(inputs)
+
+    encoder_layer = TransformerEncoder(EMBED_DIM, NUM_HEADS, FF_DIM)
+    x = encoder_layer(x)
+
+    pooling_layer = MaskedGlobalMaxPooling1D()
+    x = pooling_layer(x)
+
+    dropout_layer = layers.Dropout(0.2)   # ◀
+    x = dropout_layer(x)
+
+    if num_classes == 2:
+        output_layer = layers.Dense(1, activation="sigmoid")   # ◀
+    else:
+        output_layer = layers.Dense(num_classes, activation="softmax")
+
+    outputs = output_layer(x)
+
+    model = keras.Model(inputs, outputs)
+    return model
+```
+
+#### 3. IMDB — Binary Classification
+
+```python
+(X_train, y_train), (X_test, y_test) = imdb.load_data(num_words=VOCAB_SIZE)   # ◀
+
+X_train = pad_sequences(
+    X_train,
+    maxlen=MAX_LEN,   # ◀
+    padding="post",
+    truncating="post"
+)
+
+X_test = pad_sequences(
+    X_test,
+    maxlen=MAX_LEN,   # ◀
+    padding="post",
+    truncating="post"
+)
+
+print("Train:", X_train.shape, y_train.shape)
+print("Test :", X_test.shape, y_test.shape)
+
+imdb_model = build_classifier(num_classes=2)
+
+imdb_model.compile(
+    optimizer="adam",
+    loss="binary_crossentropy",
+    metrics=["accuracy"]
+)
+
+imdb_model.summary()
+
+imdb_early_stopping = keras.callbacks.EarlyStopping(
+    monitor="val_loss",
+    patience=2,   # ◀
+    restore_best_weights=True
+)
+
+imdb_history = imdb_model.fit(
+    X_train,
+    y_train,
+    validation_split=0.2,   # ◀
+    epochs=10,   # ◀
+    batch_size=128,   # ◀
+    callbacks=[imdb_early_stopping],
+    verbose=1
+)
+
+test_loss, test_acc = imdb_model.evaluate(
+    X_test, y_test, verbose=0
+)
+
+print(f"IMDB Test Accuracy: {test_acc:.4f}")
+```
+
+#### Learning Curve
+
+```python
+plt.plot(imdb_history.history["loss"], label="Train")   # ◀
+plt.plot(imdb_history.history["val_loss"], label="Validation")   # ◀
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.legend()
+plt.show()
+```
+
+#### 4. Reuters — Multiclass Classification
+
+```python
+(X_train_r, y_train_r), (X_test_r, y_test_r) = reuters.load_data(num_words=VOCAB_SIZE)   # ◀
+
+X_train_r = pad_sequences(
+    X_train_r,
+    maxlen=MAX_LEN,   # ◀
+    padding="post",
+    truncating="post"
+)
+
+X_test_r = pad_sequences(
+    X_test_r,
+    maxlen=MAX_LEN,   # ◀
+    padding="post",
+    truncating="post"
+)
+
+NUM_CLASSES = int(np.max(y_train_r)) + 1   # ◀
+
+print("Train:", X_train_r.shape, y_train_r.shape)
+print("Test :", X_test_r.shape, y_test_r.shape)
+print("Classes:", NUM_CLASSES)
+
+reuters_model = build_classifier(num_classes=NUM_CLASSES)
+
+reuters_model.compile(
+    optimizer="adam",
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)
+
+reuters_model.summary()
+
+reuters_early_stopping = keras.callbacks.EarlyStopping(
+    monitor="val_loss",
+    patience=2,   # ◀
+    restore_best_weights=True
+)
+
+reuters_history = reuters_model.fit(
+    X_train_r,
+    y_train_r,
+    validation_split=0.2,   # ◀
+    epochs=10,   # ◀
+    batch_size=128,   # ◀
+    callbacks=[reuters_early_stopping],
+    verbose=1
+)
+
+test_loss, test_acc = reuters_model.evaluate(
+    X_test_r, y_test_r, verbose=0
+)
+
+print(f"Reuters Test Accuracy: {test_acc:.4f}")
+
+plt.plot(reuters_history.history["loss"], label="Train")   # ◀
+plt.plot(reuters_history.history["val_loss"], label="Validation")   # ◀
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.legend()
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-5. L19_02 ViT 전이학습 CIFAR-10 (Lab4)
+
+노트북: `L19_02_ViT_CIFAR10_Transfer_Learning_fixed_v2.ipynb`
+
+#### AI Programming — Lecture 19
+
+```python
+# TensorFlow용 Hugging Face ViT 호환 버전 설치
+%pip install -q "tensorflow==2.21.0" "tf-keras==2.21.0" "transformers==4.57.1" "datasets>=4.0,<5.0" "fsspec"
+
+print("설치 완료. 처음 설치한 경우 import 오류가 계속되면 Runtime → Restart session 후 이 셀부터 다시 실행하세요.")
+```
+
+#### 1. Pretrained ViT Fine-Tuning
+
+```python
+# Hugging Face Transformers 4.x의 TensorFlow 모델이 legacy TF-Keras를 사용하도록 설정
+import os
+os.environ["TF_USE_LEGACY_KERAS"] = "1"
+
+import tensorflow as tf
+from transformers import TFViTForImageClassification, ViTImageProcessor
+from datasets import load_dataset
+import numpy as np
+import matplotlib.pyplot as plt
+
+print("TensorFlow:", tf.__version__)
+print("Note: TensorFlow deprecation warning from Transformers 4.x can be ignored for this lab.")
+
+# 1. 데이터셋 로드
+dataset = load_dataset("cifar10")
+
+# 2. Image processor
+checkpoint = "google/vit-base-patch16-224-in21k"   # ◀
+processor = ViTImageProcessor.from_pretrained(checkpoint)   # ◀
+
+# 3. 전처리 함수 정의
+def transform(example):
+    inputs = processor(images=example["img"], return_tensors="np")
+    inputs["label"] = example["label"]
+    return inputs
+
+# 4. 소규모 샘플 데이터 변환 (속도를 위해 일부만 사용)
+train_data = dataset["train"].select(range(1000)).map(transform)
+val_data = dataset["test"].select(range(200)).map(transform)
+
+# 5. TensorFlow Dataset 변환
+def to_tf_dataset(data):
+    pixel_values = np.stack([x["pixel_values"][0] for x in data])
+    labels = np.asarray([x["label"] for x in data], dtype=np.int32)
+
+    return (
+        tf.data.Dataset.from_tensor_slices(
+            ({"pixel_values": pixel_values}, labels)
+        )
+        .shuffle(len(labels), seed=42)   # ◀
+        .batch(16)
+        .prefetch(tf.data.AUTOTUNE)
+    )
+
+train_tfds = to_tf_dataset(train_data)
+val_tfds = to_tf_dataset(val_data)
+
+# 6. Pretrained ViT 모델 로드
+# ImageNet-21K의 기존 classification head와 CIFAR-10의 10-class head 크기가 다르므로
+# ignore_mismatched_sizes=True로 새 classification head를 초기화합니다.
+model = TFViTForImageClassification.from_pretrained(   # ◀
+    checkpoint,
+    num_labels=10,   # ◀
+    ignore_mismatched_sizes=True,
+    use_safetensors=False,  # TF용 tf_model.h5를 사용하여 safetensors 변환 오류 회피
+)
+
+# 7. 컴파일 및 fine-tuning
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(learning_rate=5e-5),   # ◀
+    loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+    metrics=["accuracy"],
+)
+
+history = model.fit(
+    train_tfds,
+    validation_data=val_tfds,
+    epochs=3,   # ◀
+)
+
+# 8. 정확도 시각화
+plt.plot(history.history["accuracy"], label="Train Acc")   # ◀
+plt.plot(history.history["val_accuracy"], label="Val Acc")   # ◀
+plt.xlabel("Epoch")
+plt.ylabel("Accuracy")
+plt.title("ViT (Hugging Face) on CIFAR-10")
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-6. L19_03 Transformer Encoder 역기구학 IK (Lab4)
+
+노트북: `L19_03_Transformer_Encoder_IK.ipynb`
+
+#### AI Programming — Lecture 19
+
+```python
+# 1. Libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_absolute_error
+
+from tensorflow import keras
+from tensorflow.keras import layers
+
+np.random.seed(42)
+keras.utils.set_random_seed(42)
+
+# 2. Load robot data
+from google.colab import drive
+drive.mount("/content/drive")
+
+csv_path = "/content/drive/MyDrive/Colab Notebooks/data/datasetIRB2400.csv"   # ◀
+df = pd.read_csv(csv_path)   # ◀
+
+print("Data shape:", df.shape)
+df.head()
+
+# 3. Input and target
+pose_columns = ["x", "y", "z", "yaw", "pitch", "roll"]   # ◀
+joint_columns = ["q1_out", "q2_out", "q3_out", "q4_out", "q5_out", "q6_out"]   # ◀
+
+X = df[pose_columns].values.astype("float32")   # ◀
+Y = df[joint_columns].values.astype("float32")   # ◀
+
+print("X:", X.shape)
+print("Y:", Y.shape)
+```
+
+#### Chronological Split
+
+```python
+# 4. Chronological split: 70% / 15% / 15%
+n = len(X)
+train_end = int(n * 0.70)
+val_end = int(n * 0.85)
+
+X_train_raw, Y_train_raw = X[:train_end], Y[:train_end]
+X_val_raw, Y_val_raw = X[train_end:val_end], Y[train_end:val_end]
+X_test_raw, Y_test_raw = X[val_end:], Y[val_end:]
+
+print(len(X_train_raw), len(X_val_raw), len(X_test_raw))
+
+# 5. Standardization: fit on training data only
+scaler_X = StandardScaler()
+scaler_Y = StandardScaler()
+
+X_train = scaler_X.fit_transform(X_train_raw).astype("float32")
+Y_train = scaler_Y.fit_transform(Y_train_raw).astype("float32")
+
+X_val = scaler_X.transform(X_val_raw).astype("float32")
+Y_val = scaler_Y.transform(Y_val_raw).astype("float32")
+
+X_test = scaler_X.transform(X_test_raw).astype("float32")
+Y_test = scaler_Y.transform(Y_test_raw).astype("float32")
+
+# 6. Create pose sequences
+TIME_STEPS = 30   # ◀
+
+def create_sequences(X, Y, time_steps):
+    Xs, Ys = [], []
+
+    for i in range(len(X) - time_steps + 1):
+        Xs.append(X[i:i + time_steps])
+        Ys.append(Y[i + time_steps - 1])
+
+    return np.array(Xs, dtype="float32"), np.array(Ys, dtype="float32")
+
+X_train, Y_train = create_sequences(X_train, Y_train, TIME_STEPS)
+X_val, Y_val = create_sequences(X_val, Y_val, TIME_STEPS)
+X_test, Y_test = create_sequences(X_test, Y_test, TIME_STEPS)
+
+print("Train:", X_train.shape, Y_train.shape)
+print("Val  :", X_val.shape, Y_val.shape)
+print("Test :", X_test.shape, Y_test.shape)
+```
+
+#### Sinusoidal Positional Encoding
+
+```python
+# 7. Sinusoidal positional encoding
+class SinusoidalPositionalEncoding(layers.Layer):
+    def __init__(self, max_len, embed_dim):
+        super().__init__()
+
+        positions = np.arange(max_len)[:, np.newaxis]
+        div_term = np.exp(
+            np.arange(0, embed_dim, 2) * (-np.log(10000.0) / embed_dim)
+        )
+
+        pe = np.zeros((max_len, embed_dim), dtype="float32")
+        pe[:, 0::2] = np.sin(positions * div_term)
+        pe[:, 1::2] = np.cos(positions * div_term)
+
+        self.pe = keras.ops.convert_to_tensor(pe[np.newaxis, ...])
+
+    def call(self, inputs):
+        return inputs + self.pe
+```
+
+#### Transformer Encoder
+
+```python
+# 8. Transformer Encoder block
+class TransformerEncoder(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.dense1 = layers.Dense(ff_dim, activation="relu")
+        self.dense2 = layers.Dense(embed_dim)
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs):
+        attention_output = self.attention(inputs, inputs)
+        x = self.norm1(inputs + self.dropout1(attention_output))
+
+        ffn_output = self.dense2(self.dense1(x))
+        return self.norm2(x + self.dropout2(ffn_output))
+
+# 9. Build model
+EMBED_DIM = 64   # ◀
+NUM_HEADS = 4   # ◀
+FF_DIM = 128   # ◀
+
+inputs = keras.Input(shape=(TIME_STEPS, 6))   # ◀
+
+projection_layer = layers.Dense(EMBED_DIM)
+x = projection_layer(inputs)
+
+position_layer = SinusoidalPositionalEncoding(TIME_STEPS, EMBED_DIM)
+x = position_layer(x)
+
+encoder1 = TransformerEncoder(EMBED_DIM, NUM_HEADS, FF_DIM)
+x = encoder1(x)
+
+encoder2 = TransformerEncoder(EMBED_DIM, NUM_HEADS, FF_DIM)
+x = encoder2(x)
+
+last_token_layer = layers.Lambda(lambda x: x[:, -1, :])
+x = last_token_layer(x)
+
+dense_layer = layers.Dense(64, activation="relu")   # ◀
+x = dense_layer(x)
+
+dropout_layer = layers.Dropout(0.1)   # ◀
+x = dropout_layer(x)
+
+output_layer = layers.Dense(6)   # ◀
+outputs = output_layer(x)
+
+model = keras.Model(inputs, outputs)
+
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=1e-4),   # ◀
+    loss="mse",
+    metrics=["mae"]
+)
+
+model.summary()
+
+# 10. Train
+early_stopping = keras.callbacks.EarlyStopping(
+    monitor="val_loss",
+    patience=10,   # ◀
+    restore_best_weights=True
+)
+
+history = model.fit(
+    X_train,
+    Y_train,
+    validation_data=(X_val, Y_val),
+    epochs=100,   # ◀
+    batch_size=64,   # ◀
+    callbacks=[early_stopping],
+    verbose=1
+)
+
+# 11. Learning curve
+plt.plot(history.history["loss"], label="Train")   # ◀
+plt.plot(history.history["val_loss"], label="Validation")   # ◀
+plt.xlabel("Epoch")
+plt.ylabel("MSE Loss")
+plt.legend()
+plt.show()
+
+# 12. Test prediction in original joint-angle scale
+Y_pred_scaled = model.predict(X_test, verbose=0)
+
+Y_pred = scaler_Y.inverse_transform(Y_pred_scaled)
+Y_true = scaler_Y.inverse_transform(Y_test)
+
+mae = mean_absolute_error(Y_true, Y_pred)
+print(f"Overall MAE: {mae:.4f}")
+
+mae_each = np.mean(np.abs(Y_true - Y_pred), axis=0)
+for name, value in zip(joint_columns, mae_each):
+    print(f"{name}: {value:.4f}")
+
+# 13. Example: q1 prediction
+joint_index = 0
+
+plt.plot(Y_true[:, joint_index], label="True")   # ◀
+plt.plot(Y_pred[:, joint_index], label="Predicted")   # ◀
+plt.xlabel("Test sample")
+plt.ylabel(joint_columns[joint_index])
+plt.legend()
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-7. L19_04a Transformer Decoder-only 시계열 Direct (Lab4)
+
+노트북: `L19_04a_Transformer_Decoder_ETTh1_Direct.ipynb`
+
+#### AI Programming — Lecture 19
+
+```python
+import sys
+import time
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+import tensorflow as tf
+import keras
+from keras import layers
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+
+from google.colab import drive
+
+SEED = 42   # ◀
+keras.utils.set_random_seed(SEED)
+
+gpus = tf.config.list_physical_devices("GPU")
+for gpu in gpus:
+    try:
+        tf.config.experimental.set_memory_growth(gpu, True)
+    except RuntimeError:
+        pass
+
+print("Python:", sys.version.split()[0])
+print("TensorFlow:", tf.__version__)
+print("Keras:", keras.__version__)
+print("keras.ops:", hasattr(keras, "ops"))
+print("GPU:", gpus)
+
+drive.mount('/content/drive')
+```
+
+#### 1. ETTh1 데이터 불러오기
+
+```python
+DATA_PATH = '/content/drive/MyDrive/Colab Notebooks/data/ETTh1.csv'   # ◀
+
+df = pd.read_csv(DATA_PATH)   # ◀
+
+print(df.shape)
+print(df.head())
+print(df.isna().sum())
+
+ot = df[['OT']].values.astype('float32')
+```
+
+#### 2. Chronological Split과 Standardization
+
+```python
+CONTEXT_LEN = 96   # ◀
+PRED_LEN = 24   # ◀
+MODEL_LEN = CONTEXT_LEN + PRED_LEN - 1   # ◀ 119
+
+n = len(ot)
+train_end = int(n * 0.70)
+val_end = int(n * 0.85)
+
+train_raw = ot[:train_end]
+val_raw = ot[train_end:val_end]
+test_raw = ot[val_end:]
+
+scaler = StandardScaler()
+train_scaled = scaler.fit_transform(train_raw)
+val_scaled = scaler.transform(val_raw)
+test_scaled = scaler.transform(test_raw)
+
+print('Train:', train_raw.shape)
+print('Validation:', val_raw.shape)
+print('Test:', test_raw.shape)
+```
+
+#### 3. Teacher-Forcing Sequence 구성
+
+```python
+def create_decoder_sequences(values, context_len=96, pred_len=24):
+    total_len = context_len + pred_len
+    X, Y = [], []
+
+    for i in range(len(values) - total_len + 1):
+        window = values[i:i + total_len]
+        X.append(window[:-1])
+        Y.append(window[context_len:])
+
+    return (
+        np.array(X, dtype='float32'),
+        np.array(Y, dtype='float32')
+    )
+
+X_train, y_train = create_decoder_sequences(train_scaled, CONTEXT_LEN, PRED_LEN)
+X_val, y_val = create_decoder_sequences(val_scaled, CONTEXT_LEN, PRED_LEN)
+X_test, y_test = create_decoder_sequences(test_scaled, CONTEXT_LEN, PRED_LEN)
+
+print('X_train:', X_train.shape)
+print('y_train:', y_train.shape)
+print('X_val  :', X_val.shape)
+print('y_val  :', y_val.shape)
+print('X_test :', X_test.shape)
+print('y_test :', y_test.shape)
+```
+
+#### 4. Learned Positional Embedding
+
+```python
+class LearnedPositionalEmbedding(layers.Layer):
+    def __init__(self, max_len, embed_dim):
+        super().__init__()
+        self.position_embedding = layers.Embedding(
+            input_dim=max_len,
+            output_dim=embed_dim
+        )
+
+    def call(self, inputs):
+        positions = keras.ops.arange(
+            0, keras.ops.shape(inputs)[1], 1
+        )
+        position_embeddings = self.position_embedding(positions)
+        return inputs + position_embeddings
+```
+
+#### 5. Decoder-only Transformer Block
+
+```python
+class DecoderBlock(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.dense1 = layers.Dense(ff_dim, activation='relu')
+        self.dense2 = layers.Dense(embed_dim)
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs, training=None):
+        attention_output = self.attention(
+            inputs,
+            inputs,
+            use_causal_mask=True,
+            training=training
+        )
+
+        x = self.norm1(
+            inputs + self.dropout1(attention_output, training=training)
+        )
+
+        ffn_output = self.dense2(self.dense1(x))
+
+        return self.norm2(
+            x + self.dropout2(ffn_output, training=training)
+        )
+```
+
+#### 6. Decoder-only Model 구성
+
+```python
+EMBED_DIM = 64   # ◀
+NUM_HEADS = 4   # ◀
+FF_DIM = 128   # ◀
+DROPOUT = 0.1   # ◀
+
+inputs = keras.Input(shape=(MODEL_LEN, 1))   # ◀
+
+projection_layer = layers.Dense(EMBED_DIM)
+x = projection_layer(inputs)
+
+position_layer = LearnedPositionalEmbedding(
+    MODEL_LEN, EMBED_DIM
+)
+x = position_layer(x)
+
+decoder1 = DecoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+x = decoder1(x)
+
+decoder2 = DecoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+x = decoder2(x)
+
+prediction_layer = layers.Dense(1)   # ◀
+all_predictions = prediction_layer(x)
+
+backbone = keras.Model(
+    inputs,
+    all_predictions,
+    name='decoder_only_backbone'
+)
+
+forecast_layer = layers.Lambda(
+    lambda x: x[:, -PRED_LEN:, :]
+)
+forecast_outputs = forecast_layer(all_predictions)
+
+model = keras.Model(
+    inputs,
+    forecast_outputs,
+    name='decoder_only_forecaster'
+)
+
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=1e-4),   # ◀
+    loss='mse',
+    metrics=['mae']
+)
+
+model.summary()
+```
+
+#### 7. Teacher Forcing으로 학습
+
+```python
+early_stopping = keras.callbacks.EarlyStopping(
+    monitor='val_loss',
+    patience=10,   # ◀
+    restore_best_weights=True
+)
+
+history = model.fit(
+    X_train,
+    y_train,
+    validation_data=(X_val, y_val),
+    epochs=100,   # ◀
+    batch_size=64,   # ◀
+    shuffle=False,
+    callbacks=[early_stopping],
+    verbose=1
+)
+
+plt.figure(figsize=(7, 4))
+plt.plot(history.history['loss'], label='Train')   # ◀
+plt.plot(history.history['val_loss'], label='Validation')   # ◀
+plt.xlabel('Epoch')
+plt.ylabel('MSE')
+plt.title('Learning Curve')
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+#### 8. Batched Autoregressive Inference
+
+```python
+@tf.function(reduce_retracing=True)
+def autoregressive_forecast_batch(past_batch):
+    past_batch = tf.cast(past_batch, tf.float32)
+    batch_size = tf.shape(past_batch)[0]   # ◀
+
+    buffer = tf.concat(
+        [
+            past_batch,
+            tf.zeros(
+                (batch_size, PRED_LEN - 1, 1),
+                dtype=tf.float32
+            )
+        ],
+        axis=1
+    )
+
+    predictions = []
+
+    for step in range(PRED_LEN):
+        outputs = backbone(buffer, training=False)
+
+        output_position = CONTEXT_LEN - 1 + step
+        next_value = outputs[
+            :,
+            output_position:output_position + 1,
+            :
+        ]
+
+        predictions.append(next_value)
+
+        if step < PRED_LEN - 1:
+            input_position = CONTEXT_LEN + step
+
+            buffer = tf.concat(
+                [
+                    buffer[:, :input_position, :],
+                    next_value,
+                    buffer[:, input_position + 1:, :]
+                ],
+                axis=1
+            )
+
+    return tf.concat(predictions, axis=1)
+```
+
+#### 9. Test Set 평가
+
+```python
+EVAL_BATCH_SIZE = 512   # ◀
+
+pred_batches = []
+start_time = time.perf_counter()
+
+for start in range(0, len(X_test), EVAL_BATCH_SIZE):
+    end = min(start + EVAL_BATCH_SIZE, len(X_test))
+
+    past_batch = tf.convert_to_tensor(
+        X_test[start:end, :CONTEXT_LEN, :],
+        dtype=tf.float32
+    )
+
+    pred_batch = autoregressive_forecast_batch(
+        past_batch
+    ).numpy()
+
+    pred_batches.append(pred_batch[..., 0])
+
+y_pred_ar = np.concatenate(pred_batches, axis=0)
+
+elapsed = time.perf_counter() - start_time
+print(f'Autoregressive evaluation time: {elapsed:.2f} s')
+
+y_test_2d = y_test[..., 0]
+
+norm_mse = mean_squared_error(
+    y_test_2d.reshape(-1),
+    y_pred_ar.reshape(-1)
+)
+norm_mae = mean_absolute_error(
+    y_test_2d.reshape(-1),
+    y_pred_ar.reshape(-1)
+)
+
+y_test_real = scaler.inverse_transform(
+    y_test_2d.reshape(-1, 1)
+).reshape(y_test_2d.shape)
+
+y_pred_real = scaler.inverse_transform(
+    y_pred_ar.reshape(-1, 1)
+).reshape(y_pred_ar.shape)
+
+real_mse = mean_squared_error(
+    y_test_real.reshape(-1),
+    y_pred_real.reshape(-1)
+)
+real_mae = mean_absolute_error(
+    y_test_real.reshape(-1),
+    y_pred_real.reshape(-1)
+)
+
+print(f'Normalized MSE : {norm_mse:.4f}')
+print(f'Normalized MAE : {norm_mae:.4f}')
+print(f'MSE (°C²)      : {real_mse:.4f}')
+print(f'MAE (°C)       : {real_mae:.4f}')
+```
+
+#### 10. Last-Value Baseline
+
+```python
+last_value_pred = np.repeat(
+    X_test[:, CONTEXT_LEN - 1, 0][:, None],
+    PRED_LEN,
+    axis=1
+)
+
+baseline_norm_mse = mean_squared_error(
+    y_test_2d.reshape(-1),
+    last_value_pred.reshape(-1)
+)
+baseline_norm_mae = mean_absolute_error(
+    y_test_2d.reshape(-1),
+    last_value_pred.reshape(-1)
+)
+
+last_value_real = scaler.inverse_transform(
+    last_value_pred.reshape(-1, 1)
+).reshape(last_value_pred.shape)
+
+baseline_real_mse = mean_squared_error(
+    y_test_real.reshape(-1),
+    last_value_real.reshape(-1)
+)
+baseline_real_mae = mean_absolute_error(
+    y_test_real.reshape(-1),
+    last_value_real.reshape(-1)
+)
+
+print('Last-Value Baseline')
+print(f'Normalized MSE : {baseline_norm_mse:.4f}')
+print(f'Normalized MAE : {baseline_norm_mae:.4f}')
+print(f'MSE (°C²)      : {baseline_real_mse:.4f}')
+print(f'MAE (°C)       : {baseline_real_mae:.4f}')
+```
+
+#### 11. Forecast Example
+
+```python
+sample_idx = 0
+
+past_real = scaler.inverse_transform(
+    X_test[sample_idx, :CONTEXT_LEN]
+).reshape(-1)
+
+future_real = y_test_real[sample_idx]
+pred_real = y_pred_real[sample_idx]
+
+past_x = np.arange(-CONTEXT_LEN + 1, 1)
+future_x = np.arange(1, PRED_LEN + 1)
+
+plt.figure(figsize=(10, 4))
+plt.plot(past_x, past_real, label='Past OT')   # ◀
+plt.plot(future_x, future_real, label='Ground Truth')   # ◀
+plt.plot(future_x, pred_real, label='Decoder-only Forecast')   # ◀
+
+plt.axvline(0, linestyle='--')
+plt.xlabel('Time Step')
+plt.ylabel('OT (°C)')
+plt.title('Autoregressive Forecast Example')
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-8. L19_04b Transformer Decoder-only 시계열 Residual (Lab4)
+
+노트북: `L19_04b_Transformer_Decoder_ETTh1_Residual.ipynb`
+
+#### AI Programming — Lecture 19
+
+```python
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+import tensorflow as tf
+import keras
+from keras import layers
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+
+from google.colab import drive
+
+SEED = 42   # ◀
+np.random.seed(SEED)
+tf.random.set_seed(SEED)
+
+drive.mount('/content/drive')
+```
+
+#### 1. ETTh1 데이터 불러오기
+
+```python
+DATA_PATH = '/content/drive/MyDrive/Colab Notebooks/data/ETTh1.csv'   # ◀
+
+df = pd.read_csv(DATA_PATH)   # ◀
+
+print(df.shape)
+print(df.head())
+print(df.isna().sum())
+
+ot = df[['OT']].values.astype('float32')
+```
+
+#### 2. Chronological Split과 Standardization
+
+```python
+CONTEXT_LEN = 96   # ◀
+PRED_LEN = 24   # ◀
+MODEL_LEN = CONTEXT_LEN + PRED_LEN - 1   # ◀ 119
+
+n = len(ot)
+train_end = int(n * 0.70)
+val_end = int(n * 0.85)
+
+train_raw = ot[:train_end]
+val_raw = ot[train_end:val_end]
+test_raw = ot[val_end:]
+
+scaler = StandardScaler()
+train_scaled = scaler.fit_transform(train_raw)
+val_scaled = scaler.transform(val_raw)
+test_scaled = scaler.transform(test_raw)
+
+print('Train:', train_raw.shape)
+print('Validation:', val_raw.shape)
+print('Test:', test_raw.shape)
+```
+
+#### 3. Teacher-Forcing Sequence 구성
+
+```python
+def create_decoder_sequences(values, context_len=96, pred_len=24):
+    total_len = context_len + pred_len
+    X, Y = [], []
+
+    for i in range(len(values) - total_len + 1):
+        window = values[i:i + total_len]
+
+        # Past 96 + first 23 future values
+        X.append(window[:-1])
+
+        # Next 24 absolute future values
+        Y.append(window[context_len:])
+
+    return (
+        np.array(X, dtype='float32'),
+        np.array(Y, dtype='float32')
+    )
+
+X_train, y_train = create_decoder_sequences(train_scaled, CONTEXT_LEN, PRED_LEN)
+X_val, y_val = create_decoder_sequences(val_scaled, CONTEXT_LEN, PRED_LEN)
+X_test, y_test = create_decoder_sequences(test_scaled, CONTEXT_LEN, PRED_LEN)
+
+print('X_train:', X_train.shape)
+print('y_train:', y_train.shape)
+print('X_val  :', X_val.shape)
+print('y_val  :', y_val.shape)
+print('X_test :', X_test.shape)
+print('y_test :', y_test.shape)
+```
+
+#### 4. Residual Prediction Target
+
+```python
+train_base = X_train[:, CONTEXT_LEN - 1:CONTEXT_LEN, :]
+val_base = X_val[:, CONTEXT_LEN - 1:CONTEXT_LEN, :]
+test_base = X_test[:, CONTEXT_LEN - 1:CONTEXT_LEN, :]
+
+y_train_res = y_train - train_base
+y_val_res = y_val - val_base
+y_test_res = y_test - test_base
+
+print('Residual target shape:', y_train_res.shape)
+print('Residual mean:', y_train_res.mean())
+print('Residual std :', y_train_res.std())
+```
+
+#### 5. Learned Positional Embedding
+
+```python
+class LearnedPositionalEmbedding(layers.Layer):
+    def __init__(self, max_len, embed_dim):
+        super().__init__()
+        self.position_embedding = layers.Embedding(
+            input_dim=max_len,
+            output_dim=embed_dim
+        )
+
+    def call(self, inputs):
+        positions = keras.ops.arange(
+            0, keras.ops.shape(inputs)[1], 1
+        )
+        return inputs + self.position_embedding(positions)
+```
+
+#### 6. Decoder-only Transformer Block
+
+```python
+class DecoderBlock(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.dense1 = layers.Dense(ff_dim, activation='relu')
+        self.dense2 = layers.Dense(embed_dim)
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs):
+        attention_output = self.attention(
+            inputs,
+            inputs,
+            use_causal_mask=True
+        )
+
+        x = self.norm1(
+            inputs + self.dropout1(attention_output)
+        )
+
+        ffn_output = self.dense2(
+            self.dense1(x)
+        )
+
+        return self.norm2(
+            x + self.dropout2(ffn_output)
+        )
+```
+
+#### 7. Residual Decoder-only Model 구성
+
+```python
+EMBED_DIM = 64   # ◀
+NUM_HEADS = 4   # ◀
+FF_DIM = 128   # ◀
+DROPOUT = 0.1   # ◀
+
+inputs = keras.Input(shape=(MODEL_LEN, 1))   # ◀
+
+projection_layer = layers.Dense(EMBED_DIM)
+x = projection_layer(inputs)
+
+position_layer = LearnedPositionalEmbedding(
+    MODEL_LEN, EMBED_DIM
+)
+x = position_layer(x)
+
+decoder1 = DecoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+x = decoder1(x)
+
+decoder2 = DecoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+x = decoder2(x)
+
+residual_layer = layers.Dense(1)   # ◀
+all_residuals = residual_layer(x)
+
+backbone = keras.Model(
+    inputs,
+    all_residuals,
+    name='residual_decoder_backbone'
+)
+
+forecast_layer = layers.Lambda(
+    lambda x: x[:, -PRED_LEN:, :]
+)
+forecast_residuals = forecast_layer(all_residuals)
+
+model = keras.Model(
+    inputs,
+    forecast_residuals,
+    name='residual_decoder_forecaster'
+)
+
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=1e-4),   # ◀
+    loss='mse',
+    metrics=['mae']
+)
+
+model.summary()
+```
+
+#### 8. Model Training
+
+```python
+early_stopping = keras.callbacks.EarlyStopping(
+    monitor='val_loss',
+    patience=10,   # ◀
+    restore_best_weights=True
+)
+
+history = model.fit(
+    X_train,
+    y_train_res,
+    validation_data=(X_val, y_val_res),
+    epochs=100,   # ◀
+    batch_size=64,   # ◀
+    shuffle=False,
+    callbacks=[early_stopping],
+    verbose=1
+)
+
+plt.figure(figsize=(7, 4))
+plt.plot(history.history['loss'], label='Train')   # ◀
+plt.plot(history.history['val_loss'], label='Validation')   # ◀
+plt.xlabel('Epoch')
+plt.ylabel('Residual MSE')
+plt.title('Learning Curve')
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+#### 9. Batched Autoregressive Residual Inference
+
+```python
+def autoregressive_residual_forecast_batch(
+    backbone,
+    past_batch,
+    context_len=96,
+    pred_len=24
+):
+    batch_size = past_batch.shape[0]   # ◀
+
+    buffer = np.zeros(
+        (batch_size, context_len + pred_len - 1, 1),
+        dtype='float32'
+    )
+
+    buffer[:, :context_len, :] = past_batch
+
+    # Fixed baseline for the whole forecast horizon
+    baseline = past_batch[:, -1, 0]
+
+    predictions = np.zeros(
+        (batch_size, pred_len),
+        dtype='float32'
+    )
+
+    for step in range(pred_len):
+        outputs = backbone(buffer, training=False).numpy()
+
+        output_position = context_len - 1 + step
+        residual = outputs[:, output_position, 0]
+
+        next_value = baseline + residual
+        predictions[:, step] = next_value
+
+        if step < pred_len - 1:
+            input_position = context_len + step
+            buffer[:, input_position, 0] = next_value
+
+    return predictions
+```
+
+#### 10. Test Set 평가
+
+```python
+EVAL_BATCH_SIZE = 256   # ◀
+
+pred_batches = []
+
+for start in range(0, len(X_test), EVAL_BATCH_SIZE):
+    end = min(start + EVAL_BATCH_SIZE, len(X_test))
+
+    past_batch = X_test[
+        start:end,
+        :CONTEXT_LEN,
+        :
+    ]
+
+    pred_batch = autoregressive_residual_forecast_batch(
+        backbone,
+        past_batch,
+        CONTEXT_LEN,
+        PRED_LEN
+    )
+
+    pred_batches.append(pred_batch)
+
+y_pred_ar = np.concatenate(pred_batches, axis=0)
+
+y_test_2d = y_test[..., 0]
+
+norm_mse = mean_squared_error(
+    y_test_2d.reshape(-1),
+    y_pred_ar.reshape(-1)
+)
+norm_mae = mean_absolute_error(
+    y_test_2d.reshape(-1),
+    y_pred_ar.reshape(-1)
+)
+
+y_test_real = scaler.inverse_transform(
+    y_test_2d.reshape(-1, 1)
+).reshape(y_test_2d.shape)
+
+y_pred_real = scaler.inverse_transform(
+    y_pred_ar.reshape(-1, 1)
+).reshape(y_pred_ar.shape)
+
+real_mse = mean_squared_error(
+    y_test_real.reshape(-1),
+    y_pred_real.reshape(-1)
+)
+real_mae = mean_absolute_error(
+    y_test_real.reshape(-1),
+    y_pred_real.reshape(-1)
+)
+
+print(f'Normalized MSE : {norm_mse:.4f}')
+print(f'Normalized MAE : {norm_mae:.4f}')
+print(f'MSE (°C²)      : {real_mse:.4f}')
+print(f'MAE (°C)       : {real_mae:.4f}')
+```
+
+#### 11. Last-Value Baseline
+
+```python
+last_value_pred = np.repeat(
+    X_test[:, CONTEXT_LEN - 1, 0][:, None],
+    PRED_LEN,
+    axis=1
+)
+
+baseline_norm_mse = mean_squared_error(
+    y_test_2d.reshape(-1),
+    last_value_pred.reshape(-1)
+)
+baseline_norm_mae = mean_absolute_error(
+    y_test_2d.reshape(-1),
+    last_value_pred.reshape(-1)
+)
+
+last_value_real = scaler.inverse_transform(
+    last_value_pred.reshape(-1, 1)
+).reshape(last_value_pred.shape)
+
+baseline_real_mse = mean_squared_error(
+    y_test_real.reshape(-1),
+    last_value_real.reshape(-1)
+)
+baseline_real_mae = mean_absolute_error(
+    y_test_real.reshape(-1),
+    last_value_real.reshape(-1)
+)
+
+print('Last-Value Baseline')
+print(f'Normalized MSE : {baseline_norm_mse:.4f}')
+print(f'Normalized MAE : {baseline_norm_mae:.4f}')
+print(f'MSE (°C²)      : {baseline_real_mse:.4f}')
+print(f'MAE (°C)       : {baseline_real_mae:.4f}')
+```
+
+#### 12. Direct Prediction과 비교
+
+```python
+previous_direct_mse = 14.2468
+previous_direct_mae = 3.1329
+
+print('Previous direct prediction')
+print(f'MSE (°C²): {previous_direct_mse:.4f}')
+print(f'MAE (°C) : {previous_direct_mae:.4f}')
+
+print()
+print('Residual + learned PE')
+print(f'MSE (°C²): {real_mse:.4f}')
+print(f'MAE (°C) : {real_mae:.4f}')
+
+print()
+print('Last-value baseline')
+print(f'MSE (°C²): {baseline_real_mse:.4f}')
+print(f'MAE (°C) : {baseline_real_mae:.4f}')
+```
+
+#### 13. Forecast Example
+
+```python
+sample_idx = 0
+
+past_real = scaler.inverse_transform(
+    X_test[sample_idx, :CONTEXT_LEN]
+).reshape(-1)
+
+future_real = y_test_real[sample_idx]
+pred_real = y_pred_real[sample_idx]
+
+past_x = np.arange(-CONTEXT_LEN + 1, 1)
+future_x = np.arange(1, PRED_LEN + 1)
+
+plt.figure(figsize=(10, 4))
+plt.plot(past_x, past_real, label='Past OT')   # ◀
+plt.plot(future_x, future_real, label='Ground Truth')   # ◀
+plt.plot(future_x, pred_real, label='Residual Forecast')   # ◀
+
+plt.axvline(0, linestyle='--')
+plt.xlabel('Time Step')
+plt.ylabel('OT (°C)')
+plt.title('Autoregressive Residual Forecast')
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-9. L19_05 Transformer Encoder-Decoder 시계열 (Lab4)
+
+노트북: `L19_05_Transformer_Encoder_Decoder_ETTh1.ipynb`
+
+#### AI Programming — Lecture 19
+
+```python
+import sys
+import time
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+import tensorflow as tf
+import keras
+from keras import layers
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+
+SEED = 42   # ◀
+keras.utils.set_random_seed(SEED)
+
+gpus = tf.config.list_physical_devices("GPU")
+for gpu in gpus:
+    try:
+        tf.config.experimental.set_memory_growth(gpu, True)
+    except RuntimeError:
+        pass
+
+print("Python:", sys.version.split()[0])
+print("TensorFlow:", tf.__version__)
+print("Keras:", keras.__version__)
+print("keras.ops:", hasattr(keras, "ops"))
+print("GPU:", gpus)
+from google.colab import drive
+
+drive.mount('/content/drive')
+```
+
+#### 1. ETTh1 데이터 불러오기
+
+```python
+# Colab example:
+DATA_PATH = '/content/drive/MyDrive/Colab Notebooks/data/ETTh1.csv'   # ◀
+
+df = pd.read_csv(DATA_PATH)   # ◀
+
+target_column = 'OT'
+aux_columns = [   # ◀
+    c for c in df.columns
+    if c not in ['date', target_column]
+]
+
+print("Shape:", df.shape)
+print("Auxiliary columns:", aux_columns)
+print(df.head())
+
+ot = df[[target_column]].values.astype('float32')
+aux = df[aux_columns].values.astype('float32')
+```
+
+#### 2. Chronological Split과 Standardization
+
+```python
+CONTEXT_LEN = 96   # ◀
+PRED_LEN = 24   # ◀
+DECODER_LEN = CONTEXT_LEN + PRED_LEN - 1   # ◀ 119
+
+n = len(df)
+train_end = int(n * 0.70)
+val_end = int(n * 0.85)
+
+ot_train_raw = ot[:train_end]
+ot_val_raw = ot[train_end:val_end]
+ot_test_raw = ot[val_end:]
+
+aux_train_raw = aux[:train_end]
+aux_val_raw = aux[train_end:val_end]
+aux_test_raw = aux[val_end:]
+
+ot_scaler = StandardScaler()
+aux_scaler = StandardScaler()
+
+ot_train = ot_scaler.fit_transform(ot_train_raw)
+ot_val = ot_scaler.transform(ot_val_raw)
+ot_test = ot_scaler.transform(ot_test_raw)
+
+aux_train = aux_scaler.fit_transform(aux_train_raw)
+aux_val = aux_scaler.transform(aux_val_raw)
+aux_test = aux_scaler.transform(aux_test_raw)
+
+print("Train:", ot_train.shape, aux_train.shape)
+print("Validation:", ot_val.shape, aux_val.shape)
+print("Test:", ot_test.shape, aux_test.shape)
+```
+
+#### 3. Encoder–Decoder Sequence 구성
+
+```python
+def create_sequences(aux_values, ot_values, context_len=96, pred_len=24):
+    total_len = context_len + pred_len
+
+    X_enc, X_dec, Y, Y_res = [], [], [], []
+
+    for i in range(len(ot_values) - total_len + 1):
+        ot_window = ot_values[i:i + total_len]
+
+        # Encoder: auxiliary variables from past 96 steps only
+        X_enc.append(
+            aux_values[i:i + context_len]
+        )
+
+        # Decoder: past 96 OT + first 23 future OT values
+        X_dec.append(
+            ot_window[:-1]
+        )
+
+        # Absolute future OT
+        future = ot_window[context_len:]
+        Y.append(future)
+
+        # Fixed residual baseline = last observed OT
+        baseline = ot_window[context_len - 1]
+        Y_res.append(future - baseline)
+
+    return (
+        np.array(X_enc, dtype='float32'),
+        np.array(X_dec, dtype='float32'),
+        np.array(Y, dtype='float32'),
+        np.array(Y_res, dtype='float32')
+    )
+
+X_enc_train, X_dec_train, y_train, y_train_res = create_sequences(
+    aux_train, ot_train, CONTEXT_LEN, PRED_LEN
+)
+X_enc_val, X_dec_val, y_val, y_val_res = create_sequences(
+    aux_val, ot_val, CONTEXT_LEN, PRED_LEN
+)
+X_enc_test, X_dec_test, y_test, y_test_res = create_sequences(
+    aux_test, ot_test, CONTEXT_LEN, PRED_LEN
+)
+
+print("Encoder train:", X_enc_train.shape)
+print("Decoder train:", X_dec_train.shape)
+print("Target train :", y_train_res.shape)
+print("Encoder val  :", X_enc_val.shape)
+print("Encoder test :", X_enc_test.shape)
+```
+
+#### 4. Learned Positional Embedding
+
+```python
+class LearnedPositionalEmbedding(layers.Layer):
+    def __init__(self, max_len, embed_dim):
+        super().__init__()
+        self.position_embedding = layers.Embedding(
+            input_dim=max_len,
+            output_dim=embed_dim
+        )
+
+    def call(self, inputs):
+        positions = keras.ops.arange(
+            0, keras.ops.shape(inputs)[1], 1
+        )
+        return inputs + self.position_embedding(positions)
+```
+
+#### 5. Transformer Encoder Block
+
+```python
+class EncoderBlock(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.dense1 = layers.Dense(ff_dim, activation='relu')
+        self.dense2 = layers.Dense(embed_dim)
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs, training=None):
+        attention_output = self.attention(
+            inputs,
+            inputs,
+            training=training
+        )
+
+        x = self.norm1(
+            inputs + self.dropout1(attention_output, training=training)
+        )
+
+        ffn_output = self.dense2(self.dense1(x))
+
+        return self.norm2(
+            x + self.dropout2(ffn_output, training=training)
+        )
+```
+
+#### 6. Transformer Decoder Block
+
+```python
+class DecoderBlock(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+
+        self.self_attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.cross_attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.dense1 = layers.Dense(ff_dim, activation='relu')
+        self.dense2 = layers.Dense(embed_dim)
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+        self.norm3 = layers.LayerNormalization()
+
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+        self.dropout3 = layers.Dropout(dropout)
+
+    def call(self, inputs, encoder_outputs, training=None):
+        self_attention_output = self.self_attention(
+            inputs,
+            inputs,
+            use_causal_mask=True,
+            training=training
+        )
+
+        x = self.norm1(
+            inputs
+            + self.dropout1(self_attention_output, training=training)
+        )
+
+        cross_attention_output = self.cross_attention(
+            query=x,
+            value=encoder_outputs,
+            key=encoder_outputs,
+            training=training
+        )
+
+        x = self.norm2(
+            x
+            + self.dropout2(cross_attention_output, training=training)
+        )
+
+        ffn_output = self.dense2(self.dense1(x))
+
+        return self.norm3(
+            x + self.dropout3(ffn_output, training=training)
+        )
+```
+
+#### 7. Encoder–Decoder Transformer 구성
+
+```python
+EMBED_DIM = 64   # ◀
+NUM_HEADS = 4   # ◀
+FF_DIM = 128   # ◀
+DROPOUT = 0.1   # ◀
+
+# ----- Encoder -----
+encoder_inputs = keras.Input(   # ◀
+    shape=(CONTEXT_LEN, len(aux_columns)),
+    name='encoder_inputs'
+)
+
+encoder_projection = layers.Dense(EMBED_DIM)
+enc = encoder_projection(encoder_inputs)
+
+encoder_position = LearnedPositionalEmbedding(
+    CONTEXT_LEN, EMBED_DIM
+)
+enc = encoder_position(enc)
+
+encoder1 = EncoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+enc = encoder1(enc)
+
+encoder2 = EncoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+encoder_outputs = encoder2(enc)
+
+# ----- Decoder -----
+decoder_inputs = keras.Input(   # ◀
+    shape=(DECODER_LEN, 1),
+    name='decoder_inputs'
+)
+
+decoder_projection = layers.Dense(EMBED_DIM)
+dec = decoder_projection(decoder_inputs)
+
+decoder_position = LearnedPositionalEmbedding(
+    DECODER_LEN, EMBED_DIM
+)
+dec = decoder_position(dec)
+
+decoder1 = DecoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+dec = decoder1(dec, encoder_outputs)
+
+decoder2 = DecoderBlock(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+dec = decoder2(dec, encoder_outputs)
+
+residual_head = layers.Dense(1)   # ◀
+all_residuals = residual_head(dec)
+
+forecast_layer = layers.Lambda(
+    lambda x: x[:, -PRED_LEN:, :]
+)
+forecast_residuals = forecast_layer(all_residuals)
+
+model = keras.Model(
+    [encoder_inputs, decoder_inputs],
+    forecast_residuals,
+    name='encoder_decoder_residual_forecaster'
+)
+
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=1e-4),   # ◀
+    loss='mse',
+    metrics=['mae']
+)
+
+model.summary()
+```
+
+#### 8. Teacher Forcing으로 학습
+
+```python
+early_stopping = keras.callbacks.EarlyStopping(
+    monitor='val_loss',
+    patience=10,   # ◀
+    restore_best_weights=True
+)
+
+history = model.fit(
+    [X_enc_train, X_dec_train],
+    y_train_res,
+    validation_data=(
+        [X_enc_val, X_dec_val],
+        y_val_res
+    ),
+    epochs=100,   # ◀
+    batch_size=64,   # ◀
+    shuffle=False,
+    callbacks=[early_stopping],
+    verbose=1
+)
+
+plt.figure(figsize=(7, 4))
+plt.plot(history.history['loss'], label='Train')   # ◀
+plt.plot(history.history['val_loss'], label='Validation')   # ◀
+plt.xlabel('Epoch')
+plt.ylabel('Residual MSE')
+plt.title('Learning Curve')
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+#### 9. 빠른 Inference용 Encoder / Decoder Model 구성
+
+```python
+# Encoder model
+encoder_model = keras.Model(
+    encoder_inputs,
+    encoder_outputs,
+    name='encoder_model'
+)
+
+# Reuse trained decoder layers with a precomputed encoder context
+decoder_sequence_input = keras.Input(   # ◀
+    shape=(DECODER_LEN, 1),
+    name='decoder_sequence_input'
+)
+
+encoded_context_input = keras.Input(   # ◀
+    shape=(CONTEXT_LEN, EMBED_DIM),
+    name='encoded_context_input'
+)
+
+dec_inf = decoder_projection(decoder_sequence_input)
+dec_inf = decoder_position(dec_inf)
+dec_inf = decoder1(dec_inf, encoded_context_input)
+dec_inf = decoder2(dec_inf, encoded_context_input)
+residuals_inf = residual_head(dec_inf)
+
+decoder_model = keras.Model(
+    [decoder_sequence_input, encoded_context_input],
+    residuals_inf,
+    name='decoder_inference_model'
+)
+
+@tf.function(reduce_retracing=True)
+def autoregressive_forecast_batch(aux_past, ot_past):
+    aux_past = tf.cast(aux_past, tf.float32)
+    ot_past = tf.cast(ot_past, tf.float32)
+
+    # Encoder context is computed once.
+    encoded_context = encoder_model(
+        aux_past,
+        training=False
+    )
+
+    batch_size = tf.shape(ot_past)[0]   # ◀
+
+    buffer = tf.concat(
+        [
+            ot_past,
+            tf.zeros(
+                (batch_size, PRED_LEN - 1, 1),
+                dtype=tf.float32
+            )
+        ],
+        axis=1
+    )
+
+    # Fixed residual baseline: last observed OT
+    baseline = ot_past[:, -1:, 0:1]
+
+    predictions = []
+
+    for step in range(PRED_LEN):
+        residual_outputs = decoder_model(
+            [buffer, encoded_context],
+            training=False
+        )
+
+        output_position = CONTEXT_LEN - 1 + step
+
+        residual = residual_outputs[
+            :,
+            output_position:output_position + 1,
+            :
+        ]
+
+        next_value = baseline + residual
+        predictions.append(next_value)
+
+        if step < PRED_LEN - 1:
+            input_position = CONTEXT_LEN + step
+
+            buffer = tf.concat(
+                [
+                    buffer[:, :input_position, :],
+                    next_value,
+                    buffer[:, input_position + 1:, :]
+                ],
+                axis=1
+            )
+
+    return tf.concat(predictions, axis=1)
+```
+
+#### 10. Test Set 평가
+
+```python
+EVAL_BATCH_SIZE = 512   # ◀
+
+pred_batches = []
+start_time = time.perf_counter()
+
+for start in range(0, len(X_enc_test), EVAL_BATCH_SIZE):
+    end = min(start + EVAL_BATCH_SIZE, len(X_enc_test))
+
+    aux_batch = tf.convert_to_tensor(
+        X_enc_test[start:end],
+        dtype=tf.float32
+    )
+
+    ot_past_batch = tf.convert_to_tensor(
+        X_dec_test[start:end, :CONTEXT_LEN, :],
+        dtype=tf.float32
+    )
+
+    pred_batch = autoregressive_forecast_batch(
+        aux_batch,
+        ot_past_batch
+    ).numpy()
+
+    pred_batches.append(pred_batch[..., 0])
+
+y_pred = np.concatenate(pred_batches, axis=0)
+
+elapsed = time.perf_counter() - start_time
+print(f'Autoregressive evaluation time: {elapsed:.2f} s')
+
+y_test_2d = y_test[..., 0]
+
+norm_mse = mean_squared_error(
+    y_test_2d.reshape(-1),
+    y_pred.reshape(-1)
+)
+norm_mae = mean_absolute_error(
+    y_test_2d.reshape(-1),
+    y_pred.reshape(-1)
+)
+
+y_test_real = ot_scaler.inverse_transform(
+    y_test_2d.reshape(-1, 1)
+).reshape(y_test_2d.shape)
+
+y_pred_real = ot_scaler.inverse_transform(
+    y_pred.reshape(-1, 1)
+).reshape(y_pred.shape)
+
+real_mse = mean_squared_error(
+    y_test_real.reshape(-1),
+    y_pred_real.reshape(-1)
+)
+real_mae = mean_absolute_error(
+    y_test_real.reshape(-1),
+    y_pred_real.reshape(-1)
+)
+
+print(f'Normalized MSE : {norm_mse:.4f}')
+print(f'Normalized MAE : {norm_mae:.4f}')
+print(f'MSE (°C²)      : {real_mse:.4f}')
+print(f'MAE (°C)       : {real_mae:.4f}')
+```
+
+#### 11. Last-Value Baseline
+
+```python
+last_value_pred = np.repeat(
+    X_dec_test[:, CONTEXT_LEN - 1, 0][:, None],
+    PRED_LEN,
+    axis=1
+)
+
+baseline_norm_mse = mean_squared_error(
+    y_test_2d.reshape(-1),
+    last_value_pred.reshape(-1)
+)
+baseline_norm_mae = mean_absolute_error(
+    y_test_2d.reshape(-1),
+    last_value_pred.reshape(-1)
+)
+
+last_value_real = ot_scaler.inverse_transform(
+    last_value_pred.reshape(-1, 1)
+).reshape(last_value_pred.shape)
+
+baseline_real_mse = mean_squared_error(
+    y_test_real.reshape(-1),
+    last_value_real.reshape(-1)
+)
+baseline_real_mae = mean_absolute_error(
+    y_test_real.reshape(-1),
+    last_value_real.reshape(-1)
+)
+
+print('Last-Value Baseline')
+print(f'Normalized MSE : {baseline_norm_mse:.4f}')
+print(f'Normalized MAE : {baseline_norm_mae:.4f}')
+print(f'MSE (°C²)      : {baseline_real_mse:.4f}')
+print(f'MAE (°C)       : {baseline_real_mae:.4f}')
+```
+
+#### 12. Decoder-only Residual과 비교
+
+```python
+decoder_only_norm_mse = 0.1070
+decoder_only_norm_mae = 0.2551
+decoder_only_real_mse = 7.4608
+decoder_only_real_mae = 2.1297
+
+print('Decoder-only Residual')
+print(f'Normalized MSE : {decoder_only_norm_mse:.4f}')
+print(f'Normalized MAE : {decoder_only_norm_mae:.4f}')
+print(f'MSE (°C²)      : {decoder_only_real_mse:.4f}')
+print(f'MAE (°C)       : {decoder_only_real_mae:.4f}')
+
+print()
+print('Encoder-Decoder Residual')
+print(f'Normalized MSE : {norm_mse:.4f}')
+print(f'Normalized MAE : {norm_mae:.4f}')
+print(f'MSE (°C²)      : {real_mse:.4f}')
+print(f'MAE (°C)       : {real_mae:.4f}')
+```
+
+#### 13. Forecast Example
+
+```python
+sample_idx = 0
+
+past_real = ot_scaler.inverse_transform(
+    X_dec_test[sample_idx, :CONTEXT_LEN]
+).reshape(-1)
+
+future_real = y_test_real[sample_idx]
+pred_real = y_pred_real[sample_idx]
+
+past_x = np.arange(-CONTEXT_LEN + 1, 1)
+future_x = np.arange(1, PRED_LEN + 1)
+
+plt.figure(figsize=(10, 4))
+plt.plot(past_x, past_real, label='Past OT')   # ◀
+plt.plot(future_x, future_real, label='Ground Truth')   # ◀
+plt.plot(future_x, pred_real, label='Encoder-Decoder Forecast')   # ◀
+
+plt.axvline(0, linestyle='--')
+plt.xlabel('Time Step')
+plt.ylabel('OT (°C)')
+plt.title('Autoregressive Residual Forecast')
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-10. L19_FS_01 Patch Transformer 단변량 (Lab4 Further Study)
+
+노트북: `L19_FS_01_Univariate_Patch_Transformer_ETTh1.ipynb`
+
+#### AI Programming — Lecture 19
+
+```python
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+import tensorflow as tf
+import keras
+from keras import layers
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+
+SEED = 42   # ◀
+keras.utils.set_random_seed(SEED)
+
+gpus = tf.config.list_physical_devices("GPU")
+for gpu in gpus:
+    try:
+        tf.config.experimental.set_memory_growth(gpu, True)
+    except RuntimeError:
+        pass
+
+print("Python:", sys.version.split()[0])
+print("TensorFlow:", tf.__version__)
+print("Keras:", keras.__version__)
+print("GPU:", gpus)
+```
+
+#### 1. ETTh1 데이터 불러오기
+
+```python
+from google.colab import drive
+drive.mount('/content/drive')
+
+DATA_PATH = Path('/content/drive/MyDrive/Colab Notebooks/data/ETTh1.csv')   # ◀
+
+df = pd.read_csv(DATA_PATH)   # ◀
+
+print("Data path:", DATA_PATH)
+print("Shape:", df.shape)
+print(df.head())
+
+ot = df[['OT']].values.astype('float32')
+```
+
+#### 2. Chronological Split과 Standardization
+
+```python
+LOOKBACK = 96   # ◀
+PRED_LEN = 24   # ◀
+
+n = len(ot)
+train_end = int(n * 0.70)
+val_end = int(n * 0.85)
+
+train_raw = ot[:train_end]
+val_raw = ot[train_end:val_end]
+test_raw = ot[val_end:]
+
+scaler = StandardScaler()
+
+train_scaled = scaler.fit_transform(train_raw)
+val_scaled = scaler.transform(val_raw)
+test_scaled = scaler.transform(test_raw)
+
+print("Train:", train_scaled.shape)
+print("Validation:", val_scaled.shape)
+print("Test:", test_scaled.shape)
+```
+
+#### 3. Forecasting Window 생성
+
+```python
+def create_windows(values, lookback=96, pred_len=24):
+    X, Y, Y_res = [], [], []
+    total_len = lookback + pred_len
+
+    for i in range(len(values) - total_len + 1):
+        window = values[i:i + total_len]
+        past = window[:lookback]
+        future = window[lookback:]
+        baseline = past[-1]
+
+        X.append(past)
+        Y.append(future)
+        Y_res.append(future - baseline)
+
+    return (
+        np.array(X, dtype='float32'),
+        np.array(Y, dtype='float32'),
+        np.array(Y_res, dtype='float32')
+    )
+
+X_train, y_train, y_train_res = create_windows(train_scaled, LOOKBACK, PRED_LEN)
+X_val, y_val, y_val_res = create_windows(val_scaled, LOOKBACK, PRED_LEN)
+X_test, y_test, y_test_res = create_windows(test_scaled, LOOKBACK, PRED_LEN)
+
+print("X_train:", X_train.shape)
+print("y_train:", y_train.shape)
+print("X_val  :", X_val.shape)
+print("X_test :", X_test.shape)
+```
+
+#### 4. Overlapping Patches
+
+```python
+PATCH_LEN = 16   # ◀
+STRIDE = 8   # ◀
+
+N_PATCHES = (LOOKBACK - PATCH_LEN) // STRIDE + 1   # ◀
+
+def create_patches(X, patch_len=16, stride=8):
+    patches = []
+
+    for start in range(0, LOOKBACK - patch_len + 1, stride):
+        patch = X[:, start:start + patch_len, 0]
+        patches.append(patch)
+
+    return np.stack(patches, axis=1).astype('float32')
+
+X_train_patch = create_patches(X_train, PATCH_LEN, STRIDE)
+X_val_patch = create_patches(X_val, PATCH_LEN, STRIDE)
+X_test_patch = create_patches(X_test, PATCH_LEN, STRIDE)
+
+print("Number of patches:", N_PATCHES)
+print("Patched train shape:", X_train_patch.shape)
+print("One sample:", X_train_patch[0].shape)
+```
+
+#### 5. Learned Positional Embedding
+
+```python
+class LearnedPositionalEmbedding(layers.Layer):
+    def __init__(self, max_len, embed_dim):
+        super().__init__()
+        self.position_embedding = layers.Embedding(
+            input_dim=max_len,
+            output_dim=embed_dim
+        )
+
+    def call(self, inputs):
+        positions = keras.ops.arange(
+            0, keras.ops.shape(inputs)[1], 1
+        )
+        return inputs + self.position_embedding(positions)
+```
+
+#### 6. Transformer Encoder Block
+
+```python
+class TransformerEncoder(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.dense1 = layers.Dense(ff_dim, activation='relu')
+        self.dense2 = layers.Dense(embed_dim)
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs, training=None):
+        attention_output = self.attention(
+            inputs,
+            inputs,
+            training=training
+        )
+
+        x = self.norm1(
+            inputs + self.dropout1(attention_output, training=training)
+        )
+
+        ffn_output = self.dense2(self.dense1(x))
+
+        return self.norm2(
+            x + self.dropout2(ffn_output, training=training)
+        )
+```
+
+#### 7. Patch Transformer 구성
+
+```python
+EMBED_DIM = 64   # ◀
+NUM_HEADS = 4   # ◀
+FF_DIM = 128   # ◀
+DROPOUT = 0.1   # ◀
+
+inputs = keras.Input(shape=(N_PATCHES, PATCH_LEN))   # ◀
+
+projection_layer = layers.Dense(EMBED_DIM)
+x = projection_layer(inputs)
+
+position_layer = LearnedPositionalEmbedding(N_PATCHES, EMBED_DIM)
+x = position_layer(x)
+
+encoder1 = TransformerEncoder(EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT)
+x = encoder1(x)
+
+encoder2 = TransformerEncoder(EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT)
+x = encoder2(x)
+
+flatten_layer = layers.Flatten()
+x = flatten_layer(x)
+
+output_layer = layers.Dense(PRED_LEN)
+outputs = output_layer(x)
+
+model = keras.Model(
+    inputs,
+    outputs,
+    name='univariate_patch_transformer'
+)
+
+model.compile(
+    optimizer=keras.optimizers.Adam(learning_rate=1e-4),   # ◀
+    loss='mse',
+    metrics=['mae']
+)
+
+model.summary()
+```
+
+#### 8. Model Training
+
+```python
+early_stopping = keras.callbacks.EarlyStopping(
+    monitor='val_loss',
+    patience=10,   # ◀
+    restore_best_weights=True
+)
+
+history = model.fit(
+    X_train_patch,
+    y_train_res[..., 0],
+    validation_data=(X_val_patch, y_val_res[..., 0]),
+    epochs=100,   # ◀
+    batch_size=64,   # ◀
+    shuffle=False,
+    callbacks=[early_stopping],
+    verbose=1
+)
+
+plt.figure(figsize=(7, 4))
+plt.plot(history.history['loss'], label='Train')   # ◀
+plt.plot(history.history['val_loss'], label='Validation')   # ◀
+plt.xlabel('Epoch')
+plt.ylabel('Residual MSE')
+plt.title('Learning Curve')
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+#### 9. Direct Multi-Horizon Evaluation
+
+```python
+pred_res = model.predict(
+    X_test_patch,
+    batch_size=512,   # ◀
+    verbose=1
+)
+
+baseline = X_test[:, -1, 0][:, None]
+y_pred = baseline + pred_res
+
+y_test_2d = y_test[..., 0]
+
+norm_mse = mean_squared_error(
+    y_test_2d.reshape(-1),
+    y_pred.reshape(-1)
+)
+norm_mae = mean_absolute_error(
+    y_test_2d.reshape(-1),
+    y_pred.reshape(-1)
+)
+
+y_test_real = scaler.inverse_transform(
+    y_test_2d.reshape(-1, 1)
+).reshape(y_test_2d.shape)
+
+y_pred_real = scaler.inverse_transform(
+    y_pred.reshape(-1, 1)
+).reshape(y_pred.shape)
+
+real_mse = mean_squared_error(
+    y_test_real.reshape(-1),
+    y_pred_real.reshape(-1)
+)
+real_mae = mean_absolute_error(
+    y_test_real.reshape(-1),
+    y_pred_real.reshape(-1)
+)
+
+print(f'Normalized MSE : {norm_mse:.4f}')
+print(f'Normalized MAE : {norm_mae:.4f}')
+print(f'MSE (°C²)      : {real_mse:.4f}')
+print(f'MAE (°C)       : {real_mae:.4f}')
+```
+
+#### 10. Last-Value Baseline
+
+```python
+last_value_pred = np.repeat(
+    X_test[:, -1, 0][:, None],
+    PRED_LEN,
+    axis=1
+)
+
+baseline_norm_mse = mean_squared_error(
+    y_test_2d.reshape(-1),
+    last_value_pred.reshape(-1)
+)
+baseline_norm_mae = mean_absolute_error(
+    y_test_2d.reshape(-1),
+    last_value_pred.reshape(-1)
+)
+
+last_value_real = scaler.inverse_transform(
+    last_value_pred.reshape(-1, 1)
+).reshape(last_value_pred.shape)
+
+baseline_real_mse = mean_squared_error(
+    y_test_real.reshape(-1),
+    last_value_real.reshape(-1)
+)
+baseline_real_mae = mean_absolute_error(
+    y_test_real.reshape(-1),
+    last_value_real.reshape(-1)
+)
+
+print('Last-Value Baseline')
+print(f'Normalized MSE : {baseline_norm_mse:.4f}')
+print(f'Normalized MAE : {baseline_norm_mae:.4f}')
+print(f'MSE (°C²)      : {baseline_real_mse:.4f}')
+print(f'MAE (°C)       : {baseline_real_mae:.4f}')
+```
+
+#### 11. Forecast Example
+
+```python
+sample_idx = 0
+
+past_real = scaler.inverse_transform(
+    X_test[sample_idx]
+).reshape(-1)
+
+future_real = y_test_real[sample_idx]
+pred_real = y_pred_real[sample_idx]
+
+past_x = np.arange(-LOOKBACK + 1, 1)
+future_x = np.arange(1, PRED_LEN + 1)
+
+plt.figure(figsize=(10, 4))
+plt.plot(past_x, past_real, label='Past OT')   # ◀
+plt.plot(future_x, future_real, label='Ground Truth')   # ◀
+plt.plot(future_x, pred_real, label='Patch Transformer')   # ◀
+plt.axvline(0, linestyle='--')
+
+plt.xlabel('Time Step')
+plt.ylabel('OT (°C)')
+plt.title('Direct Multi-Horizon Forecast')
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-11. L19_FS_02 Patch Transformer 다변량 Channel Independence
+
+노트북: `L19_FS_02_Multivariate_CI_Patch_Transformer_ETTh1.ipynb`
+
+#### AI Programming — Lecture 19
+
+```python
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+import tensorflow as tf
+import keras
+from keras import layers
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+
+SEED = 42   # ◀
+keras.utils.set_random_seed(SEED)
+
+gpus = tf.config.list_physical_devices("GPU")
+for gpu in gpus:
+    try:
+        tf.config.experimental.set_memory_growth(gpu, True)
+    except RuntimeError:
+        pass
+
+print("Python:", sys.version.split()[0])
+print("TensorFlow:", tf.__version__)
+print("Keras:", keras.__version__)
+print("GPU:", gpus)
+```
+
+#### 1. ETTh1 데이터 불러오기
+
+```python
+from google.colab import drive
+drive.mount('/content/drive')
+
+DATA_PATH = Path('/content/drive/MyDrive/Colab Notebooks/data/ETTh1.csv')   # ◀
+
+df = pd.read_csv(DATA_PATH)   # ◀
+
+CHANNELS = [   # ◀
+    'HUFL', 'HULL', 'MUFL', 'MULL',
+    'LUFL', 'LULL', 'OT'
+]
+
+values = df[CHANNELS].values.astype('float32')
+
+print("Data path:", DATA_PATH)
+print("Shape:", df.shape)
+print("Channels:", CHANNELS)
+print(df.head())
+```
+
+#### 2. Chronological Split과 Standardization
+
+```python
+LOOKBACK = 96   # ◀
+PRED_LEN = 24   # ◀
+NUM_CHANNELS = len(CHANNELS)   # ◀
+
+n = len(values)
+train_end = int(n * 0.70)
+val_end = int(n * 0.85)
+
+train_raw = values[:train_end]
+val_raw = values[train_end:val_end]
+test_raw = values[val_end:]
+
+scaler = StandardScaler()
+
+train_scaled = scaler.fit_transform(train_raw)
+val_scaled = scaler.transform(val_raw)
+test_scaled = scaler.transform(test_raw)
+
+print("Train:", train_scaled.shape)
+print("Validation:", val_scaled.shape)
+print("Test:", test_scaled.shape)
+```
+
+#### 3. Multivariate Forecasting Window 생성
+
+```python
+def create_windows(values, lookback=96, pred_len=24):
+    X, Y, Y_res = [], [], []
+    total_len = lookback + pred_len
+
+    for i in range(len(values) - total_len + 1):
+        window = values[i:i + total_len]
+
+        past = window[:lookback]
+        future = window[lookback:]
+
+        # Last observed value for each channel
+        baseline = past[-1]
+
+        X.append(past)
+        Y.append(future)
+        Y_res.append(future - baseline)
+
+    return (
+        np.array(X, dtype='float32'),
+        np.array(Y, dtype='float32'),
+        np.array(Y_res, dtype='float32')
+    )
+
+X_train, y_train, y_train_res = create_windows(
+    train_scaled, LOOKBACK, PRED_LEN
+)
+X_val, y_val, y_val_res = create_windows(
+    val_scaled, LOOKBACK, PRED_LEN
+)
+X_test, y_test, y_test_res = create_windows(
+    test_scaled, LOOKBACK, PRED_LEN
+)
+
+print("X_train:", X_train.shape)
+print("y_train:", y_train.shape)
+print("X_val  :", X_val.shape)
+print("X_test :", X_test.shape)
+```
+
+#### 4. Channel-Independent Overlapping Patches
+
+```python
+PATCH_LEN = 16   # ◀
+STRIDE = 8   # ◀
+
+N_PATCHES = (LOOKBACK - PATCH_LEN) // STRIDE + 1   # ◀
+
+def create_multivariate_patches(X, patch_len=16, stride=8):
+    # X: [B, T, C]
+    channel_patches = []
+
+    for c in range(X.shape[2]):
+        patches = []
+
+        for start in range(0, LOOKBACK - patch_len + 1, stride):
+            patch = X[:, start:start + patch_len, c]
+            patches.append(patch)
+
+        # [B, N_PATCHES, PATCH_LEN]
+        patches = np.stack(patches, axis=1)
+        channel_patches.append(patches)
+
+    # [B, C, N_PATCHES, PATCH_LEN]
+    return np.stack(channel_patches, axis=1).astype('float32')
+
+X_train_patch = create_multivariate_patches(
+    X_train, PATCH_LEN, STRIDE
+)
+X_val_patch = create_multivariate_patches(
+    X_val, PATCH_LEN, STRIDE
+)
+X_test_patch = create_multivariate_patches(
+    X_test, PATCH_LEN, STRIDE
+)
+
+print("Number of patches per channel:", N_PATCHES)
+print("Patched train shape:", X_train_patch.shape)
+```
+
+#### 5. Channel을 Independent Sequence로 변환
+
+```python
+def to_channel_independent_inputs(X_patch, y_res):
+    B = X_patch.shape[0]   # ◀
+
+    # [B, C, N, P] -> [B*C, N, P]
+    X_ci = X_patch.reshape(
+        B * NUM_CHANNELS,
+        N_PATCHES,
+        PATCH_LEN
+    )
+
+    # [B, H, C] -> [B, C, H] -> [B*C, H]
+    y_ci = np.transpose(
+        y_res,
+        (0, 2, 1)
+    ).reshape(
+        B * NUM_CHANNELS,
+        PRED_LEN
+    )
+
+    return X_ci.astype('float32'), y_ci.astype('float32')
+
+X_train_ci, y_train_ci = to_channel_independent_inputs(
+    X_train_patch, y_train_res
+)
+X_val_ci, y_val_ci = to_channel_independent_inputs(
+    X_val_patch, y_val_res
+)
+X_test_ci, y_test_ci = to_channel_independent_inputs(
+    X_test_patch, y_test_res
+)
+
+print("Channel-independent train X:", X_train_ci.shape)
+print("Channel-independent train y:", y_train_ci.shape)
+```
+
+#### 6. Learned Positional Embedding
+
+```python
+class LearnedPositionalEmbedding(layers.Layer):
+    def __init__(self, max_len, embed_dim):
+        super().__init__()
+
+        self.position_embedding = layers.Embedding(
+            input_dim=max_len,
+            output_dim=embed_dim
+        )
+
+    def call(self, inputs):
+        positions = keras.ops.arange(
+            0, keras.ops.shape(inputs)[1], 1
+        )
+
+        return inputs + self.position_embedding(positions)
+```
+
+#### 7. Transformer Encoder Block
+
+```python
+class TransformerEncoder(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.dense1 = layers.Dense(
+            ff_dim,
+            activation='relu'
+        )
+        self.dense2 = layers.Dense(embed_dim)
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs, training=None):
+        attention_output = self.attention(
+            inputs,
+            inputs,
+            training=training
+        )
+
+        x = self.norm1(
+            inputs
+            + self.dropout1(
+                attention_output,
+                training=training
+            )
+        )
+
+        ffn_output = self.dense2(
+            self.dense1(x)
+        )
+
+        return self.norm2(
+            x
+            + self.dropout2(
+                ffn_output,
+                training=training
+            )
+        )
+```
+
+#### 8. Shared Patch Transformer 구성
+
+```python
+EMBED_DIM = 64   # ◀
+NUM_HEADS = 4   # ◀
+FF_DIM = 128   # ◀
+DROPOUT = 0.1   # ◀
+
+inputs = keras.Input(   # ◀
+    shape=(N_PATCHES, PATCH_LEN)
+)
+
+projection_layer = layers.Dense(EMBED_DIM)
+x = projection_layer(inputs)
+
+position_layer = LearnedPositionalEmbedding(
+    N_PATCHES, EMBED_DIM
+)
+x = position_layer(x)
+
+encoder1 = TransformerEncoder(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+x = encoder1(x)
+
+encoder2 = TransformerEncoder(
+    EMBED_DIM, NUM_HEADS, FF_DIM, DROPOUT
+)
+x = encoder2(x)
+
+flatten_layer = layers.Flatten()
+x = flatten_layer(x)
+
+output_layer = layers.Dense(PRED_LEN)
+outputs = output_layer(x)
+
+model = keras.Model(
+    inputs,
+    outputs,
+    name='channel_independent_patch_transformer'
+)
+
+model.compile(
+    optimizer=keras.optimizers.Adam(
+        learning_rate=1e-4   # ◀
+    ),
+    loss='mse',
+    metrics=['mae']
+)
+
+model.summary()
+```
+
+#### 9. Model Training
+
+```python
+early_stopping = keras.callbacks.EarlyStopping(
+    monitor='val_loss',
+    patience=10,   # ◀
+    restore_best_weights=True
+)
+
+history = model.fit(
+    X_train_ci,
+    y_train_ci,
+    validation_data=(
+        X_val_ci,
+        y_val_ci
+    ),
+    epochs=100,   # ◀
+    batch_size=128,   # ◀
+    shuffle=False,
+    callbacks=[early_stopping],
+    verbose=1
+)
+
+plt.figure(figsize=(7, 4))
+
+plt.plot(
+    history.history['loss'],
+    label='Train'   # ◀
+)
+plt.plot(
+    history.history['val_loss'],
+    label='Validation'   # ◀
+)
+
+plt.xlabel('Epoch')
+plt.ylabel('Residual MSE')
+plt.title('Learning Curve')
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+#### 10. OT-Only Evaluation
+
+```python
+pred_res_ci = model.predict(
+    X_test_ci,
+    batch_size=512,   # ◀
+    verbose=1
+)
+
+B_test = X_test.shape[0]
+
+# [B*C, H] -> [B, C, H] -> [B, H, C]
+pred_res = pred_res_ci.reshape(
+    B_test,
+    NUM_CHANNELS,
+    PRED_LEN
+)
+pred_res = np.transpose(
+    pred_res,
+    (0, 2, 1)
+)
+
+# Reconstruct absolute predictions for all channels.
+baseline = X_test[:, -1, :][:, None, :]
+y_pred = baseline + pred_res
+
+# --------------------------------------------------
+# Evaluate OT only
+# --------------------------------------------------
+OT_IDX = CHANNELS.index('OT')   # ◀
+
+y_test_ot = y_test[:, :, OT_IDX]
+y_pred_ot = y_pred[:, :, OT_IDX]
+
+ot_norm_mse = mean_squared_error(
+    y_test_ot.reshape(-1),
+    y_pred_ot.reshape(-1)
+)
+ot_norm_mae = mean_absolute_error(
+    y_test_ot.reshape(-1),
+    y_pred_ot.reshape(-1)
+)
+
+# Convert OT back to the original scale.
+ot_mean = scaler.mean_[OT_IDX]
+ot_scale = scaler.scale_[OT_IDX]
+
+y_test_ot_real = (
+    y_test_ot * ot_scale + ot_mean
+)
+y_pred_ot_real = (
+    y_pred_ot * ot_scale + ot_mean
+)
+
+ot_real_mse = mean_squared_error(
+    y_test_ot_real.reshape(-1),
+    y_pred_ot_real.reshape(-1)
+)
+ot_real_mae = mean_absolute_error(
+    y_test_ot_real.reshape(-1),
+    y_pred_ot_real.reshape(-1)
+)
+
+print('OT-Only Performance')
+print(f'Normalized MSE : {ot_norm_mse:.4f}')
+print(f'Normalized MAE : {ot_norm_mae:.4f}')
+print(f'MSE (°C²)      : {ot_real_mse:.4f}')
+print(f'MAE (°C)       : {ot_real_mae:.4f}')
+```
+
+#### 11. Further Studies 1과 비교
+
+```python
+fs1_norm_mse = 0.0507
+fs1_norm_mae = 0.1654
+fs1_real_mse = 3.5340
+fs1_real_mae = 1.3808
+
+print('Further Studies 1: Univariate OT')
+print(f'Normalized MSE : {fs1_norm_mse:.4f}')
+print(f'Normalized MAE : {fs1_norm_mae:.4f}')
+print(f'MSE (°C²)      : {fs1_real_mse:.4f}')
+print(f'MAE (°C)       : {fs1_real_mae:.4f}')
+
+print()
+print('Further Studies 2: Multivariate Shared Training / OT Evaluation')
+print(f'Normalized MSE : {ot_norm_mse:.4f}')
+print(f'Normalized MAE : {ot_norm_mae:.4f}')
+print(f'MSE (°C²)      : {ot_real_mse:.4f}')
+print(f'MAE (°C)       : {ot_real_mae:.4f}')
+```
+
+#### 12. OT Forecast Example
+
+```python
+sample_idx = 0
+
+past_ot_real = (
+    X_test[sample_idx, :, OT_IDX] * ot_scale
+    + ot_mean
+)
+
+future_ot_real = y_test_ot_real[sample_idx]
+pred_ot_real = y_pred_ot_real[sample_idx]
+
+past_x = np.arange(-LOOKBACK + 1, 1)
+future_x = np.arange(1, PRED_LEN + 1)
+
+plt.figure(figsize=(10, 4))
+
+plt.plot(
+    past_x,
+    past_ot_real,
+    label='Past OT'   # ◀
+)
+plt.plot(
+    future_x,
+    future_ot_real,
+    label='Ground Truth'   # ◀
+)
+plt.plot(
+    future_x,
+    pred_ot_real,
+    label='Patch Transformer'   # ◀
+)
+
+plt.axvline(0, linestyle='--')
+plt.xlabel('Time Step')
+plt.ylabel('OT (°C)')
+plt.title('OT Forecast: Multivariate Shared Training')
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-12. L19_FS_03 Patch Transformer 다변량 CI + RevIN
+
+노트북: `L19_FS_03_Multivariate_CI_Patch_Transformer_RevIN_ETTh1.ipynb`
+
+#### AI Programming — Lecture 19
+
+```python
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+import tensorflow as tf
+import keras
+from keras import layers
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+
+SEED = 42   # ◀
+keras.utils.set_random_seed(SEED)
+
+gpus = tf.config.list_physical_devices("GPU")
+for gpu in gpus:
+    try:
+        tf.config.experimental.set_memory_growth(gpu, True)
+    except RuntimeError:
+        pass
+
+print("Python:", sys.version.split()[0])
+print("TensorFlow:", tf.__version__)
+print("Keras:", keras.__version__)
+print("GPU:", gpus)
+```
+
+#### 1. ETTh1 데이터 불러오기
+
+```python
+from google.colab import drive
+drive.mount('/content/drive')
+
+DATA_PATH = Path('/content/drive/MyDrive/Colab Notebooks/data/ETTh1.csv')   # ◀
+
+df = pd.read_csv(DATA_PATH)   # ◀
+
+CHANNELS = [   # ◀
+    'HUFL', 'HULL', 'MUFL', 'MULL',
+    'LUFL', 'LULL', 'OT'
+]
+
+values = df[CHANNELS].values.astype('float32')
+
+print("Data path:", DATA_PATH)
+print("Shape:", df.shape)
+print("Channels:", CHANNELS)
+print(df.head())
+```
+
+#### 2. Chronological Split
+
+```python
+LOOKBACK = 96   # ◀
+PRED_LEN = 24   # ◀
+NUM_CHANNELS = len(CHANNELS)   # ◀
+
+n = len(values)
+train_end = int(n * 0.70)
+val_end = int(n * 0.85)
+
+train_raw = values[:train_end]
+val_raw = values[train_end:val_end]
+test_raw = values[val_end:]
+
+print("Train:", train_raw.shape)
+print("Validation:", val_raw.shape)
+print("Test:", test_raw.shape)
+
+# This scaler is used ONLY to report normalized metrics
+# comparable with FS1 and FS2.
+report_scaler = StandardScaler()
+report_scaler.fit(train_raw)
+```
+
+#### 3. Multivariate Forecasting Window 생성
+
+```python
+def create_windows(values, lookback=96, pred_len=24):
+    X, Y = [], []
+    total_len = lookback + pred_len
+
+    for i in range(len(values) - total_len + 1):
+        window = values[i:i + total_len]
+
+        past = window[:lookback]
+        future = window[lookback:]
+
+        X.append(past)
+        Y.append(future)
+
+    return (
+        np.array(X, dtype='float32'),
+        np.array(Y, dtype='float32')
+    )
+
+X_train_raw, y_train_raw = create_windows(
+    train_raw, LOOKBACK, PRED_LEN
+)
+X_val_raw, y_val_raw = create_windows(
+    val_raw, LOOKBACK, PRED_LEN
+)
+X_test_raw, y_test_raw = create_windows(
+    test_raw, LOOKBACK, PRED_LEN
+)
+
+print("X_train:", X_train_raw.shape)
+print("y_train:", y_train_raw.shape)
+print("X_val  :", X_val_raw.shape)
+print("X_test :", X_test_raw.shape)
+```
+
+#### 4. RevIN — 각 Input Window를 개별 Normalization
+
+```python
+REVIN_EPS = 1e-5   # ◀
+
+def apply_revin(X_raw, y_raw, eps=1e-5):
+    # Statistics are computed from the input window only.
+    # Shapes: [B, 1, C]
+    mean = np.mean(
+        X_raw,
+        axis=1,
+        keepdims=True
+    )
+
+    var = np.var(
+        X_raw,
+        axis=1,
+        keepdims=True
+    )
+
+    std = np.sqrt(var + eps)
+
+    X_norm = (X_raw - mean) / std
+    y_norm = (y_raw - mean) / std
+
+    # Residual target in the RevIN-normalized space.
+    baseline_norm = X_norm[:, -1:, :]
+    y_res_norm = y_norm - baseline_norm
+
+    return (
+        X_norm.astype('float32'),
+        y_norm.astype('float32'),
+        y_res_norm.astype('float32'),
+        mean.astype('float32'),
+        std.astype('float32')
+    )
+
+(
+    X_train,
+    y_train,
+    y_train_res,
+    train_mean,
+    train_std
+) = apply_revin(
+    X_train_raw,
+    y_train_raw,
+    REVIN_EPS
+)
+
+(
+    X_val,
+    y_val,
+    y_val_res,
+    val_mean,
+    val_std
+) = apply_revin(
+    X_val_raw,
+    y_val_raw,
+    REVIN_EPS
+)
+
+(
+    X_test,
+    y_test,
+    y_test_res,
+    test_mean,
+    test_std
+) = apply_revin(
+    X_test_raw,
+    y_test_raw,
+    REVIN_EPS
+)
+
+print("RevIN input shape:", X_train.shape)
+print("RevIN mean shape :", train_mean.shape)
+print("RevIN std shape  :", train_std.shape)
+```
+
+#### 5. Channel-Independent Overlapping Patches
+
+```python
+PATCH_LEN = 16   # ◀
+STRIDE = 8   # ◀
+
+N_PATCHES = (LOOKBACK - PATCH_LEN) // STRIDE + 1   # ◀
+
+def create_multivariate_patches(X, patch_len=16, stride=8):
+    # X: [B, T, C]
+    channel_patches = []
+
+    for c in range(X.shape[2]):
+        patches = []
+
+        for start in range(
+            0,
+            LOOKBACK - patch_len + 1,
+            stride
+        ):
+            patch = X[:, start:start + patch_len, c]
+            patches.append(patch)
+
+        # [B, N_PATCHES, PATCH_LEN]
+        patches = np.stack(
+            patches,
+            axis=1
+        )
+        channel_patches.append(patches)
+
+    # [B, C, N_PATCHES, PATCH_LEN]
+    return np.stack(
+        channel_patches,
+        axis=1
+    ).astype('float32')
+
+X_train_patch = create_multivariate_patches(
+    X_train, PATCH_LEN, STRIDE
+)
+X_val_patch = create_multivariate_patches(
+    X_val, PATCH_LEN, STRIDE
+)
+X_test_patch = create_multivariate_patches(
+    X_test, PATCH_LEN, STRIDE
+)
+
+print("Number of patches per channel:", N_PATCHES)
+print("Patched train shape:", X_train_patch.shape)
+```
+
+#### 6. Channel을 Independent Sequence로 변환
+
+```python
+def to_channel_independent_inputs(X_patch, y_res):
+    B = X_patch.shape[0]   # ◀
+
+    # [B, C, N, P] -> [B*C, N, P]
+    X_ci = X_patch.reshape(
+        B * NUM_CHANNELS,
+        N_PATCHES,
+        PATCH_LEN
+    )
+
+    # [B, H, C] -> [B, C, H] -> [B*C, H]
+    y_ci = np.transpose(
+        y_res,
+        (0, 2, 1)
+    ).reshape(
+        B * NUM_CHANNELS,
+        PRED_LEN
+    )
+
+    return (
+        X_ci.astype('float32'),
+        y_ci.astype('float32')
+    )
+
+X_train_ci, y_train_ci = to_channel_independent_inputs(
+    X_train_patch,
+    y_train_res
+)
+X_val_ci, y_val_ci = to_channel_independent_inputs(
+    X_val_patch,
+    y_val_res
+)
+X_test_ci, y_test_ci = to_channel_independent_inputs(
+    X_test_patch,
+    y_test_res
+)
+
+print("Channel-independent train X:", X_train_ci.shape)
+print("Channel-independent train y:", y_train_ci.shape)
+```
+
+#### 7. Learned Positional Embedding
+
+```python
+class LearnedPositionalEmbedding(layers.Layer):
+    def __init__(self, max_len, embed_dim):
+        super().__init__()
+
+        self.position_embedding = layers.Embedding(
+            input_dim=max_len,
+            output_dim=embed_dim
+        )
+
+    def call(self, inputs):
+        positions = keras.ops.arange(
+            0,
+            keras.ops.shape(inputs)[1],
+            1
+        )
+
+        return (
+            inputs
+            + self.position_embedding(positions)
+        )
+```
+
+#### 8. Transformer Encoder Block
+
+```python
+class TransformerEncoder(layers.Layer):
+    def __init__(
+        self,
+        embed_dim,
+        num_heads,
+        ff_dim,
+        dropout=0.1
+    ):
+        super().__init__()
+
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+            dropout=dropout
+        )
+
+        self.dense1 = layers.Dense(
+            ff_dim,
+            activation='relu'
+        )
+        self.dense2 = layers.Dense(embed_dim)
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs, training=None):
+        attention_output = self.attention(
+            inputs,
+            inputs,
+            training=training
+        )
+
+        x = self.norm1(
+            inputs
+            + self.dropout1(
+                attention_output,
+                training=training
+            )
+        )
+
+        ffn_output = self.dense2(
+            self.dense1(x)
+        )
+
+        return self.norm2(
+            x
+            + self.dropout2(
+                ffn_output,
+                training=training
+            )
+        )
+```
+
+#### 9. Shared Patch Transformer 구성
+
+```python
+EMBED_DIM = 64   # ◀
+NUM_HEADS = 4   # ◀
+FF_DIM = 128   # ◀
+DROPOUT = 0.1   # ◀
+
+inputs = keras.Input(   # ◀
+    shape=(N_PATCHES, PATCH_LEN)
+)
+
+projection_layer = layers.Dense(EMBED_DIM)
+x = projection_layer(inputs)
+
+position_layer = LearnedPositionalEmbedding(
+    N_PATCHES,
+    EMBED_DIM
+)
+x = position_layer(x)
+
+encoder1 = TransformerEncoder(
+    EMBED_DIM,
+    NUM_HEADS,
+    FF_DIM,
+    DROPOUT
+)
+x = encoder1(x)
+
+encoder2 = TransformerEncoder(
+    EMBED_DIM,
+    NUM_HEADS,
+    FF_DIM,
+    DROPOUT
+)
+x = encoder2(x)
+
+flatten_layer = layers.Flatten()
+x = flatten_layer(x)
+
+output_layer = layers.Dense(PRED_LEN)
+outputs = output_layer(x)
+
+model = keras.Model(
+    inputs,
+    outputs,
+    name='channel_independent_patch_transformer_revin'
+)
+
+model.compile(
+    optimizer=keras.optimizers.Adam(
+        learning_rate=1e-4   # ◀
+    ),
+    loss='mse',
+    metrics=['mae']
+)
+
+model.summary()
+```
+
+#### 10. Model Training
+
+```python
+early_stopping = keras.callbacks.EarlyStopping(
+    monitor='val_loss',
+    patience=10,   # ◀
+    restore_best_weights=True
+)
+
+history = model.fit(
+    X_train_ci,
+    y_train_ci,
+    validation_data=(
+        X_val_ci,
+        y_val_ci
+    ),
+    epochs=100,   # ◀
+    batch_size=128,   # ◀
+    shuffle=False,
+    callbacks=[early_stopping],
+    verbose=1
+)
+
+plt.figure(figsize=(7, 4))
+
+plt.plot(
+    history.history['loss'],
+    label='Train'   # ◀
+)
+plt.plot(
+    history.history['val_loss'],
+    label='Validation'   # ◀
+)
+
+plt.xlabel('Epoch')
+plt.ylabel('RevIN-Normalized Residual MSE')
+plt.title('Learning Curve')
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+#### 11. RevIN⁻¹로 Forecast 복원
+
+```python
+pred_res_ci = model.predict(
+    X_test_ci,
+    batch_size=512,   # ◀
+    verbose=1
+)
+
+B_test = X_test.shape[0]
+
+# [B*C, H] -> [B, C, H] -> [B, H, C]
+pred_res = pred_res_ci.reshape(
+    B_test,
+    NUM_CHANNELS,
+    PRED_LEN
+)
+
+pred_res = np.transpose(
+    pred_res,
+    (0, 2, 1)
+)
+
+# Last observed value in the RevIN-normalized space.
+baseline_norm = X_test[:, -1, :][:, None, :]
+
+# Normalized absolute prediction.
+y_pred_norm = baseline_norm + pred_res
+
+# RevIN inverse transform.
+y_pred_raw = (
+    y_pred_norm * test_std
+    + test_mean
+)
+
+print("Prediction shape:", y_pred_raw.shape)
+```
+
+#### 12. OT-Only Evaluation
+
+```python
+OT_IDX = CHANNELS.index('OT')   # ◀
+
+y_test_ot_raw = y_test_raw[:, :, OT_IDX]
+y_pred_ot_raw = y_pred_raw[:, :, OT_IDX]
+
+# Original-scale metrics
+ot_real_mse = mean_squared_error(
+    y_test_ot_raw.reshape(-1),
+    y_pred_ot_raw.reshape(-1)
+)
+
+ot_real_mae = mean_absolute_error(
+    y_test_ot_raw.reshape(-1),
+    y_pred_ot_raw.reshape(-1)
+)
+
+# Global train-set scale used only for comparable reporting.
+ot_mean_global = report_scaler.mean_[OT_IDX]
+ot_scale_global = report_scaler.scale_[OT_IDX]
+
+y_test_ot_report = (
+    y_test_ot_raw - ot_mean_global
+) / ot_scale_global
+
+y_pred_ot_report = (
+    y_pred_ot_raw - ot_mean_global
+) / ot_scale_global
+
+ot_norm_mse = mean_squared_error(
+    y_test_ot_report.reshape(-1),
+    y_pred_ot_report.reshape(-1)
+)
+
+ot_norm_mae = mean_absolute_error(
+    y_test_ot_report.reshape(-1),
+    y_pred_ot_report.reshape(-1)
+)
+
+print('FS3: RevIN + Multivariate Shared Training / OT Evaluation')
+print(f'Normalized MSE : {ot_norm_mse:.4f}')
+print(f'Normalized MAE : {ot_norm_mae:.4f}')
+print(f'MSE (°C²)      : {ot_real_mse:.4f}')
+print(f'MAE (°C)       : {ot_real_mae:.4f}')
+```
+
+#### 13. FS1 / FS2 / FS3 비교
+
+```python
+fs1 = {
+    'Model': 'FS1: Univariate Patch',
+    'Norm MSE': 0.0507,
+    'Norm MAE': 0.1654,
+    'MSE (°C²)': 3.5340,
+    'MAE (°C)': 1.3808
+}
+
+fs2 = {
+    'Model': 'FS2: Multivariate Shared',
+    'Norm MSE': 0.0543,
+    'Norm MAE': 0.1627,
+    'MSE (°C²)': 3.7878,
+    'MAE (°C)': 1.3584
+}
+
+fs3 = {
+    'Model': 'FS3: Multivariate Shared + RevIN',
+    'Norm MSE': ot_norm_mse,
+    'Norm MAE': ot_norm_mae,
+    'MSE (°C²)': ot_real_mse,
+    'MAE (°C)': ot_real_mae
+}
+
+results = pd.DataFrame(
+    [fs1, fs2, fs3]
+)
+
+display(results.round(4))
+```
+
+#### 14. OT Forecast Example
+
+```python
+sample_idx = 0
+
+past_ot_raw = X_test_raw[
+    sample_idx,
+    :,
+    OT_IDX
+]
+
+future_ot_raw = y_test_ot_raw[
+    sample_idx
+]
+
+pred_ot_raw = y_pred_ot_raw[
+    sample_idx
+]
+
+past_x = np.arange(
+    -LOOKBACK + 1,
+    1
+)
+
+future_x = np.arange(
+    1,
+    PRED_LEN + 1
+)
+
+plt.figure(figsize=(10, 4))
+
+plt.plot(
+    past_x,
+    past_ot_raw,
+    label='Past OT'   # ◀
+)
+
+plt.plot(
+    future_x,
+    future_ot_raw,
+    label='Ground Truth'   # ◀
+)
+
+plt.plot(
+    future_x,
+    pred_ot_raw,
+    label='Patch Transformer + RevIN'   # ◀
+)
+
+plt.axvline(
+    0,
+    linestyle='--'
+)
+
+plt.xlabel('Time Step')
+plt.ylabel('OT (°C)')
+plt.title('OT Forecast with RevIN')
+plt.legend()
+plt.grid(True)
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-13. L20 I-JEPA 자기지도학습 CIFAR-10
+
+노트북: `L20_IJEPA_SSL.ipynb`
+
+#### 0. 실습 환경 설정
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+
+SEED = 42   # ◀
+tf.keras.utils.set_random_seed(SEED)
+np.random.seed(SEED)
+
+IMAGE_SIZE = 32   # ◀
+PATCH_SIZE = 4   # ◀
+GRID_SIZE = IMAGE_SIZE // PATCH_SIZE   # ◀
+NUM_PATCHES = GRID_SIZE * GRID_SIZE   # ◀
+PATCH_DIM = PATCH_SIZE * PATCH_SIZE * 3   # ◀
+
+EMBED_DIM = 64   # ◀
+NUM_HEADS = 4   # ◀
+FF_DIM = 128   # ◀
+ENCODER_DEPTH = 2   # ◀
+
+TARGET_BLOCK = 3   # ◀
+EMA_MOMENTUM = 0.99   # ◀
+
+SSL_TRAIN_SAMPLES = 10000   # ◀
+SSL_BATCH_SIZE = 128   # ◀
+SSL_EPOCHS = 5   # ◀
+SSL_LR = 1e-3   # ◀
+
+PROBE_TRAIN_SAMPLES = 10000   # ◀
+PROBE_TEST_SAMPLES = 5000   # ◀
+PROBE_EPOCHS = 10   # ◀
+
+gpus = tf.config.list_physical_devices("GPU")
+print("TensorFlow:", tf.__version__)
+print("GPU:", gpus[0].name if gpus else "CPU")
+print("Patch grid:", GRID_SIZE, "x", GRID_SIZE)
+print("Number of patches:", NUM_PATCHES)
+```
+
+#### 1. CIFAR-10 불러오기
+
+```python
+(x_train, y_train), (x_test, y_test) = keras.datasets.cifar10.load_data()   # ◀
+
+x_train = x_train.astype("float32") / 255.0
+x_test = x_test.astype("float32") / 255.0
+y_train = y_train.squeeze()
+y_test = y_test.squeeze()
+
+print(x_train.shape, y_train.shape)
+print(x_test.shape, y_test.shape)
+```
+
+#### 2. Image를 Patch로 나누기
+
+```python
+def patchify(images):
+    patches = tf.image.extract_patches(
+        images=images,
+        sizes=[1, PATCH_SIZE, PATCH_SIZE, 1],
+        strides=[1, PATCH_SIZE, PATCH_SIZE, 1],
+        rates=[1, 1, 1, 1],
+        padding="VALID",
+    )
+    b = tf.shape(images)[0]
+    return tf.reshape(patches, [b, NUM_PATCHES, PATCH_DIM])
+
+sample_patches = patchify(tf.convert_to_tensor(x_train[:4]))
+print("Patch tensor:", sample_patches.shape)
+```
+
+#### 3. Context와 Target Block 만들기
+
+```python
+def sample_block_indices(grid_size=GRID_SIZE, block_size=TARGET_BLOCK):
+    max_start = grid_size - block_size
+    row = np.random.randint(0, max_start + 1)
+    col = np.random.randint(0, max_start + 1)
+
+    target = []
+    for r in range(row, row + block_size):
+        for c in range(col, col + block_size):
+            target.append(r * grid_size + c)
+
+    target = np.array(target, dtype=np.int32)
+    target_set = set(target.tolist())
+
+    context = np.array(
+        [i for i in range(grid_size * grid_size) if i not in target_set],
+        dtype=np.int32,
+    )
+    return context, target
+
+context_idx, target_idx = sample_block_indices()
+print("Context:", len(context_idx))
+print("Target :", len(target_idx))
+print("Target indices:", target_idx)
+```
+
+#### Target block 시각화
+
+```python
+def visualize_mask(image, target_indices):
+    masked = image.copy()
+
+    for idx in target_indices:
+        r, c = idx // GRID_SIZE, idx % GRID_SIZE
+        r0, r1 = r * PATCH_SIZE, (r + 1) * PATCH_SIZE
+        c0, c1 = c * PATCH_SIZE, (c + 1) * PATCH_SIZE
+        masked[r0:r1, c0:c1] = 0.0
+
+    plt.figure(figsize=(8, 3))
+
+    plt.subplot(1, 3, 1)
+    plt.imshow(image)
+    plt.title("Original")
+    plt.axis("off")
+
+    plt.subplot(1, 3, 2)
+    plt.imshow(masked)
+    plt.title("Context encoder")
+    plt.axis("off")
+
+    plt.subplot(1, 3, 3)
+    plt.imshow(image)
+    plt.title("Target encoder: full image")
+    plt.axis("off")
+
+    plt.tight_layout()
+    plt.show()
+
+_, target_example = sample_block_indices()
+visualize_mask(x_train[0], target_example)
+```
+
+#### 4. Tiny Transformer Block
+
+```python
+class TransformerBlock(layers.Layer):
+    def __init__(self, embed_dim, num_heads, ff_dim):
+        super().__init__()
+
+        self.attn = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+        )
+
+        self.ffn = keras.Sequential([
+            layers.Dense(ff_dim, activation="gelu"),
+            layers.Dense(embed_dim),
+        ])
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+
+    def call(self, x, training=False):
+        a = self.attn(x, x, training=training)
+        x = self.norm1(x + a)
+
+        f = self.ffn(x, training=training)
+        return self.norm2(x + f)
+```
+
+#### 5. Context / Target Encoder
+
+```python
+class PatchTransformerEncoder(keras.Model):
+    def __init__(self, num_patches, embed_dim, num_heads, ff_dim, depth):
+        super().__init__()
+
+        self.projection = layers.Dense(embed_dim)
+
+        self.position_embedding = self.add_weight(
+            name="position_embedding",
+            shape=(1, num_patches, embed_dim),
+            initializer="random_normal",
+            trainable=True,
+        )
+
+        self.blocks = [
+            TransformerBlock(embed_dim, num_heads, ff_dim)
+            for _ in range(depth)
+        ]
+
+        self.final_norm = layers.LayerNormalization()
+
+    def call(self, patches, indices, training=False):
+        selected = tf.gather(patches, indices, axis=1)
+        x = self.projection(selected)
+
+        pos = tf.gather(
+            self.position_embedding[0],
+            indices,
+            axis=0,
+        )
+
+        x = x + pos[None, :, :]
+
+        for block in self.blocks:
+            x = block(x, training=training)
+
+        return self.final_norm(x)
+```
+
+#### 6. Predictor
+
+```python
+class JEPAPredictor(keras.Model):
+    def __init__(self, num_patches, embed_dim, num_heads, ff_dim):
+        super().__init__()
+
+        self.target_token = self.add_weight(
+            name="target_query_token",
+            shape=(1, 1, embed_dim),
+            initializer="random_normal",
+            trainable=True,
+        )
+
+        self.target_position_embedding = self.add_weight(
+            name="target_position_embedding",
+            shape=(1, num_patches, embed_dim),
+            initializer="random_normal",
+            trainable=True,
+        )
+
+        self.cross_attention = layers.MultiHeadAttention(
+            num_heads=num_heads,
+            key_dim=embed_dim // num_heads,
+        )
+
+        self.norm1 = layers.LayerNormalization()
+        self.norm2 = layers.LayerNormalization()
+
+        self.ffn = keras.Sequential([
+            layers.Dense(ff_dim, activation="gelu"),
+            layers.Dense(embed_dim),
+        ])
+
+    def call(self, context_repr, target_indices, training=False):
+        batch_size = tf.shape(context_repr)[0]   # ◀
+
+        target_pos = tf.gather(
+            self.target_position_embedding[0],
+            target_indices,
+            axis=0,
+        )
+
+        query = self.target_token + target_pos[None, :, :]
+        query = tf.repeat(query, repeats=batch_size, axis=0)
+
+        predicted = self.cross_attention(
+            query=query,
+            key=context_repr,
+            value=context_repr,
+            training=training,
+        )
+
+        x = self.norm1(query + predicted)
+        return self.norm2(x + self.ffn(x, training=training))
+```
+
+#### 7. Online / Target Network 초기화
+
+```python
+online_encoder = PatchTransformerEncoder(
+    NUM_PATCHES, EMBED_DIM, NUM_HEADS, FF_DIM, ENCODER_DEPTH
+)
+
+target_encoder = PatchTransformerEncoder(
+    NUM_PATCHES, EMBED_DIM, NUM_HEADS, FF_DIM, ENCODER_DEPTH
+)
+
+predictor = JEPAPredictor(
+    NUM_PATCHES, EMBED_DIM, NUM_HEADS, FF_DIM
+)
+
+all_indices = np.arange(NUM_PATCHES, dtype=np.int32)
+
+dummy_images = tf.zeros((2, IMAGE_SIZE, IMAGE_SIZE, 3))
+dummy_patches = patchify(dummy_images)
+dummy_context, dummy_target = sample_block_indices()
+
+context_repr = online_encoder(dummy_patches, dummy_context)
+_ = target_encoder(dummy_patches, all_indices)
+_ = predictor(context_repr, dummy_target)
+
+target_encoder.set_weights(online_encoder.get_weights())
+target_encoder.trainable = False
+
+print("Online encoder params:", online_encoder.count_params())
+print("Predictor params:", predictor.count_params())
+```
+
+#### 8. Latent Prediction Loss
+
+```python
+def compute_jepa_loss(images, context_indices, target_indices, training=True):
+    patches = patchify(images)
+
+    # Context encoder: visible patches only
+    context_repr = online_encoder(
+        patches,
+        context_indices,
+        training=training,
+    )
+
+    # Target encoder: FULL image
+    target_full = target_encoder(
+        patches,
+        all_indices,
+        training=False,
+    )
+
+    # Target 위치 representation만 선택
+    target_repr = tf.gather(
+        target_full,
+        target_indices,
+        axis=1,
+    )
+
+    target_repr = tf.stop_gradient(target_repr)
+
+    # Predictor: context + target position query
+    predicted_repr = predictor(
+        context_repr,
+        target_indices,
+        training=training,
+    )
+
+    predicted_norm = tf.math.l2_normalize(predicted_repr, axis=-1)
+    target_norm = tf.math.l2_normalize(target_repr, axis=-1)
+
+    loss = tf.reduce_mean(
+        tf.square(predicted_norm - target_norm)
+    )
+
+    cosine = tf.reduce_mean(
+        tf.reduce_sum(predicted_norm * target_norm, axis=-1)
+    )
+
+    return loss, cosine
+```
+
+#### 9. EMA Target Encoder
+
+```python
+def update_target_encoder(
+    online_model,
+    target_model,
+    momentum=EMA_MOMENTUM,
+):
+    for online_w, target_w in zip(
+        online_model.weights,
+        target_model.weights,
+    ):
+        target_w.assign(
+            momentum * target_w
+            + (1.0 - momentum) * online_w
+        )
+```
+
+#### 10. Self-Supervised Dataset
+
+```python
+x_ssl = x_train[:SSL_TRAIN_SAMPLES]
+
+ssl_dataset = (
+    tf.data.Dataset
+    .from_tensor_slices(x_ssl)
+    .shuffle(SSL_TRAIN_SAMPLES, seed=SEED)
+    .batch(SSL_BATCH_SIZE, drop_remainder=True)
+    .prefetch(tf.data.AUTOTUNE)
+)
+
+print("SSL images:", x_ssl.shape)
+```
+
+#### 11. Mini I-JEPA Pretraining
+
+```python
+optimizer = keras.optimizers.Adam(learning_rate=SSL_LR)   # ◀
+
+ssl_loss_history = []
+ssl_cosine_history = []
+
+for epoch in range(SSL_EPOCHS):
+    losses = []
+    cosines = []
+
+    for images in ssl_dataset:
+        context_indices, target_indices = sample_block_indices()
+
+        with tf.GradientTape() as tape:
+            loss, cosine = compute_jepa_loss(
+                images,
+                context_indices,
+                target_indices,
+                training=True,
+            )
+
+        variables = (
+            online_encoder.trainable_variables
+            + predictor.trainable_variables
+        )
+
+        gradients = tape.gradient(loss, variables)
+        optimizer.apply_gradients(zip(gradients, variables))
+
+        update_target_encoder(
+            online_encoder,
+            target_encoder,
+        )
+
+        losses.append(float(loss))
+        cosines.append(float(cosine))
+
+    mean_loss = np.mean(losses)
+    mean_cosine = np.mean(cosines)
+
+    ssl_loss_history.append(mean_loss)
+    ssl_cosine_history.append(mean_cosine)
+
+    print(
+        f"Epoch {epoch+1:02d}/{SSL_EPOCHS} | "
+        f"loss={mean_loss:.5f} | "
+        f"cosine={mean_cosine:.4f}"
+    )
+```
+
+#### 12. Pretraining 결과 확인
+
+```python
+plt.figure(figsize=(6, 4))
+plt.plot(ssl_loss_history, marker="o")
+plt.xlabel("Epoch")
+plt.ylabel("Latent Prediction Loss")
+plt.title("Mini I-JEPA Pretraining Loss")
+plt.grid(alpha=0.3)
+plt.show()
+
+plt.figure(figsize=(6, 4))
+plt.plot(ssl_cosine_history, marker="o")
+plt.xlabel("Epoch")
+plt.ylabel("Cosine Similarity")
+plt.title("Predicted vs. Target Representation")
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+#### 13. Encoder Feature 추출
+
+```python
+def extract_features(encoder, images, batch_size=256):   # ◀
+    dataset = tf.data.Dataset.from_tensor_slices(images).batch(batch_size)
+    features = []
+
+    for batch in dataset:
+        patches = patchify(batch)
+
+        reps = encoder(
+            patches,
+            all_indices,
+            training=False,
+        )
+
+        # 전체 patch representation 평균
+        image_features = tf.reduce_mean(reps, axis=1)
+        features.append(image_features.numpy())
+
+    return np.concatenate(features, axis=0)
+
+probe_x_train = x_train[:PROBE_TRAIN_SAMPLES]
+probe_y_train = y_train[:PROBE_TRAIN_SAMPLES]
+
+probe_x_test = x_test[:PROBE_TEST_SAMPLES]
+probe_y_test = y_test[:PROBE_TEST_SAMPLES]
+
+jepa_train_features = extract_features(
+    online_encoder,
+    probe_x_train,
+)
+
+jepa_test_features = extract_features(
+    online_encoder,
+    probe_x_test,
+)
+
+print(jepa_train_features.shape)
+print(jepa_test_features.shape)
+```
+
+#### 14. Random Encoder Baseline
+
+```python
+random_encoder = PatchTransformerEncoder(
+    NUM_PATCHES, EMBED_DIM, NUM_HEADS, FF_DIM, ENCODER_DEPTH
+)
+
+_ = random_encoder(dummy_patches, all_indices)
+
+random_train_features = extract_features(
+    random_encoder,
+    probe_x_train,
+)
+
+random_test_features = extract_features(
+    random_encoder,
+    probe_x_test,
+)
+
+print(random_train_features.shape)
+```
+
+#### 15. Linear Classifier 학습
+
+```python
+def train_linear_probe(
+    train_features,
+    train_labels,
+    test_features,
+    test_labels,
+):
+    classifier = keras.Sequential([
+        layers.Input(shape=(train_features.shape[1],)),   # ◀
+        layers.Dense(10),   # ◀
+    ])
+
+    classifier.compile(
+        optimizer=keras.optimizers.Adam(learning_rate=1e-2),   # ◀
+        loss=keras.losses.SparseCategoricalCrossentropy(
+            from_logits=True
+        ),
+        metrics=["accuracy"],
+    )
+
+    history = classifier.fit(
+        train_features,
+        train_labels,
+        validation_split=0.2,   # ◀
+        epochs=PROBE_EPOCHS,   # ◀
+        batch_size=128,   # ◀
+        verbose=0,
+    )
+
+    _, test_acc = classifier.evaluate(
+        test_features,
+        test_labels,
+        verbose=0,
+    )
+
+    return history, test_acc
+```
+
+#### 16. Random vs. Mini I-JEPA 비교
+
+```python
+random_history, random_acc = train_linear_probe(
+    random_train_features,
+    probe_y_train,
+    random_test_features,
+    probe_y_test,
+)
+
+jepa_history, jepa_acc = train_linear_probe(
+    jepa_train_features,
+    probe_y_train,
+    jepa_test_features,
+    probe_y_test,
+)
+
+print(f"Random Encoder Linear Probe: {random_acc:.4f}")
+print(f"Mini I-JEPA Linear Probe   : {jepa_acc:.4f}")
+
+plt.figure(figsize=(6, 4))
+plt.plot(
+    random_history.history["val_accuracy"],
+    label="Random Encoder",   # ◀
+)
+plt.plot(
+    jepa_history.history["val_accuracy"],
+    label="Mini I-JEPA Encoder",   # ◀
+)
+plt.xlabel("Linear Probe Epoch")
+plt.ylabel("Validation Accuracy")
+plt.title("Representation Quality")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-14. L21_01 CLIP, SigLIP zero-shot 분류
+
+노트북: `L21_01_CLIP_SigLIP_ZeroShot.ipynb`
+
+#### 1. 필요한 패키지 설치
+
+```python
+!pip install -q "git+https://github.com/openai/CLIP.git" pillow
+!pip install -q -U transformers accelerate
+```
+
+#### 2. 이미지 불러오기
+
+```python
+import torch
+import clip
+
+from PIL import Image
+import requests
+from io import BytesIO
+from IPython.display import display
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+print("Using device:", device)
+
+# 필요하면 URL만 바꾸어 사용하세요.
+image_url = "https://images.pexels.com/photos/617278/pexels-photo-617278.jpeg"   # ◀
+
+response = requests.get(image_url)
+response.raise_for_status()
+
+image = Image.open(
+    BytesIO(response.content)
+).convert("RGB")
+
+display(image)
+```
+
+#### 3. CLIP Zero-Shot Classification
+
+```python
+# 1) CLIP 모델 로드
+clip_model, clip_preprocess = clip.load(   # ◀
+    "ViT-B/32",
+    device=device
+)
+
+clip_model.eval()
+
+# 2) 분류 후보
+class_names = [   # ◀
+    "a cat",
+    "a dog",
+    "a car",
+    "a person",
+    "a tree",
+]
+
+print("클래스 라벨:", class_names)
+
+# 3) Text tokenization
+text_tokens = clip.tokenize(
+    class_names
+).to(device)
+
+# 4) Image / Text embedding
+with torch.no_grad():
+    image_input = (
+        clip_preprocess(image)
+        .unsqueeze(0)
+        .to(device)
+    )
+
+    image_features = clip_model.encode_image(
+        image_input
+    )
+
+    text_features = clip_model.encode_text(
+        text_tokens
+    )
+
+    # L2 normalization
+    image_features /= image_features.norm(
+        dim=-1,
+        keepdim=True
+    )
+
+    text_features /= text_features.norm(
+        dim=-1,
+        keepdim=True
+    )
+
+    # cosine similarity
+    logits_per_image = (
+        image_features
+        @ text_features.T
+    )
+
+    probs = (
+        logits_per_image
+        .softmax(dim=-1)
+        .cpu()
+        .numpy()[0]
+    )
+
+print("\n=== CLIP 분류 결과 ===")
+
+for cls, p in sorted(
+    zip(class_names, probs),
+    key=lambda x: x[1],
+    reverse=True,
+):
+    print(
+        f"{cls:15s}: {p*100:5.2f}%"
+    )
+```
+
+#### 4. Prompt Engineering
+
+```python
+prompt_sets = {
+    "short": [
+        "cat",
+        "dog",
+        "car",
+        "person",
+        "tree",
+    ],
+    "article": [
+        "a cat",
+        "a dog",
+        "a car",
+        "a person",
+        "a tree",
+    ],
+    "photo": [
+        "a photo of a cat",
+        "a photo of a dog",
+        "a photo of a car",
+        "a photo of a person",
+        "a photo of a tree",
+    ],
+}
+
+with torch.no_grad():
+    for name, prompts in prompt_sets.items():
+        text_tokens = clip.tokenize(
+            prompts
+        ).to(device)
+
+        text_features = clip_model.encode_text(
+            text_tokens
+        )
+
+        text_features /= text_features.norm(
+            dim=-1,
+            keepdim=True
+        )
+
+        logits = (
+            image_features
+            @ text_features.T
+        )
+
+        probs = (
+            logits
+            .softmax(dim=-1)
+            .cpu()
+            .numpy()[0]
+        )
+
+        best_idx = probs.argmax()
+
+        print(
+            f"{name:8s} → "
+            f"{prompts[best_idx]:20s} "
+            f"({probs[best_idx]*100:5.2f}%)"
+        )
+```
+
+#### 5. SigLIP Zero-Shot Classification
+
+```python
+from transformers import (
+    AutoModel,
+    AutoProcessor,
+)
+
+siglip_model_name = (   # ◀
+    "google/siglip-base-patch16-224"
+)
+
+siglip_processor = (
+    AutoProcessor.from_pretrained(   # ◀
+        siglip_model_name
+    )
+)
+
+siglip_model = (
+    AutoModel.from_pretrained(   # ◀
+        siglip_model_name
+    )
+    .to(device)
+)
+
+siglip_model.eval()
+
+siglip_labels = [   # ◀
+    "cat",
+    "dog",
+    "car",
+    "person",
+    "tree",
+]
+
+# SigLIP에서 권장되는 형태의 prompt
+siglip_prompts = [
+    f"This is a photo of {label}."
+    for label in siglip_labels
+]
+
+inputs = siglip_processor(
+    text=siglip_prompts,
+    images=image,
+    padding="max_length",
+    return_tensors="pt",
+).to(device)
+
+with torch.no_grad():
+    outputs = siglip_model(**inputs)
+
+    # SigLIP은 pairwise sigmoid score 사용
+    siglip_probs = (
+        torch.sigmoid(
+            outputs.logits_per_image
+        )
+        .cpu()
+        .numpy()[0]
+    )
+
+print("\n=== SigLIP 분류 결과 ===")
+
+for cls, p in sorted(
+    zip(siglip_labels, siglip_probs),
+    key=lambda x: x[1],
+    reverse=True,
+):
+    print(
+        f"{cls:15s}: {p*100:5.2f}%"
+    )
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-15. L21_02 BLIP 캡션, VQA
+
+노트북: `L21_02_BLIP_Caption_VQA.ipynb`
+
+#### 1. 필요한 패키지 설치
+
+```python
+!pip install -q -U transformers pillow requests matplotlib
+```
+
+#### 2. 라이브러리와 실행 장치 설정
+
+```python
+import requests
+from PIL import Image
+import matplotlib.pyplot as plt
+
+import torch
+
+from transformers import (
+    BlipProcessor,
+    BlipForConditionalGeneration,
+    BlipForQuestionAnswering,
+)
+
+device = (
+    "cuda"
+    if torch.cuda.is_available()
+    else "cpu"
+)
+
+print("PyTorch version:", torch.__version__)
+print("Device:", device)
+```
+
+#### 3. 이미지 불러오기
+
+```python
+# 기본 예시 이미지
+image_url = (   # ◀
+    "https://images.pexels.com/"
+    "photos/20620196/pexels-photo-20620196.jpeg"
+)
+
+image = Image.open(
+    requests.get(
+        image_url,
+        stream=True
+    ).raw
+).convert("RGB")
+
+plt.figure(figsize=(6, 6))
+plt.imshow(image)
+plt.axis("off")
+plt.title("Input image")
+plt.show()
+```
+
+#### Part I. Image Captioning
+
+```python
+caption_model_name = (   # ◀
+    "Salesforce/blip-image-captioning-base"
+)
+
+caption_processor = (
+    BlipProcessor.from_pretrained(   # ◀
+        caption_model_name
+    )
+)
+
+caption_model = (
+    BlipForConditionalGeneration
+    .from_pretrained(   # ◀
+        caption_model_name
+    )
+    .to(device)
+)
+
+caption_model.eval()
+
+print(
+    "Loaded captioning model:",
+    caption_model_name
+)
+```
+
+#### 5. Caption 생성
+
+```python
+inputs = caption_processor(
+    images=image,
+    return_tensors="pt"
+).to(device)
+
+with torch.no_grad():
+    out = caption_model.generate(
+        **inputs,
+        max_new_tokens=30   # ◀
+    )
+
+caption = caption_processor.decode(
+    out[0],
+    skip_special_tokens=True
+)
+
+print("Generated caption:")
+print(caption)
+```
+
+#### Part II. Visual Question Answering
+
+```python
+vqa_model_name = (   # ◀
+    "Salesforce/blip-vqa-base"
+)
+
+vqa_processor = (
+    BlipProcessor.from_pretrained(   # ◀
+        vqa_model_name
+    )
+)
+
+vqa_model = (
+    BlipForQuestionAnswering
+    .from_pretrained(   # ◀
+        vqa_model_name
+    )
+    .to(device)
+)
+
+vqa_model.eval()
+
+print(
+    "Loaded VQA model:",
+    vqa_model_name
+)
+```
+
+#### 7. 여러 질문하기
+
+```python
+questions = [
+    "What is the person doing?",
+    "How many dogs are there?",
+    "What is on the beach?",
+]
+
+for question in questions:
+    inputs = vqa_processor(
+        images=image,
+        text=question,
+        return_tensors="pt"
+    ).to(device)
+
+    with torch.no_grad():
+        out = vqa_model.generate(
+            **inputs,
+            max_new_tokens=20   # ◀
+        )
+
+    answer = vqa_processor.decode(
+        out[0],
+        skip_special_tokens=True
+    )
+
+    print(
+        f"Question: {question}"
+    )
+
+    print(
+        f"Answer  : {answer}"
+    )
+
+    print("-" * 50)
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-16. L21_03 Florence-2 캡션, 객체 검출, grounding
+
+노트북: `L21_03_Florence2_Multitask.ipynb`
+
+#### 1. 필요한 패키지 설치
+
+```python
+!pip install -q -U transformers accelerate pillow requests matplotlib
+```
+
+#### 2. 라이브러리와 실행 환경
+
+```python
+import requests
+
+from PIL import Image
+
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+import torch
+import transformers
+
+from transformers import (
+    AutoProcessor,
+    AutoModelForMultimodalLM,
+)
+
+print("PyTorch version     :", torch.__version__)
+print("Transformers version:", transformers.__version__)
+print("CUDA available      :", torch.cuda.is_available())
+
+device = (
+    "cuda"
+    if torch.cuda.is_available()
+    else "cpu"
+)
+
+print("Device:", device)
+```
+
+#### 3. 이미지 불러오기
+
+```python
+image_url = (   # ◀
+    "https://storage.googleapis.com/"
+    "sfr-vision-language-research/"
+    "BLIP/demo.jpg"
+)
+
+image = Image.open(
+    requests.get(
+        image_url,
+        stream=True
+    ).raw
+).convert("RGB")
+
+plt.figure(figsize=(6, 6))
+plt.imshow(image)
+plt.axis("off")
+plt.title("Input image")
+plt.show()
+```
+
+#### 4. Florence-2 Pretrained Model 불러오기
+
+```python
+model_name = (   # ◀
+    "microsoft/Florence-2-base-ft"
+)
+
+processor = (
+    AutoProcessor.from_pretrained(   # ◀
+        model_name,
+        trust_remote_code=True,
+    )
+)
+
+model = (
+    AutoModelForMultimodalLM
+    .from_pretrained(   # ◀
+        model_name,
+        trust_remote_code=True,
+        device_map="auto",
+    )
+)
+
+model.eval()
+
+print("Loaded model:", model_name)
+print("Model device:", model.device)
+```
+
+#### 5. Florence-2 실행 함수
+
+```python
+def run_florence(
+    task_prompt,
+    image,
+    text_input=None,
+    max_new_tokens=128,   # ◀
+):
+    if text_input is None:
+        prompt = task_prompt
+    else:
+        prompt = (
+            task_prompt
+            + text_input
+        )
+
+    inputs = processor(
+        text=prompt,
+        images=image,
+        return_tensors="pt",
+    ).to(model.device)
+
+    with torch.no_grad():
+        generated_ids = model.generate(
+            **inputs,
+            max_new_tokens=max_new_tokens,   # ◀
+            do_sample=False,
+            num_beams=3,   # ◀
+        )
+
+    generated_text = (
+        processor.batch_decode(
+            generated_ids,
+            skip_special_tokens=False,
+        )[0]
+    )
+
+    parsed_answer = (
+        processor.post_process_generation(
+            generated_text,
+            task=task_prompt,
+            image_size=(
+                image.width,
+                image.height,
+            ),
+        )
+    )
+
+    return (
+        generated_text,
+        parsed_answer,
+    )
+```
+
+#### Part I. Image Captioning
+
+```python
+caption_raw, caption_result = (
+    run_florence(
+        "<CAPTION>",
+        image,
+        max_new_tokens=50,   # ◀
+    )
+)
+
+print("Raw model output:")
+print(caption_raw)
+
+print("\nParsed result:")
+print(caption_result)
+```
+
+#### Part II. Object Detection
+
+```python
+od_raw, od_result = run_florence(
+    "<OD>",
+    image,
+    max_new_tokens=256,   # ◀
+)
+
+print("Raw model output:")
+print(od_raw)
+
+print("\nParsed result:")
+print(od_result)
+```
+
+#### 8. Detection 결과 시각화
+
+```python
+fig, ax = plt.subplots(
+    figsize=(8, 8)
+)
+
+ax.imshow(image)
+ax.axis("off")
+
+bboxes = od_result["<OD>"]["bboxes"]
+labels = od_result["<OD>"]["labels"]
+
+for bbox, label in zip(
+    bboxes,
+    labels,
+):
+    x1, y1, x2, y2 = bbox
+
+    w = x2 - x1
+    h = y2 - y1
+
+    rect = patches.Rectangle(
+        (x1, y1),
+        w,
+        h,
+        linewidth=2,
+        edgecolor="red",
+        facecolor="none",
+    )
+
+    ax.add_patch(rect)
+
+    ax.text(
+        x1,
+        max(y1 - 5, 0),
+        label,
+        fontsize=10,
+        bbox=dict(
+            facecolor="yellow",
+            alpha=0.7,
+        ),
+    )
+
+plt.title(
+    "Florence-2 Object Detection"
+)
+plt.show()
+```
+
+#### Part III. Phrase Grounding
+
+```python
+phrase = "dog"   # ◀
+
+ground_raw, ground_result = (
+    run_florence(
+        "<CAPTION_TO_PHRASE_GROUNDING>",
+        image,
+        text_input=phrase,
+        max_new_tokens=128,   # ◀
+    )
+)
+
+print("Phrase:", phrase)
+
+print("\nRaw model output:")
+print(ground_raw)
+
+print("\nParsed result:")
+print(ground_result)
+```
+
+#### 10. Grounding 결과 시각화
+
+```python
+fig, ax = plt.subplots(
+    figsize=(8, 8)
+)
+
+ax.imshow(image)
+ax.axis("off")
+
+result = ground_result[
+    "<CAPTION_TO_PHRASE_GROUNDING>"
+]
+
+bboxes = result["bboxes"]
+labels = result["labels"]
+
+for bbox, label in zip(
+    bboxes,
+    labels,
+):
+    x1, y1, x2, y2 = bbox
+
+    w = x2 - x1
+    h = y2 - y1
+
+    rect = patches.Rectangle(
+        (x1, y1),
+        w,
+        h,
+        linewidth=2,
+        edgecolor="blue",
+        facecolor="none",
+    )
+
+    ax.add_patch(rect)
+
+    ax.text(
+        x1,
+        max(y1 - 5, 0),
+        label,
+        fontsize=10,
+        bbox=dict(
+            facecolor="cyan",
+            alpha=0.7,
+        ),
+    )
+
+plt.title(
+    f"Phrase Grounding: {phrase}"
+)
+
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-17. L22 VAE MNIST
+
+노트북: `L22_VAE_MNIST.ipynb`
+
+#### 0. 실습 환경 설정
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+
+SEED = 42   # ◀
+LATENT_DIM = 2   # ◀
+BATCH_SIZE = 128   # ◀
+EPOCHS = 15   # ◀
+
+tf.keras.utils.set_random_seed(SEED)
+np.random.seed(SEED)
+
+gpus = tf.config.list_physical_devices("GPU")
+
+print("TensorFlow:", tf.__version__)
+print("GPU:", gpus[0].name if gpus else "사용하지 않음 (CPU)")
+```
+
+#### 1. MNIST Dataset
+
+```python
+(x_train, y_train), (x_test, y_test) = keras.datasets.mnist.load_data()   # ◀
+
+x_train = x_train.astype("float32") / 255.0
+x_test = x_test.astype("float32") / 255.0
+
+# Channel dimension 추가: (28, 28) → (28, 28, 1)
+x_train = np.expand_dims(x_train, axis=-1)
+x_test = np.expand_dims(x_test, axis=-1)
+
+print("x_train:", x_train.shape)
+print("x_test :", x_test.shape)
+print("Pixel range:", x_train.min(), "~", x_train.max())
+
+plt.figure(figsize=(10, 2))
+
+for i in range(10):
+    plt.subplot(1, 10, i + 1)
+    plt.imshow(x_train[i].squeeze(), cmap="gray")
+    plt.title(str(y_train[i]))
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+```
+
+#### 3. Reparameterization Trick
+
+```python
+class Sampling(layers.Layer):
+    def call(self, inputs):
+        z_mean, z_log_var = inputs
+
+        epsilon = tf.random.normal(
+            shape=tf.shape(z_mean)
+        )
+
+        z = (
+            z_mean
+            + tf.exp(0.5 * z_log_var) * epsilon
+        )
+
+        return z
+```
+
+#### 간단한 숫자 예제
+
+```python
+z_mean_demo = tf.constant([[1.0, -1.0]])
+z_log_var_demo = tf.constant([[0.0, 0.0]])
+
+sampling_layer = Sampling()
+
+for _ in range(3):
+    z_demo = sampling_layer(
+        [z_mean_demo, z_log_var_demo]
+    )
+    print(z_demo.numpy())
+```
+
+#### 4. Encoder 만들기
+
+```python
+encoder_inputs = keras.Input(   # ◀
+    shape=(28, 28, 1),
+    name="encoder_input"
+)
+
+x = layers.Flatten()(encoder_inputs)
+x = layers.Dense(
+    256,
+    activation="relu"
+)(x)
+x = layers.Dense(
+    128,
+    activation="relu"
+)(x)
+
+z_mean = layers.Dense(
+    LATENT_DIM,
+    name="z_mean"
+)(x)
+
+z_log_var = layers.Dense(
+    LATENT_DIM,
+    name="z_log_var"
+)(x)
+
+z = Sampling()(
+    [z_mean, z_log_var]
+)
+
+encoder = keras.Model(
+    encoder_inputs,
+    [z_mean, z_log_var, z],
+    name="encoder"
+)
+
+encoder.summary()
+```
+
+#### 5. Decoder 만들기
+
+```python
+latent_inputs = keras.Input(   # ◀
+    shape=(LATENT_DIM,),
+    name="z_sampling"
+)
+
+x = layers.Dense(
+    128,
+    activation="relu"
+)(latent_inputs)
+
+x = layers.Dense(
+    256,
+    activation="relu"
+)(x)
+
+x = layers.Dense(
+    28 * 28,
+    activation="sigmoid"
+)(x)
+
+decoder_outputs = layers.Reshape(
+    (28, 28, 1)
+)(x)
+
+decoder = keras.Model(
+    latent_inputs,
+    decoder_outputs,
+    name="decoder"
+)
+
+decoder.summary()
+```
+
+#### 7. VAE Model
+
+```python
+class VAE(keras.Model):
+    def __init__(self, encoder, decoder, **kwargs):
+        super().__init__(**kwargs)
+
+        self.encoder = encoder
+        self.decoder = decoder
+
+        self.total_loss_tracker = keras.metrics.Mean(
+            name="total_loss"
+        )
+
+        self.reconstruction_loss_tracker = keras.metrics.Mean(
+            name="reconstruction_loss"
+        )
+
+        self.kl_loss_tracker = keras.metrics.Mean(
+            name="kl_loss"
+        )
+
+    @property
+    def metrics(self):
+        return [
+            self.total_loss_tracker,
+            self.reconstruction_loss_tracker,
+            self.kl_loss_tracker,
+        ]
+
+    def compute_losses(self, data, training=False):
+        z_mean, z_log_var, z = self.encoder(
+            data,
+            training=training
+        )
+
+        reconstruction = self.decoder(
+            z,
+            training=training
+        )
+
+        # BCE: (batch, 28, 28)
+        bce = keras.losses.binary_crossentropy(
+            data,
+            reconstruction
+        )
+
+        reconstruction_loss = tf.reduce_mean(
+            tf.reduce_sum(
+                bce,
+                axis=(1, 2)
+            )
+        )
+
+        kl_loss = -0.5 * tf.reduce_mean(
+            tf.reduce_sum(
+                1
+                + z_log_var
+                - tf.square(z_mean)
+                - tf.exp(z_log_var),
+                axis=1,
+            )
+        )
+
+        total_loss = (
+            reconstruction_loss
+            + kl_loss
+        )
+
+        return (
+            total_loss,
+            reconstruction_loss,
+            kl_loss,
+        )
+
+    def train_step(self, data):
+        if isinstance(data, tuple):
+            data = data[0]
+
+        with tf.GradientTape() as tape:
+            (
+                total_loss,
+                reconstruction_loss,
+                kl_loss,
+            ) = self.compute_losses(
+                data,
+                training=True
+            )
+
+        gradients = tape.gradient(
+            total_loss,
+            self.trainable_weights
+        )
+
+        self.optimizer.apply_gradients(
+            zip(
+                gradients,
+                self.trainable_weights
+            )
+        )
+
+        self.total_loss_tracker.update_state(
+            total_loss
+        )
+
+        self.reconstruction_loss_tracker.update_state(
+            reconstruction_loss
+        )
+
+        self.kl_loss_tracker.update_state(
+            kl_loss
+        )
+
+        return {
+            "total_loss": self.total_loss_tracker.result(),
+            "reconstruction_loss":
+                self.reconstruction_loss_tracker.result(),
+            "kl_loss": self.kl_loss_tracker.result(),
+        }
+
+    def test_step(self, data):
+        if isinstance(data, tuple):
+            data = data[0]
+
+        (
+            total_loss,
+            reconstruction_loss,
+            kl_loss,
+        ) = self.compute_losses(
+            data,
+            training=False
+        )
+
+        self.total_loss_tracker.update_state(
+            total_loss
+        )
+
+        self.reconstruction_loss_tracker.update_state(
+            reconstruction_loss
+        )
+
+        self.kl_loss_tracker.update_state(
+            kl_loss
+        )
+
+        return {
+            "total_loss": self.total_loss_tracker.result(),
+            "reconstruction_loss":
+                self.reconstruction_loss_tracker.result(),
+            "kl_loss": self.kl_loss_tracker.result(),
+        }
+```
+
+#### 8. VAE 학습
+
+```python
+vae = VAE(
+    encoder,
+    decoder,
+    name="vae"
+)
+
+vae.compile(
+    optimizer=keras.optimizers.Adam(
+        learning_rate=1e-3   # ◀
+    )
+)
+
+history = vae.fit(
+    x_train,
+    validation_data=x_test,
+    epochs=EPOCHS,   # ◀
+    batch_size=BATCH_SIZE,   # ◀
+)
+```
+
+#### 9. Loss 변화 확인
+
+```python
+plt.figure(figsize=(7, 4))
+
+plt.plot(
+    history.history["reconstruction_loss"],
+    label="Reconstruction"   # ◀
+)
+
+plt.plot(
+    history.history["kl_loss"],
+    label="KL"   # ◀
+)
+
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.title("VAE Training Loss")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+#### 10. Reconstruction
+
+```python
+n = 10
+
+z_mean_test, z_log_var_test, z_test = encoder.predict(
+    x_test[:n],
+    verbose=0
+)
+
+reconstructed = decoder.predict(
+    z_mean_test,
+    verbose=0
+)
+
+plt.figure(figsize=(12, 3))
+
+for i in range(n):
+    # Original
+    plt.subplot(2, n, i + 1)
+    plt.imshow(
+        x_test[i].squeeze(),
+        cmap="gray"
+    )
+    plt.axis("off")
+
+    # Reconstruction
+    plt.subplot(2, n, n + i + 1)
+    plt.imshow(
+        reconstructed[i].squeeze(),
+        cmap="gray"
+    )
+    plt.axis("off")
+
+plt.suptitle(
+    "Top: Original | Bottom: Reconstruction"
+)
+
+plt.tight_layout()
+plt.show()
+```
+
+#### 11. 2D Latent Space 시각화
+
+```python
+z_mean_all, _, _ = encoder.predict(
+    x_test,
+    batch_size=256,   # ◀
+    verbose=0
+)
+
+plt.figure(figsize=(8, 6))
+
+scatter = plt.scatter(
+    z_mean_all[:, 0],
+    z_mean_all[:, 1],
+    c=y_test,
+    cmap="tab10",
+    s=5,
+    alpha=0.7,
+)
+
+plt.colorbar(
+    scatter,
+    ticks=range(10)
+)
+
+plt.xlabel("z1")
+plt.ylabel("z2")
+plt.title("MNIST in 2D Latent Space")
+plt.grid(alpha=0.2)
+plt.show()
+```
+
+#### 12. Prior에서 Sampling하여 새로운 숫자 생성
+
+```python
+num_samples = 20
+
+z_random = np.random.normal(
+    loc=0.0,
+    scale=1.0,
+    size=(num_samples, LATENT_DIM)
+).astype("float32")
+
+generated = decoder.predict(
+    z_random,
+    verbose=0
+)
+
+plt.figure(figsize=(10, 4))
+
+for i in range(num_samples):
+    plt.subplot(4, 5, i + 1)
+    plt.imshow(
+        generated[i].squeeze(),
+        cmap="gray"
+    )
+    plt.axis("off")
+
+plt.suptitle(
+    "Generated Samples: z ~ N(0, I)"
+)
+
+plt.tight_layout()
+plt.show()
+```
+
+#### 13. Latent Space를 Grid로 탐색하기
+
+```python
+n = 15
+grid_x = np.linspace(-2.5, 2.5, n)
+grid_y = np.linspace(2.5, -2.5, n)
+
+z_grid = np.array(
+    [
+        [xi, yi]
+        for yi in grid_y
+        for xi in grid_x
+    ],
+    dtype="float32"
+)
+
+decoded_grid = decoder.predict(
+    z_grid,
+    batch_size=256,   # ◀
+    verbose=0
+)
+
+digit_size = 28
+
+figure = np.zeros(
+    (
+        digit_size * n,
+        digit_size * n
+    )
+)
+
+k = 0
+
+for i in range(n):
+    for j in range(n):
+        digit = decoded_grid[k].squeeze()
+
+        figure[
+            i * digit_size:(i + 1) * digit_size,
+            j * digit_size:(j + 1) * digit_size
+        ] = digit
+
+        k += 1
+
+plt.figure(figsize=(10, 10))
+plt.imshow(
+    figure,
+    cmap="gray"
+)
+
+plt.xlabel("z1: -2.5 → 2.5")
+plt.ylabel("z2: 2.5 → -2.5")
+plt.title("VAE Latent Manifold")
+plt.xticks([])
+plt.yticks([])
+plt.show()
+```
+
+#### 14. 선택 실습 — Latent Interpolation
+
+```python
+# Test sample 두 개 선택
+idx_a = 0
+idx_b = 1
+
+z_a = z_mean_all[idx_a]
+z_b = z_mean_all[idx_b]
+
+steps = 10
+
+alphas = np.linspace(
+    0.0,
+    1.0,
+    steps
+)
+
+z_interp = np.array(
+    [
+        (1 - a) * z_a + a * z_b
+        for a in alphas
+    ],
+    dtype="float32"
+)
+
+interp_images = decoder.predict(
+    z_interp,
+    verbose=0
+)
+
+plt.figure(figsize=(12, 2))
+
+for i in range(steps):
+    plt.subplot(1, steps, i + 1)
+    plt.imshow(
+        interp_images[i].squeeze(),
+        cmap="gray"
+    )
+    plt.axis("off")
+
+plt.suptitle(
+    f"Latent Interpolation: "
+    f"{y_test[idx_a]} → {y_test[idx_b]}"
+)
+
+plt.tight_layout()
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-18. L23_01 DCGAN MNIST
+
+노트북: `L23_01_DCGAN_MNIST.ipynb`
+
+#### 0. 실습 환경 설정
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+
+SEED = 42   # ◀
+LATENT_DIM = 100   # ◀
+BATCH_SIZE = 256   # ◀
+EPOCHS = 10   # ◀
+
+tf.keras.utils.set_random_seed(SEED)
+np.random.seed(SEED)
+
+gpus = tf.config.list_physical_devices("GPU")
+print("TensorFlow:", tf.__version__)
+print("GPU:", gpus[0].name if gpus else "사용하지 않음 (CPU)")
+```
+
+#### 1. MNIST Dataset
+
+```python
+(x_train, _), (_, _) = keras.datasets.mnist.load_data()   # ◀
+
+x_train = x_train.astype("float32")
+x_train = (x_train - 127.5) / 127.5
+x_train = np.expand_dims(x_train, axis=-1)
+
+print("Training data:", x_train.shape)
+print("Pixel range:", x_train.min(), "~", x_train.max())
+
+train_dataset = (
+    tf.data.Dataset
+    .from_tensor_slices(x_train)
+    .shuffle(len(x_train), seed=SEED)
+    .batch(BATCH_SIZE, drop_remainder=True)
+    .prefetch(tf.data.AUTOTUNE)
+)
+```
+
+#### 2. Generator
+
+```python
+def build_generator():
+    model = keras.Sequential(name="Generator")
+
+    model.add(layers.Input(shape=(LATENT_DIM,)))   # ◀
+
+    model.add(
+        layers.Dense(
+            7 * 7 * 128,
+            use_bias=False
+        )
+    )
+    model.add(layers.BatchNormalization())
+    model.add(layers.ReLU())
+
+    model.add(layers.Reshape((7, 7, 128)))
+
+    model.add(
+        layers.Conv2DTranspose(
+            64,
+            kernel_size=5,
+            strides=2,
+            padding="same",
+            use_bias=False
+        )
+    )
+    model.add(layers.BatchNormalization())
+    model.add(layers.ReLU())
+
+    model.add(
+        layers.Conv2DTranspose(
+            1,
+            kernel_size=5,
+            strides=2,
+            padding="same",
+            activation="tanh"
+        )
+    )
+
+    return model
+
+generator = build_generator()
+generator.summary()
+```
+
+#### 학습 전 Generator 출력
+
+```python
+fixed_noise = tf.random.normal(
+    [16, LATENT_DIM],
+    seed=SEED
+)
+
+generated = generator(
+    fixed_noise,
+    training=False
+)
+
+plt.figure(figsize=(4, 4))
+
+for i in range(16):
+    plt.subplot(4, 4, i + 1)
+    plt.imshow(
+        generated[i, :, :, 0],
+        cmap="gray",
+        vmin=-1,
+        vmax=1
+    )
+    plt.axis("off")
+
+plt.suptitle("Before Training")
+plt.tight_layout()
+plt.show()
+```
+
+#### 3. Discriminator
+
+```python
+def build_discriminator():
+    model = keras.Sequential(name="Discriminator")
+
+    model.add(layers.Input(shape=(28, 28, 1)))   # ◀
+
+    model.add(
+        layers.Conv2D(
+            64,
+            kernel_size=5,
+            strides=2,
+            padding="same"
+        )
+    )
+    model.add(
+        layers.LeakyReLU(
+            negative_slope=0.2
+        )
+    )
+    model.add(layers.Dropout(0.3))   # ◀
+
+    model.add(
+        layers.Conv2D(
+            128,
+            kernel_size=5,
+            strides=2,
+            padding="same"
+        )
+    )
+    model.add(
+        layers.LeakyReLU(
+            negative_slope=0.2
+        )
+    )
+    model.add(layers.Dropout(0.3))   # ◀
+
+    model.add(layers.Flatten())
+    model.add(layers.Dense(1))   # ◀
+
+    return model
+
+discriminator = build_discriminator()
+discriminator.summary()
+```
+
+#### 4. GAN Loss
+
+```python
+cross_entropy = keras.losses.BinaryCrossentropy(
+    from_logits=True
+)
+
+def discriminator_loss(real_logits, fake_logits):
+    real_loss = cross_entropy(
+        tf.ones_like(real_logits),
+        real_logits
+    )
+
+    fake_loss = cross_entropy(
+        tf.zeros_like(fake_logits),
+        fake_logits
+    )
+
+    return real_loss + fake_loss
+
+def generator_loss(fake_logits):
+    return cross_entropy(
+        tf.ones_like(fake_logits),
+        fake_logits
+    )
+```
+
+#### 5. Optimizer
+
+```python
+generator_optimizer = keras.optimizers.Adam(
+    learning_rate=2e-4,   # ◀
+    beta_1=0.5
+)
+
+discriminator_optimizer = keras.optimizers.Adam(
+    learning_rate=2e-4,   # ◀
+    beta_1=0.5
+)
+```
+
+#### 6. Alternating Training
+
+```python
+@tf.function
+def train_step(real_images):
+    batch_size = tf.shape(real_images)[0]   # ◀
+
+    noise = tf.random.normal(
+        [batch_size, LATENT_DIM]
+    )
+
+    with tf.GradientTape() as gen_tape,          tf.GradientTape() as disc_tape:
+
+        fake_images = generator(
+            noise,
+            training=True
+        )
+
+        real_logits = discriminator(
+            real_images,
+            training=True
+        )
+
+        fake_logits = discriminator(
+            fake_images,
+            training=True
+        )
+
+        gen_loss = generator_loss(
+            fake_logits
+        )
+
+        disc_loss = discriminator_loss(
+            real_logits,
+            fake_logits
+        )
+
+    gen_gradients = gen_tape.gradient(
+        gen_loss,
+        generator.trainable_variables
+    )
+
+    disc_gradients = disc_tape.gradient(
+        disc_loss,
+        discriminator.trainable_variables
+    )
+
+    generator_optimizer.apply_gradients(
+        zip(
+            gen_gradients,
+            generator.trainable_variables
+        )
+    )
+
+    discriminator_optimizer.apply_gradients(
+        zip(
+            disc_gradients,
+            discriminator.trainable_variables
+        )
+    )
+
+    return gen_loss, disc_loss
+```
+
+#### 7. 생성 이미지 시각화 함수
+
+```python
+def show_generated_images(model, noise, title):
+    predictions = model(
+        noise,
+        training=False
+    )
+
+    plt.figure(figsize=(4, 4))
+
+    for i in range(16):
+        plt.subplot(4, 4, i + 1)
+        plt.imshow(
+            predictions[i, :, :, 0],
+            cmap="gray",
+            vmin=-1,
+            vmax=1
+        )
+        plt.axis("off")
+
+    plt.suptitle(title)
+    plt.tight_layout()
+    plt.show()
+```
+
+#### 8. DCGAN Training
+
+```python
+gen_loss_history = []
+disc_loss_history = []
+
+for epoch in range(EPOCHS):
+    epoch_gen_losses = []
+    epoch_disc_losses = []
+
+    for real_images in train_dataset:
+        gen_loss, disc_loss = train_step(
+            real_images
+        )
+
+        epoch_gen_losses.append(
+            float(gen_loss)
+        )
+
+        epoch_disc_losses.append(
+            float(disc_loss)
+        )
+
+    mean_gen_loss = np.mean(epoch_gen_losses)
+    mean_disc_loss = np.mean(epoch_disc_losses)
+
+    gen_loss_history.append(mean_gen_loss)
+    disc_loss_history.append(mean_disc_loss)
+
+    print(
+        f"Epoch {epoch + 1:02d}/{EPOCHS} | "
+        f"G loss={mean_gen_loss:.4f} | "
+        f"D loss={mean_disc_loss:.4f}"
+    )
+
+    if (
+        epoch == 0
+        or (epoch + 1) % 5 == 0
+        or epoch == EPOCHS - 1
+    ):
+        show_generated_images(
+            generator,
+            fixed_noise,
+            title=f"Epoch {epoch + 1}"
+        )
+```
+
+#### 9. GAN Loss Curve
+
+```python
+plt.figure(figsize=(7, 4))
+
+plt.plot(
+    gen_loss_history,
+    label="Generator Loss"   # ◀
+)
+
+plt.plot(
+    disc_loss_history,
+    label="Discriminator Loss"   # ◀
+)
+
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.title("DCGAN Training")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+#### 10. 새로운 이미지 생성
+
+```python
+new_noise = tf.random.normal(
+    [25, LATENT_DIM],
+    seed=123   # ◀
+)
+
+new_images = generator(
+    new_noise,
+    training=False
+)
+
+plt.figure(figsize=(5, 5))
+
+for i in range(25):
+    plt.subplot(5, 5, i + 1)
+    plt.imshow(
+        new_images[i, :, :, 0],
+        cmap="gray",
+        vmin=-1,
+        vmax=1
+    )
+    plt.axis("off")
+
+plt.suptitle("Generated MNIST Samples")
+plt.tight_layout()
+plt.show()
+```
+
+#### 11. Latent Space Interpolation
+
+```python
+z1 = tf.random.normal(
+    [1, LATENT_DIM],
+    seed=111   # ◀
+)
+
+z2 = tf.random.normal(
+    [1, LATENT_DIM],
+    seed=222   # ◀
+)
+
+alphas = np.linspace(
+    0.0,
+    1.0,
+    10
+).astype("float32")
+
+z_interp = tf.concat(
+    [
+        (1.0 - a) * z1 + a * z2
+        for a in alphas
+    ],
+    axis=0
+)
+
+interp_images = generator(
+    z_interp,
+    training=False
+)
+
+plt.figure(figsize=(12, 2))
+
+for i in range(10):
+    plt.subplot(1, 10, i + 1)
+    plt.imshow(
+        interp_images[i, :, :, 0],
+        cmap="gray",
+        vmin=-1,
+        vmax=1
+    )
+    plt.axis("off")
+
+plt.suptitle("Latent Space Interpolation")
+plt.tight_layout()
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-19. L23_02 ProGAN 사전학습 모델
+
+노트북: `L23_02_ProGAN_Pretrained.ipynb`
+
+#### 0. 실습 환경 설정
+
+```python
+!pip install -q tensorflow-hub
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+import tensorflow as tf
+import tensorflow_hub as hub
+
+print("TensorFlow:", tf.__version__)
+print("TensorFlow Hub:", hub.__version__)
+
+gpus = tf.config.list_physical_devices("GPU")
+print("GPU:", gpus[0].name if gpus else "사용하지 않음 (CPU)")
+```
+
+#### 1. Pretrained ProGAN 불러오기
+
+```python
+module = hub.KerasLayer(   # ◀
+    'https://tfhub.dev/google/progan-128/1'
+)
+
+latent_dim = 512
+
+print("Latent dimension:", latent_dim)
+```
+
+#### 2. 강의자료의 기본 예제
+
+```python
+latent_vector = tf.random.normal(
+    [1, latent_dim],
+    seed=123456789   # ◀
+)
+
+generated_image = module(
+    latent_vector
+)
+
+print(
+    "Generated tensor shape:",
+    generated_image.shape
+)
+
+plt.figure(figsize=(4, 4))
+
+plt.imshow(
+    generated_image
+    .numpy()
+    .reshape(128, 128, 3)
+)
+
+plt.axis("off")
+plt.title("Pretrained ProGAN")
+plt.show()
+```
+
+#### 3. Seed를 바꾸어 이미지 생성
+
+```python
+seeds = [
+    12345,
+    11111,
+    2026,
+    77777,
+]
+
+plt.figure(figsize=(10, 3))
+
+for i, seed in enumerate(seeds):
+    z = tf.random.normal(
+        [1, latent_dim],
+        seed=seed
+    )
+
+    image = module(z)
+
+    plt.subplot(
+        1,
+        len(seeds),
+        i + 1
+    )
+
+    plt.imshow(
+        image
+        .numpy()
+        .reshape(128, 128, 3)
+    )
+
+    plt.title(
+        f"Seed {seed}"
+    )
+
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+```
+
+#### 4. Latent Space Interpolation
+
+```python
+z_start = tf.random.normal(
+    [1, latent_dim],
+    seed=12345   # ◀
+)
+
+z_end = tf.random.normal(
+    [1, latent_dim],
+    seed=11111   # ◀
+)
+
+alphas = np.linspace(
+    0.0,
+    1.0,
+    8
+).astype("float32")
+
+z_interp = tf.concat(
+    [
+        (1.0 - a) * z_start
+        + a * z_end
+        for a in alphas
+    ],
+    axis=0
+)
+
+interpolated_images = module(
+    z_interp
+)
+
+print(
+    "Interpolated images:",
+    interpolated_images.shape
+)
+
+plt.figure(figsize=(16, 3))
+
+for i in range(len(alphas)):
+    plt.subplot(
+        1,
+        len(alphas),
+        i + 1
+    )
+
+    plt.imshow(
+        interpolated_images[i]
+        .numpy()
+        .reshape(128, 128, 3)
+    )
+
+    plt.title(
+        f"{alphas[i]:.2f}"
+    )
+
+    plt.axis("off")
+
+plt.suptitle(
+    "ProGAN Latent Space Interpolation"
+)
+
+plt.tight_layout()
+plt.show()
+```
+
+[⬆ 맨 위로](#top)
+
+### 10-20. L24 VQ-VAE 이미지 토큰
+
+노트북: `L24_VQVAE_Image_Tokens_Playground.ipynb`
+
+#### 0. 실습 환경 설정
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+
+SEED = 42   # ◀
+
+# VQ-VAE 설정
+LATENT_DIM = 32   # ◀
+NUM_CODES = 64   # ◀
+COMMITMENT_COST = 0.25   # ◀
+
+BATCH_SIZE = 128   # ◀
+EPOCHS = 10   # ◀
+
+tf.keras.utils.set_random_seed(SEED)
+np.random.seed(SEED)
+
+gpus = tf.config.list_physical_devices("GPU")
+
+print("TensorFlow:", tf.__version__)
+print("GPU:", gpus[0].name if gpus else "사용하지 않음 (CPU)")
+print("Codebook size:", NUM_CODES)
+print("Code dimension:", LATENT_DIM)
+```
+
+#### 1. Fashion-MNIST Dataset
+
+```python
+(x_train, y_train), (x_test, y_test) = (
+    keras.datasets.fashion_mnist.load_data()   # ◀
+)
+
+x_train = x_train.astype("float32") / 255.0
+x_test = x_test.astype("float32") / 255.0
+
+x_train = np.expand_dims(x_train, axis=-1)
+x_test = np.expand_dims(x_test, axis=-1)
+
+class_names = [   # ◀
+    "T-shirt/top",
+    "Trouser",
+    "Pullover",
+    "Dress",
+    "Coat",
+    "Sandal",
+    "Shirt",
+    "Sneaker",
+    "Bag",
+    "Ankle boot",
+]
+
+print("x_train:", x_train.shape)
+print("x_test :", x_test.shape)
+print("Pixel range:", x_train.min(), "~", x_train.max())
+
+plt.figure(figsize=(10, 2))
+
+for i in range(10):
+    plt.subplot(1, 10, i + 1)
+    plt.imshow(
+        x_train[i].squeeze(),
+        cmap="gray"
+    )
+    plt.title(
+        class_names[y_train[i]],
+        fontsize=8
+    )
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+```
+
+#### 3. Encoder
+
+```python
+def build_encoder():
+    inputs = keras.Input(   # ◀
+        shape=(28, 28, 1)
+    )
+
+    x = layers.Conv2D(
+        32,
+        kernel_size=4,
+        strides=2,
+        padding="same",
+        activation="relu"
+    )(inputs)
+
+    x = layers.Conv2D(
+        64,
+        kernel_size=4,
+        strides=2,
+        padding="same",
+        activation="relu"
+    )(x)
+
+    outputs = layers.Conv2D(
+        LATENT_DIM,
+        kernel_size=1,
+        padding="same"
+    )(x)
+
+    return keras.Model(
+        inputs,
+        outputs,
+        name="encoder"
+    )
+
+
+encoder = build_encoder()
+encoder.summary()
+```
+
+#### 4. Vector Quantizer와 Codebook
+
+```python
+class VectorQuantizer(layers.Layer):
+    def __init__(
+        self,
+        num_codes,
+        code_dim,
+        commitment_cost=0.25,
+        **kwargs
+    ):
+        super().__init__(**kwargs)
+
+        self.num_codes = num_codes
+        self.code_dim = code_dim
+        self.commitment_cost = commitment_cost
+
+        self.codebook = self.add_weight(
+            name="codebook",
+            shape=(num_codes, code_dim),
+            initializer=keras.initializers.RandomUniform(
+                minval=-1.0 / num_codes,
+                maxval=1.0 / num_codes
+            ),
+            trainable=True
+        )
+
+    def get_code_indices(self, z_e):
+        # (B, H, W, D) → (B*H*W, D)
+        flat_z = tf.reshape(
+            z_e,
+            [-1, self.code_dim]
+        )
+
+        # ||z - e||^2
+        distances = (
+            tf.reduce_sum(
+                flat_z ** 2,
+                axis=1,
+                keepdims=True
+            )
+            + tf.reduce_sum(
+                self.codebook ** 2,
+                axis=1
+            )
+            - 2.0 * tf.matmul(
+                flat_z,
+                self.codebook,
+                transpose_b=True
+            )
+        )
+
+        indices = tf.argmin(
+            distances,
+            axis=1
+        )
+
+        input_shape = tf.shape(z_e)
+
+        indices = tf.reshape(
+            indices,
+            [
+                input_shape[0],
+                input_shape[1],
+                input_shape[2],
+            ]
+        )
+
+        return indices
+
+    def indices_to_embeddings(self, indices):
+        return tf.gather(
+            self.codebook,
+            indices
+        )
+
+    def call(self, z_e):
+        indices = self.get_code_indices(
+            z_e
+        )
+
+        z_q = self.indices_to_embeddings(
+            indices
+        )
+
+        # Codebook loss:
+        # codebook은 encoder output을 따라감
+        codebook_loss = tf.reduce_mean(
+            (
+                tf.stop_gradient(z_e)
+                - z_q
+            ) ** 2
+        )
+
+        # Commitment loss:
+        # encoder output이 선택한 code 근처에 머물도록 함
+        commitment_loss = tf.reduce_mean(
+            (
+                z_e
+                - tf.stop_gradient(z_q)
+            ) ** 2
+        )
+
+        self.add_loss(
+            codebook_loss
+            + self.commitment_cost
+            * commitment_loss
+        )
+
+        # Straight-through estimator
+        z_q_st = (
+            z_e
+            + tf.stop_gradient(
+                z_q - z_e
+            )
+        )
+
+        return z_q_st
+
+
+quantizer = VectorQuantizer(
+    NUM_CODES,
+    LATENT_DIM,
+    commitment_cost=COMMITMENT_COST,
+    name="vector_quantizer"
+)
+```
+
+#### 5. Decoder
+
+```python
+def build_decoder():
+    inputs = keras.Input(   # ◀
+        shape=(7, 7, LATENT_DIM)
+    )
+
+    x = layers.Conv2DTranspose(
+        64,
+        kernel_size=4,
+        strides=2,
+        padding="same",
+        activation="relu"
+    )(inputs)
+
+    x = layers.Conv2DTranspose(
+        32,
+        kernel_size=4,
+        strides=2,
+        padding="same",
+        activation="relu"
+    )(x)
+
+    outputs = layers.Conv2D(
+        1,
+        kernel_size=3,
+        padding="same",
+        activation="sigmoid"
+    )(x)
+
+    return keras.Model(
+        inputs,
+        outputs,
+        name="decoder"
+    )
+
+
+decoder = build_decoder()
+decoder.summary()
+```
+
+#### 6. VQ-VAE 연결하기
+
+```python
+vqvae_inputs = keras.Input(   # ◀
+    shape=(28, 28, 1)
+)
+
+z_e = encoder(
+    vqvae_inputs
+)
+
+z_q = quantizer(
+    z_e
+)
+
+reconstructed = decoder(
+    z_q
+)
+
+vqvae = keras.Model(
+    vqvae_inputs,
+    reconstructed,
+    name="vqvae"
+)
+
+vqvae.compile(
+    optimizer=keras.optimizers.Adam(
+        learning_rate=2e-3   # ◀
+    ),
+    loss="mse"
+)
+
+vqvae.summary()
+```
+
+#### 7. VQ-VAE 학습
+
+```python
+history = vqvae.fit(
+    x_train,
+    x_train,
+    validation_data=(
+        x_test,
+        x_test
+    ),
+    epochs=EPOCHS,   # ◀
+    batch_size=BATCH_SIZE,   # ◀
+)
+```
+
+#### 8. Learning Curve
+
+```python
+plt.figure(figsize=(7, 4))
+
+plt.plot(
+    history.history["loss"],
+    label="Train Loss"   # ◀
+)
+
+plt.plot(
+    history.history["val_loss"],
+    label="Validation Loss"   # ◀
+)
+
+plt.xlabel("Epoch")
+plt.ylabel("Total Loss")
+plt.title("VQ-VAE Training")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+#### 9. Reconstruction
+
+```python
+n = 10
+
+recon = vqvae.predict(
+    x_test[:n],
+    verbose=0
+)
+
+plt.figure(figsize=(12, 3))
+
+for i in range(n):
+    plt.subplot(2, n, i + 1)
+    plt.imshow(
+        x_test[i].squeeze(),
+        cmap="gray"
+    )
+    plt.axis("off")
+
+    plt.subplot(2, n, n + i + 1)
+    plt.imshow(
+        recon[i].squeeze(),
+        cmap="gray"
+    )
+    plt.axis("off")
+
+plt.suptitle(
+    "Top: Original | Bottom: Reconstruction"
+)
+
+plt.tight_layout()
+plt.show()
+```
+
+#### 10. 이미지를 정말 Token으로 바꾸기
+
+```python
+sample_id = 0
+
+sample_image = x_test[
+    sample_id:sample_id + 1
+]
+
+z_e_sample = encoder.predict(
+    sample_image,
+    verbose=0
+)
+
+token_map = quantizer.get_code_indices(
+    z_e_sample
+).numpy()[0]
+
+print(
+    "Class:",
+    class_names[y_test[sample_id]]
+)
+
+print(
+    "Token map shape:",
+    token_map.shape
+)
+
+print("\n7 × 7 Image Token Map:")
+print(token_map)
+
+plt.figure(figsize=(8, 3))
+
+plt.subplot(1, 3, 1)
+plt.imshow(
+    sample_image[0].squeeze(),
+    cmap="gray"
+)
+plt.title("Original")
+plt.axis("off")
+
+plt.subplot(1, 3, 2)
+plt.imshow(
+    token_map,
+    cmap="tab20"
+)
+plt.title("7×7 Image Tokens")
+plt.colorbar(
+    fraction=0.046,
+    pad=0.04
+)
+
+plt.subplot(1, 3, 3)
+plt.imshow(
+    recon[sample_id].squeeze(),
+    cmap="gray"
+)
+plt.title("Reconstruction")
+plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+```
+
+#### 11. 여러 이미지의 Token Map 보기
+
+```python
+sample_ids = [0, 1, 2, 3, 4]
+
+images = x_test[sample_ids]
+
+z_e_multi = encoder.predict(
+    images,
+    verbose=0
+)
+
+token_maps = quantizer.get_code_indices(
+    z_e_multi
+).numpy()
+
+plt.figure(figsize=(10, 4))
+
+for i, idx in enumerate(sample_ids):
+    plt.subplot(2, 5, i + 1)
+    plt.imshow(
+        images[i].squeeze(),
+        cmap="gray"
+    )
+    plt.title(
+        class_names[y_test[idx]],
+        fontsize=8
+    )
+    plt.axis("off")
+
+    plt.subplot(2, 5, 5 + i + 1)
+    plt.imshow(
+        token_maps[i],
+        cmap="tab20"
+    )
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+```
+
+#### 12. Codebook Usage
+
+```python
+usage_images = x_train[:5000]
+
+z_e_usage = encoder.predict(
+    usage_images,
+    batch_size=256,   # ◀
+    verbose=0
+)
+
+usage_indices = quantizer.get_code_indices(
+    z_e_usage
+).numpy()
+
+counts = np.bincount(
+    usage_indices.ravel(),
+    minlength=NUM_CODES
+)
+
+used_codes = np.sum(counts > 0)
+
+print(
+    f"Used codes: {used_codes} / {NUM_CODES}"
+)
+
+plt.figure(figsize=(10, 4))
+
+plt.bar(
+    np.arange(NUM_CODES),
+    counts
+)
+
+plt.xlabel("Code Index")
+plt.ylabel("Frequency")
+plt.title("Codebook Usage")
+plt.grid(
+    axis="y",
+    alpha=0.2
+)
+plt.show()
+```
+
+#### Part II. Image Tokens Playground
+
+```python
+def decode_token_maps(token_maps):
+    token_maps = tf.convert_to_tensor(
+        token_maps,
+        dtype=tf.int32
+    )
+
+    quantized = (
+        quantizer
+        .indices_to_embeddings(
+            token_maps
+        )
+    )
+
+    images = decoder.predict(
+        quantized,
+        verbose=0
+    )
+
+    return images
+```
+
+#### 14. Token Edit — 일부 Token 바꿔보기
+
+```python
+# 서로 다른 class의 example 찾기
+idx_a = np.where(y_test == 7)[0][0]   # Sneaker
+idx_b = np.where(y_test == 8)[0][0]   # Bag
+
+images_ab = x_test[
+    [idx_a, idx_b]
+]
+
+z_e_ab = encoder.predict(
+    images_ab,
+    verbose=0
+)
+
+tokens_ab = quantizer.get_code_indices(
+    z_e_ab
+).numpy()
+
+tokens_a = tokens_ab[0]
+tokens_b = tokens_ab[1]
+
+# 중앙 3×3 영역을 B의 token으로 교체
+edited_tokens = tokens_a.copy()
+
+edited_tokens[
+    2:5,
+    2:5
+] = tokens_b[
+    2:5,
+    2:5
+]
+
+edited_image = decode_token_maps(
+    edited_tokens[None, ...]
+)[0]
+
+plt.figure(figsize=(12, 3))
+
+plt.subplot(1, 4, 1)
+plt.imshow(
+    images_ab[0].squeeze(),
+    cmap="gray"
+)
+plt.title("A: Sneaker")
+plt.axis("off")
+
+plt.subplot(1, 4, 2)
+plt.imshow(
+    tokens_a,
+    cmap="tab20"
+)
+plt.title("A Tokens")
+plt.axis("off")
+
+plt.subplot(1, 4, 3)
+plt.imshow(
+    edited_tokens,
+    cmap="tab20"
+)
+plt.title("Edited Tokens")
+plt.axis("off")
+
+plt.subplot(1, 4, 4)
+plt.imshow(
+    edited_image.squeeze(),
+    cmap="gray"
+)
+plt.title("Decoded Edit")
+plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+```
+
+#### 15. Token Remix — 두 이미지 섞기
+
+```python
+remix_tokens = tokens_a.copy()
+
+# 오른쪽 절반을 B의 token으로 교체
+remix_tokens[:, 4:] = (
+    tokens_b[:, 4:]
+)
+
+remix_image = decode_token_maps(
+    remix_tokens[None, ...]
+)[0]
+
+plt.figure(figsize=(12, 3))
+
+plt.subplot(1, 4, 1)
+plt.imshow(
+    images_ab[0].squeeze(),
+    cmap="gray"
+)
+plt.title("A: Sneaker")
+plt.axis("off")
+
+plt.subplot(1, 4, 2)
+plt.imshow(
+    images_ab[1].squeeze(),
+    cmap="gray"
+)
+plt.title("B: Bag")
+plt.axis("off")
+
+plt.subplot(1, 4, 3)
+plt.imshow(
+    remix_tokens,
+    cmap="tab20"
+)
+plt.title("Remixed Tokens")
+plt.axis("off")
+
+plt.subplot(1, 4, 4)
+plt.imshow(
+    remix_image.squeeze(),
+    cmap="gray"
+)
+plt.title("Decoded Remix")
+plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+```
+
+#### 16. Random Tokens → Decode
+
+```python
+num_random = 12
+
+random_token_maps = np.random.randint(
+    low=0,
+    high=NUM_CODES,
+    size=(
+        num_random,
+        7,
+        7
+    ),
+    dtype=np.int32
+)
+
+random_images = decode_token_maps(
+    random_token_maps
+)
+
+plt.figure(figsize=(10, 5))
+
+for i in range(num_random):
+    plt.subplot(3, 4, i + 1)
+    plt.imshow(
+        random_images[i].squeeze(),
+        cmap="gray"
+    )
+    plt.axis("off")
+
+plt.suptitle(
+    "Uniform Random Image Tokens"
+)
+
+plt.tight_layout()
+plt.show()
+```
+
+#### 18. Image Token Map을 Sequence로 바꾸기
+
+```python
+token_sequence = token_map.flatten()
+
+print(
+    "Token sequence length:",
+    len(token_sequence)
+)
+
+print(
+    "First 20 image tokens:"
+)
+
+print(
+    token_sequence[:20]
+)
+```
+
+[⬆ 맨 위로](#top)
+
+## 11. 자주 나는 오류와 해결
 
 | 오류 메시지 (일부) | 원인 | 해결 |
 |---|---|---|
@@ -1799,7 +9608,7 @@ plt.xlabel("Test sample"); plt.ylabel(joint_columns[joint_index]); plt.legend();
 
 [⬆ 맨 위로](#top)
 
-## 11. 시험 전 체크리스트
+## 12. 시험 전 체크리스트
 
 - [ ] 첫 셀 import 실행, GPU 켜기
 - [ ] 문제의 데이터 종류, 과제(이진/다중/회귀) 확인 → 4-1 표로 마지막 층과 loss 결정
@@ -1813,7 +9622,7 @@ plt.xlabel("Test sample"); plt.ylabel(joint_columns[joint_index]); plt.legend();
 
 [⬆ 맨 위로](#top)
 
-## 12. 실습별 원본 코드 (LABS.md)
+## 13. 실습 설명, 변형 대비 (LABS.md)
 
 문제가 실습과 거의 같게 나오거나, 실습의 특정 함수(teacher forcing 윈도우, 자기회귀 추론, VAE train_step 등)가 필요하면 [LABS.md](LABS.md)에서 찾습니다. 실습 노트북(L14~L24)과 교안(Lab3, Lab4) 코드를 단계별, 실습별로 전부 옮겨 둔 문서입니다.
 
