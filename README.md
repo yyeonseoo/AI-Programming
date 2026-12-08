@@ -3481,6 +3481,51 @@ print(np.allclose(o2[0, 0], o2[0, 1]))                         # False (위치 �
 - 파라미터 (계산값): MHA 4,224 (Q, K, V 각 32·2·16 + 2·16 = 1,056, 출력 2·16·32 + 32 = 1,056) + FFN 4,192 (32·64+64 = 2,112, 64·32+32 = 2,080) + LN 2개 128 = **8,544**
 - PDF 7쪽 코드에는 MHA에 `dropout=` 인자가 없지만, 노트북은 `dropout=dropout`(0.1)을 넣었습니다. 노트북이 최종본입니다.
 
+**블록 코드 (노트북 최종본. PDF 7쪽은 이 중 `attention`, `ffn`, `norm`, `call` 핵심 줄만 보여준 것)**
+
+```python
+class TransformerEncoder(layers.Layer):
+    """Post-LN Transformer Encoder block: MHSA → Add&Norm → FFN → Add&Norm. (B, T, d) → (B, T, d)"""
+    def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1):
+        super().__init__()
+        self.supports_masking = True     # 입력 mask를 받아 그대로 다음 층(pooling)에 넘김
+
+        # Multi-Head Self-Attention. head당 차원 = embed_dim // num_heads = 16
+        self.attention = layers.MultiHeadAttention(
+            num_heads=num_heads, key_dim=embed_dim // num_heads, dropout=dropout
+        )
+
+        # Position-wise FFN: d → ff_dim(ReLU) → d. 각 위치에 같은 Dense를 독립 적용
+        self.ffn = keras.Sequential([
+            layers.Dense(ff_dim, activation="relu"),
+            layers.Dense(embed_dim)
+        ])
+
+        self.norm1 = layers.LayerNormalization()   # attention 뒤 Add & Norm
+        self.norm2 = layers.LayerNormalization()   # FFN 뒤 Add & Norm
+        self.dropout1 = layers.Dropout(dropout)
+        self.dropout2 = layers.Dropout(dropout)
+
+    def call(self, inputs, mask=None):
+        attention_mask = None
+        if mask is not None:
+            # (B, T) → (B, 1, T): 모든 query 위치에서 'key가 PAD인 열'을 가림
+            # MHA가 (B, T_q, T_k) = (B, 200, 200)으로 브로드캐스팅
+            attention_mask = keras.ops.expand_dims(mask, axis=1)
+
+        # self-attention: query = value = inputs (key는 생략 시 value와 같음)
+        attention_output = self.attention(inputs, inputs, attention_mask=attention_mask)  # (B, T, d)
+        x = self.norm1(inputs + self.dropout1(attention_output))   # residual + LayerNorm
+
+        ffn_output = self.ffn(x)                                   # (B, T, d)
+        return self.norm2(x + self.dropout2(ffn_output))           # residual + LayerNorm
+
+    def compute_mask(self, inputs, mask=None):
+        return mask                       # 시퀀스 길이가 그대로이므로 mask도 그대로 전달
+```
+
+**확인용 코드 (블록이 아님, PAD가 실제로 가려지는지 attention score 출력)**
+
 ```python
 # attention_mask가 실제로 PAD를 가리는지 attention score로 확인 (4-2 셀 1, 2 실행 후)
 enc = TransformerEncoder(embed_dim=4, num_heads=2, ff_dim=8)
