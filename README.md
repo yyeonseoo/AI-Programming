@@ -629,6 +629,7 @@ model, loss, metrics = build_rnn_ts(LOOKBACK, X_train.shape[2], y_train.shape[1]
 |---|---|---|
 | `TokenAndPositionEmbedding(max_len, vocab_size, embed_dim)` | 단어 번호 `(B, T)` → `(B, T, d)` | 단어 임베딩 + 학습형 위치 임베딩. PAD(0) mask 생성 |
 | `ValueAndPositionEmbedding(max_len, embed_dim)` | 실수 `(B, T, F)` → `(B, T, d)` | 시계열 값을 `Dense(d)`로 투영 + 학습형 위치 임베딩 |
+| `SinusoidalPositionalEncoding(max_len, embed_dim)` | `(B, T, d)` → `(B, T, d)` | sin/cos 고정 위치값을 더함(학습 없음). `Dense(d)` 투영 뒤에 사용 |
 | `TransformerBlock(embed_dim, num_heads, ff_dim, dropout, causal)` | `(B, T, d)` → `(B, T, d)` | self-attention → Add & Norm → FFN → Add & Norm. `causal=True`면 미래를 가림(decoder) |
 | `MaskedGlobalMaxPooling1D()` | `(B, T, d)` → `(B, d)` | PAD를 뺀 최댓값으로 문장 하나를 벡터 하나로 |
 
@@ -654,6 +655,19 @@ class ValueAndPositionEmbedding(layers.Layer):
     def call(self, x):
         positions = keras.ops.arange(0, keras.ops.shape(x)[1], 1)
         return self.proj(x) + self.pos_emb(positions)
+
+
+class SinusoidalPositionalEncoding(layers.Layer):
+    """(B, T, d)에 sin/cos 고정 위치값을 더함. 학습 파라미터 없음 (교안 IK)"""
+    def __init__(self, max_len, embed_dim, **kw):
+        super().__init__(**kw)
+        pos = np.arange(max_len)[:, None]
+        i = np.arange(embed_dim)[None, :]
+        angle = pos / np.power(10000, (2 * (i // 2)) / embed_dim)
+        pe = np.where(i % 2 == 0, np.sin(angle), np.cos(angle)).astype('float32')   # 짝수 sin, 홀수 cos
+        self.pe = keras.ops.convert_to_tensor(pe[None])                              # (1, max_len, d)
+    def call(self, x):
+        return x + self.pe[:, :keras.ops.shape(x)[1], :]
 
 
 class TransformerBlock(layers.Layer):
@@ -724,9 +738,13 @@ model, loss, metrics = build_transformer_text(VOCAB_SIZE, MAX_LEN, task='binary'
 
 ```python
 def build_transformer_ts(lookback, n_features, out_dim, embed_dim=64, num_heads=4, ff_dim=128,
-                         num_layers=2, dropout=0.1, causal=False, summary='last'):
+                         num_layers=2, dropout=0.1, causal=False, summary='last', pos='learned', head_dense=0):
     inputs = Input(shape=(lookback, n_features))
-    x = ValueAndPositionEmbedding(lookback, embed_dim)(inputs)
+    if pos == 'sinusoidal':                                   # 교안 IK: Dense 투영 + sin/cos 고정 위치
+        x = layers.Dense(embed_dim)(inputs)
+        x = SinusoidalPositionalEncoding(lookback, embed_dim)(x)
+    else:                                                     # 학습형 위치 임베딩 (교안 시계열 decoder)
+        x = ValueAndPositionEmbedding(lookback, embed_dim)(inputs)
     for _ in range(num_layers):
         x = TransformerBlock(embed_dim, num_heads, ff_dim, dropout, causal=causal)(x)
     if summary == 'last':
@@ -735,6 +753,7 @@ def build_transformer_ts(lookback, n_features, out_dim, embed_dim=64, num_heads=
         x = GlobalAveragePooling1D()(x)
     else:
         x = Flatten()(x)
+    if head_dense: x = Dense(head_dense, activation='relu')(x)   # 교안 IK: Dense(64, relu)
     outputs = Dense(out_dim)(x)
     return keras.Model(inputs, outputs), 'mse', ['mae']
 
@@ -1149,6 +1168,19 @@ class ValueAndPositionEmbedding(layers.Layer):
         return self.proj(x) + self.pos_emb(positions)
 
 
+class SinusoidalPositionalEncoding(layers.Layer):
+    """(B, T, d)에 sin/cos 고정 위치값을 더함. 학습 파라미터 없음 (교안 IK)"""
+    def __init__(self, max_len, embed_dim, **kw):
+        super().__init__(**kw)
+        pos = np.arange(max_len)[:, None]
+        i = np.arange(embed_dim)[None, :]
+        angle = pos / np.power(10000, (2 * (i // 2)) / embed_dim)
+        pe = np.where(i % 2 == 0, np.sin(angle), np.cos(angle)).astype('float32')   # 짝수 sin, 홀수 cos
+        self.pe = keras.ops.convert_to_tensor(pe[None])                              # (1, max_len, d)
+    def call(self, x):
+        return x + self.pe[:, :keras.ops.shape(x)[1], :]
+
+
 class TransformerBlock(layers.Layer):
     def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1, causal=False, **kw):
         super().__init__(**kw)
@@ -1253,6 +1285,7 @@ LOOKBACK, HORIZON = 96, 24         # 과거 몇 개 → 미래 몇 개
 MODE = 'future'                    # 'future': 윈도우 뒤 HORIZON개 예측 / 'last': 윈도우 마지막 시점의 TARGET 예측(IK 방식)
 MODEL = 'transformer'              # 'transformer' | 'lstm' | 'gru' | 'rnn'
 CAUSAL = False                     # Decoder-only처럼 미래를 가리려면 True
+POS, HEAD_DENSE = 'learned', 0     # 교안 IK처럼: 'sinusoidal', 64
 SPLIT = (0.7, 0.15)                # train, val 비율 (나머지 test)
 EPOCHS, BATCH, PATIENCE = 50, 64, 5
 # ===================
@@ -1307,6 +1340,19 @@ class ValueAndPositionEmbedding(layers.Layer):
         return self.proj(x) + self.pos_emb(positions)
 
 
+class SinusoidalPositionalEncoding(layers.Layer):
+    """(B, T, d)에 sin/cos 고정 위치값을 더함. 학습 파라미터 없음 (교안 IK)"""
+    def __init__(self, max_len, embed_dim, **kw):
+        super().__init__(**kw)
+        pos = np.arange(max_len)[:, None]
+        i = np.arange(embed_dim)[None, :]
+        angle = pos / np.power(10000, (2 * (i // 2)) / embed_dim)
+        pe = np.where(i % 2 == 0, np.sin(angle), np.cos(angle)).astype('float32')   # 짝수 sin, 홀수 cos
+        self.pe = keras.ops.convert_to_tensor(pe[None])                              # (1, max_len, d)
+    def call(self, x):
+        return x + self.pe[:, :keras.ops.shape(x)[1], :]
+
+
 class TransformerBlock(layers.Layer):
     def __init__(self, embed_dim, num_heads, ff_dim, dropout=0.1, causal=False, **kw):
         super().__init__(**kw)
@@ -1335,9 +1381,13 @@ class MaskedGlobalMaxPooling1D(layers.Layer):
         return None
 
 def build_transformer_ts(lookback, n_features, out_dim, embed_dim=64, num_heads=4, ff_dim=128,
-                         num_layers=2, dropout=0.1, causal=False, summary='last'):
+                         num_layers=2, dropout=0.1, causal=False, summary='last', pos='learned', head_dense=0):
     inputs = Input(shape=(lookback, n_features))
-    x = ValueAndPositionEmbedding(lookback, embed_dim)(inputs)
+    if pos == 'sinusoidal':                                   # 교안 IK: Dense 투영 + sin/cos 고정 위치
+        x = layers.Dense(embed_dim)(inputs)
+        x = SinusoidalPositionalEncoding(lookback, embed_dim)(x)
+    else:                                                     # 학습형 위치 임베딩 (교안 시계열 decoder)
+        x = ValueAndPositionEmbedding(lookback, embed_dim)(inputs)
     for _ in range(num_layers):
         x = TransformerBlock(embed_dim, num_heads, ff_dim, dropout, causal=causal)(x)
     if summary == 'last':
@@ -1346,6 +1396,7 @@ def build_transformer_ts(lookback, n_features, out_dim, embed_dim=64, num_heads=
         x = GlobalAveragePooling1D()(x)
     else:
         x = Flatten()(x)
+    if head_dense: x = Dense(head_dense, activation='relu')(x)   # 교안 IK: Dense(64, relu)
     outputs = Dense(out_dim)(x)
     return keras.Model(inputs, outputs), 'mse', ['mae']
 
@@ -1360,7 +1411,8 @@ def build_rnn_ts(lookback, n_features, out_dim, cell='lstm', units=(64,), dropou
     return keras.Model(inputs, outputs), 'mse', ['mae']
 
 if MODEL == 'transformer':
-    model, loss, metrics = build_transformer_ts(LOOKBACK, X_train.shape[2], y_train.shape[1], causal=CAUSAL)
+    model, loss, metrics = build_transformer_ts(LOOKBACK, X_train.shape[2], y_train.shape[1], causal=CAUSAL,
+                                                pos=POS, head_dense=HEAD_DENSE)
 else:
     model, loss, metrics = build_rnn_ts(LOOKBACK, X_train.shape[2], y_train.shape[1], cell=MODEL)
 model.compile(optimizer=Adam(1e-3), loss=loss, metrics=metrics)
@@ -1400,6 +1452,8 @@ plt.plot(pred_o[:300, 0] if MODE == 'last' else pred_o[0], '--', label='Pred')
 plt.legend(); plt.grid(alpha=0.3); plt.show()
 ```
 
+> **교안 IK(L19_03) 설정으로 바꾸기:** `CSV = BASE + 'datasetIRB2400.csv'` (1-2의 BASE), `FEATURES = ['x', 'y', 'z', 'yaw', 'pitch', 'roll']`, `TARGET = ['q1_out', 'q2_out', 'q3_out', 'q4_out', 'q5_out', 'q6_out']`, `LOOKBACK = 30`, `MODE = 'last'`, `POS, HEAD_DENSE = 'sinusoidal', 64`. 열 이름이 다르면 `df.columns`로 확인. (교안 결과: 전체 MAE 1.2858, 과적합 경향)
+>
 > 교안 원본: IK Transformer → [LABS.md 9-8](LABS.md#9-8-ik-transformer-전체-코드-l19_03-최종본-한-번에-실행), Decoder-only 시계열(teacher forcing, 자기회귀 추론) → [LABS.md 9-9](LABS.md#9-9-시계열-decoder-l19_04a-전체-코드-direct-prediction-처음부터-끝까지), Encoder-Decoder → [LABS.md 9-11](LABS.md#9-11-시계열-enc-dec-전체-코드-l19_05-처음부터-끝까지)
 
 [⬆ 맨 위로](#top)
