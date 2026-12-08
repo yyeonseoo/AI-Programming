@@ -1411,7 +1411,7 @@ plt.legend(); plt.grid(alpha=0.3); plt.show()
 
 ```python
 # ===== 바꿀 곳 =====
-CSV = '/content/drive/MyDrive/Colab Notebooks/data/data.csv'
+CSV = None                         # 내 파일 경로. None이면 확인용으로 sklearn breast cancer 사용
 TARGET, DROP_COLS, CAT_COLS = 'target', [], []
 TASK = 'auto'                      # 'auto' | 'binary' | 'multi' | 'regression'
 HIDDEN, DROPOUT = (64, 32), 0.2
@@ -1419,7 +1419,12 @@ TEST, VAL = 0.2, 0.2
 EPOCHS, BATCH, PATIENCE = 100, 32, 10
 # ===================
 
-df = pd.read_csv(CSV).dropna(subset=[TARGET])
+if CSV is None:
+    from sklearn.datasets import load_breast_cancer
+    _d = load_breast_cancer(as_frame=True); df = _d.frame          # 열 30개 + 'target'
+else:
+    df = pd.read_csv(CSV)
+df = df.dropna(subset=[TARGET])
 X = pd.get_dummies(df.drop(columns=[TARGET] + DROP_COLS), columns=CAT_COLS).astype('float32')
 y = df[TARGET].values
 if TASK == 'auto':
