@@ -49,6 +49,11 @@
   - [1-3. Keras 내장 데이터셋 (이미지, 텍스트)](#1-3-keras-내장-데이터셋-이미지-텍스트)
   - [1-4. 이미지 폴더, zip, npy](#1-4-이미지-폴더-zip-npy)
 - **[2. 데이터 확인](#2-데이터-확인)**
+  - [2-1. 공통 (shape, 자료형, 값 범위, 라벨 분포)](#2-1-공통-shape-자료형-값-범위-라벨-분포)
+  - [2-2. 이미지 데이터](#2-2-이미지-데이터)
+  - [2-3. 텍스트 데이터 (IMDB, Reuters)](#2-3-텍스트-데이터-imdb-reuters)
+  - [2-4. 표 데이터 (CSV)](#2-4-표-데이터-csv)
+  - [2-5. 시계열 데이터 (ETTh1 등)](#2-5-시계열-데이터-etth1-등)
 - **[3. 데이터 분할](#3-데이터-분할)**
   - [3-1. 랜덤 분할 (표, 이미지, 텍스트)](#3-1-랜덤-분할-표-이미지-텍스트)
   - [3-2. 시간 순서 분할 (시계열)](#3-2-시간-순서-분할-시계열)
@@ -255,30 +260,267 @@ y = np.concatenate([t.numpy() for _, t in ds])                      # (N,)
 
 ## 2. 데이터 확인
 
-**사용처:** 불러온 직후. shape, 라벨 종류, 값 범위를 보고 어떤 전처리, 어떤 출력층이 필요한지 정합니다.
+**사용처:** 불러온 직후. shape, 라벨 종류, 값 범위를 보고 어떤 전처리, 어떤 출력층이 필요한지 정합니다. 문제에서 "데이터를 확인/시각화하라"고 하면 아래에서 데이터 종류에 맞는 블록을 고릅니다.
+
+> 셀에서 여러 줄을 쓰면 **마지막 줄만** 화면에 출력됩니다. 다 보고 싶으면 `print()`로 감싸세요.
+
+### 2-1. 공통 (shape, 자료형, 값 범위, 라벨 분포)
 
 ```python
-# 공통: 모양과 라벨
-print(X_train.shape, X_train.dtype, X_train.min(), X_train.max())
-print(np.unique(y_train, return_counts=True))        # 클래스 수, 불균형 여부
+print('X_train:', X_train.shape, X_train.dtype)            # (개수, ...) 모양과 자료형 (uint8 = 0~255 정수)
+print('X_test :', X_test.shape)
+print('값 범위:', X_train.min(), '~', X_train.max())         # 0~255면 /255 필요, 0~1이면 이미 정규화됨
+print('라벨 예시:', y_train[:10])                           # 정수면 sparse loss, 원핫이면 categorical
+classes, counts = np.unique(y_train, return_counts=True)    # 라벨 종류와 개수
+print('클래스 수:', len(classes))                           # → 마지막 Dense 유닛 수
+print(dict(zip(classes, counts)))                           # 클래스별 개수 (불균형 확인)
 
-# 표
-df.info(); print(df.describe()); print(df.isna().sum())
+# 라벨 분포 막대그래프
+plt.figure(figsize=(8, 3))
+plt.bar(classes, counts)                                    # x: 클래스 번호, y: 개수
+plt.xticks(classes)                                         # x축에 모든 클래스 번호 표시
+plt.xlabel('Class'); plt.ylabel('Count'); plt.title('Label distribution')
+plt.show()
+```
 
-# 이미지 몇 장
-plt.figure(figsize=(10, 4))
-for i in range(10):
-    plt.subplot(2, 5, i + 1)
-    plt.imshow(X_train[i].squeeze(), cmap='gray' if X_train.ndim == 3 or X_train.shape[-1] == 1 else None)
-    plt.title(str(y_train[i])); plt.axis('off')
+[⬆ 맨 위로](#top)
+
+### 2-2. 이미지 데이터
+
+**① 앞 N장 격자로 보기 (2×5)**
+
+```python
+CLASS_NAMES = ['T-shirt/top', 'Trouser', 'Pullover', 'Dress', 'Coat',       # ◀ Fashion-MNIST 이름
+               'Sandal', 'Shirt', 'Sneaker', 'Bag', 'Ankle boot']
+# MNIST: [str(i) for i in range(10)]
+# CIFAR-10: ['airplane', 'automobile', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck']
+
+plt.figure(figsize=(12, 5))                       # 그림 전체 크기
+for i in range(10):                               # ◀ 앞 10장 (개수 바꾸면 subplot 행열도 같이)
+    plt.subplot(2, 5, i + 1)                      # 2행 5열 격자의 i+1번째 칸
+    img = X_train[i].squeeze()                    # (28,28,1) → (28,28). 컬러 (32,32,3)은 그대로
+    plt.imshow(img, cmap='gray' if img.ndim == 2 else None)   # 흑백이면 회색조, 컬러면 원래 색
+    plt.title(f'{y_train[i]}: {CLASS_NAMES[int(y_train[i])]}', fontsize=9)   # 라벨 번호와 이름
+    plt.axis('off')                               # 눈금 숨기기
+plt.tight_layout(); plt.show()
+```
+
+**② 클래스마다 한 장씩 보기**
+
+```python
+plt.figure(figsize=(12, 5))
+for c in range(len(CLASS_NAMES)):                 # 클래스 0~9
+    idx = np.where(y_train.ravel() == c)[0][0]    # 라벨이 c인 첫 번째 이미지 위치
+    plt.subplot(2, 5, c + 1)
+    img = X_train[idx].squeeze()
+    plt.imshow(img, cmap='gray' if img.ndim == 2 else None)
+    plt.title(CLASS_NAMES[c], fontsize=9); plt.axis('off')
+plt.tight_layout(); plt.show()
+```
+
+**③ 클래스마다 여러 장 (행 = 클래스, 열 = 샘플)**
+
+```python
+N_PER_CLASS = 5                                           # ◀ 클래스당 장수
+plt.figure(figsize=(N_PER_CLASS * 1.5, len(CLASS_NAMES) * 1.5))
+for c in range(len(CLASS_NAMES)):
+    idxs = np.where(y_train.ravel() == c)[0][:N_PER_CLASS] # 라벨이 c인 이미지 앞 5개
+    for j, idx in enumerate(idxs):
+        plt.subplot(len(CLASS_NAMES), N_PER_CLASS, c * N_PER_CLASS + j + 1)
+        img = X_train[idx].squeeze()
+        plt.imshow(img, cmap='gray' if img.ndim == 2 else None); plt.axis('off')
+        if j == 0: plt.title(CLASS_NAMES[c], fontsize=8, loc='left')   # 줄 첫 칸에 클래스 이름
+plt.tight_layout(); plt.show()
+```
+
+**④ 이미지 한 장의 픽셀 값 숫자로 보기 (L14_01)**
+
+```python
+image = X_train[0].squeeze()                  # 첫 이미지 (28, 28)
+for row in image:                             # 한 행씩
+    print(" ".join(f"{int(value):3d}" for value in row))   # 0~255를 3칸 폭으로 (정규화 후면 value*255)
+```
+
+**⑤ 픽셀 값 분포 히스토그램 (정규화 전후 확인)**
+
+```python
+plt.figure(figsize=(6, 3))
+plt.hist(X_train[:1000].ravel(), bins=50)     # 앞 1000장의 모든 픽셀을 한 줄로 펴서 분포
+plt.xlabel('Pixel value'); plt.ylabel('Count'); plt.title('Pixel value distribution')
+plt.show()
+print('평균:', X_train.mean(), '표준편차:', X_train.std())
+```
+
+**⑥ 클래스별 평균 이미지**
+
+```python
+plt.figure(figsize=(12, 5))
+for c in range(len(CLASS_NAMES)):
+    mean_img = X_train[y_train.ravel() == c].mean(axis=0).squeeze()   # 클래스 c 이미지들의 픽셀 평균
+    plt.subplot(2, 5, c + 1)
+    plt.imshow(mean_img, cmap='gray' if mean_img.ndim == 2 else None)
+    plt.title(f'mean: {CLASS_NAMES[c]}', fontsize=9); plt.axis('off')
+plt.tight_layout(); plt.show()
+```
+
+**⑦ 컬러 이미지 채널별 평균 (CIFAR)**
+
+```python
+print('채널별 평균 (R, G, B):', X_train.mean(axis=(0, 1, 2)))   # 개수, 가로, 세로 축으로 평균 → 채널 3개
+print('채널별 표준편차:', X_train.std(axis=(0, 1, 2)))
+```
+
+[⬆ 맨 위로](#top)
+
+### 2-3. 텍스트 데이터 (IMDB, Reuters)
+
+```python
+# ① 기본 정보 (L16): pad_sequences 전 원본 리스트 상태에서
+print("Train samples:", len(X_train))
+print("Test samples:", len(X_test))
+print("First label:", y_train[0])                          # IMDB: 0 부정, 1 긍정
+print("First review length:", len(X_train[0]))             # 리뷰마다 길이가 다름
+print("First 20 word indices:", X_train[0][:20])           # 단어가 번호로 되어 있음
+
+# ② 리뷰 길이 분포 → MAX_LEN 정할 때
+lens = np.array([len(s) for s in X_train])                 # 리뷰마다 단어 수
+print('평균:', lens.mean(), '중앙값:', np.median(lens), '최대:', lens.max())
+print('90% 길이:', np.percentile(lens, 90))                 # 90%의 리뷰가 이 길이 이하
+print('MAX_LEN=200보다 긴 비율:', (lens > 200).mean())      # 잘리는 리뷰 비율
+plt.figure(figsize=(8, 3))
+plt.hist(lens, bins=50)                                     # 길이 히스토그램
+plt.axvline(200, color='r', linestyle='--', label='MAX_LEN=200')   # ◀ 정한 길이 표시
+plt.xlabel('Review length (words)'); plt.ylabel('Count'); plt.legend(); plt.show()
+
+# ③ 라벨 분포 (Reuters는 46개 클래스, 불균형 큼)
+classes, counts = np.unique(y_train, return_counts=True)
+print('클래스 수:', len(classes))
+plt.figure(figsize=(12, 3)); plt.bar(classes, counts); plt.xlabel('Class'); plt.ylabel('Count'); plt.show()
+
+# ④ 번호를 단어로 되돌려 실제 문장 보기 (IMDB)
+word_index = keras.datasets.imdb.get_word_index()           # 단어 → 번호 (reuters면 reuters.get_word_index())
+inv = {i + 3: w for w, i in word_index.items()}             # 번호 → 단어 (0 PAD, 1 시작, 2 OOV 때문에 3칸 밀림)
+print(' '.join(inv.get(i, '?') for i in X_train[0] if i > 2))   # 특수 번호(0,1,2) 빼고 출력
+
+# ⑤ 클래스별 평균 길이 (긍정/부정 리뷰 길이 차이)
+for c in np.unique(y_train):
+    print(c, '평균 길이:', lens[y_train == c].mean())
+```
+
+[⬆ 맨 위로](#top)
+
+### 2-4. 표 데이터 (CSV)
+
+**① 기본 정보**
+
+```python
+print(df.shape)                       # (행, 열)
+df.head()                             # 앞 5행 (df.tail() 뒤 5행)
+df.info()                             # 열별 자료형, 결측 아닌 개수 (Non-Null < 행 수면 결측 있음)
+print(df.describe())                  # 수치 열 통계: 평균, 표준편차, 최소, 최대, 사분위
+print(df.columns.tolist())            # 열 이름 목록
+print(df.dtypes)                      # 자료형 (object = 문자열 → 원핫이나 LabelEncoder 필요)
+print(df.isnull().sum())              # 열별 결측치 개수
+print(df.duplicated().sum())          # 완전히 같은 행 개수
+print(df.nunique())                   # 열별 고유값 개수 (적으면 범주형일 가능성)
+TARGET = 'target'                     # ◀ 목표 열
+print(df[TARGET].value_counts())                  # 라벨 분포 (분류)
+print(df[TARGET].value_counts(normalize=True))    # 비율로
+```
+
+**② 상관관계 히트맵**
+
+```python
+corr = df.corr(numeric_only=True)                 # 수치 열끼리 상관계수 (-1~1). 문자열 열은 자동 제외
+print(corr[TARGET].sort_values(ascending=False))  # 목표 열과 관련 큰 순서
+plt.figure(figsize=(10, 8))
+sns.heatmap(corr, annot=True, fmt='.2f', cmap='coolwarm', vmin=-1, vmax=1, linewidths=0.5)   # 칸에 숫자, 음수 파랑 양수 빨강
+plt.show()
+```
+
+**③ 열별 분포 히스토그램 (전체 열 한 번에)**
+
+```python
+df.hist(figsize=(14, 10), bins=30)                # 수치 열마다 히스토그램 하나씩
+plt.tight_layout(); plt.show()
+```
+
+**④ 클래스별 분포 비교 (분류)**
+
+```python
+COL = 'plasma'                                    # ◀ 비교할 열
+plt.figure(figsize=(6, 4))
+for c in sorted(df[TARGET].unique()):             # 클래스마다
+    plt.hist(df[df[TARGET] == c][COL], bins=30, histtype='step', linewidth=2, label=f'class {c}')   # 선으로 겹쳐 그림
+plt.xlabel(COL); plt.legend(); plt.show()
+
+# 박스플롯: 클래스별 중앙값, 범위, 이상치
+sns.boxplot(data=df, x=TARGET, y=COL); plt.show()
+```
+
+**⑤ 산점도 행렬, 산점도**
+
+```python
+sns.pairplot(df, hue=TARGET)                      # 모든 수치 열 쌍의 산점도, 대각선은 분포. hue: 클래스별 색
+plt.show()
+# 회귀에서 입력 하나와 목표의 관계
+plt.scatter(df['cement'], df[TARGET], s=5, alpha=0.5)   # ◀ x 열
+plt.xlabel('cement'); plt.ylabel(TARGET); plt.show()
+```
+
+**⑥ 회귀 목표값 분포**
+
+```python
+plt.hist(df[TARGET], bins=50); plt.xlabel(TARGET); plt.title('Target distribution'); plt.show()
+print(df[TARGET].describe())                      # 평균, 범위 → MAE가 어느 정도면 괜찮은지 감 잡기
+```
+
+[⬆ 맨 위로](#top)
+
+### 2-5. 시계열 데이터 (ETTh1 등)
+
+```python
+df = pd.read_csv("https://raw.githubusercontent.com/dearyonghoon/course-ai-programming-2026/main/data/ETTh1.csv")   # ◀
+df['date'] = pd.to_datetime(df['date'])           # 문자열 날짜 → 날짜 자료형
+print(df.shape); print(df.head())
+print('기간:', df['date'].min(), '~', df['date'].max())   # 시작, 끝
+print(df.describe())
+
+TARGET = 'OT'                                     # ◀ 예측할 열
+
+# ① 목표 열 전체 그래프
+plt.figure(figsize=(14, 3))
+plt.plot(df['date'], df[TARGET], linewidth=0.5)
+plt.title(f'{TARGET} over time'); plt.xlabel('Date'); plt.show()
+
+# ② 앞부분 일부만 확대 (패턴, 주기 보기)
+plt.figure(figsize=(14, 3))
+plt.plot(df['date'][:24 * 14], df[TARGET][:24 * 14])   # ◀ 1시간 단위면 24*14 = 2주
+plt.title(f'{TARGET} (first 2 weeks)'); plt.show()
+
+# ③ 모든 열을 칸마다 따로
+cols = [c for c in df.columns if c != 'date']
+fig, axes = plt.subplots(len(cols), 1, figsize=(14, 2 * len(cols)), sharex=True)
+for ax, c in zip(axes, cols):
+    ax.plot(df['date'], df[c], linewidth=0.5); ax.set_ylabel(c)
 plt.tight_layout(); plt.show()
 
-# 텍스트 길이 분포 → maxlen 정할 때
-lens = [len(s) for s in X_train]
-print('평균 길이', np.mean(lens), '90% 길이', np.percentile(lens, 90))
+# ④ 이동평균 (추세 보기)
+plt.figure(figsize=(14, 3))
+plt.plot(df['date'], df[TARGET], linewidth=0.3, alpha=0.5, label='raw')
+plt.plot(df['date'], df[TARGET].rolling(24 * 7).mean(), label='7-day mean')   # ◀ 창 크기
+plt.legend(); plt.show()
 
-# 시계열 한 열 그리기
-df['OT'].plot(figsize=(12, 3)); plt.show()
+# ⑤ train / val / test 구간 색으로 표시 (시간 순서 분할 확인)
+n = len(df); train_end, val_end = int(n * 0.70), int(n * 0.85)   # ◀ 비율
+plt.figure(figsize=(14, 3))
+plt.plot(df['date'][:train_end], df[TARGET][:train_end], label='train')
+plt.plot(df['date'][train_end:val_end], df[TARGET][train_end:val_end], label='val')
+plt.plot(df['date'][val_end:], df[TARGET][val_end:], label='test')
+plt.legend(); plt.show()
+
+# ⑥ 열끼리 상관관계
+sns.heatmap(df[cols].corr(), annot=True, fmt='.2f', cmap='coolwarm', vmin=-1, vmax=1); plt.show()
 ```
 
 [⬆ 맨 위로](#top)
