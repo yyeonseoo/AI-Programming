@@ -58,6 +58,7 @@
   - [3-1. 랜덤 분할 (표, 이미지, 텍스트)](#3-1-랜덤-분할-표-이미지-텍스트)
   - [3-2. 시간 순서 분할 (시계열)](#3-2-시간-순서-분할-시계열)
   - [3-3. validation_data vs validation_split](#3-3-validation_data-vs-validation_split)
+  - [3-4. 중간고사 방식 분할 (8:2, 6:2:2 두 번 분할, 비율 표)](#3-4-중간고사-방식-분할-82-622-두-번-분할-비율-표)
 - **[4. 전처리 (데이터 종류별)](#4-전처리-데이터-종류별)**
   - [4-1. 라벨, 출력층, loss 짝 (가장 중요)](#4-1-라벨-출력층-loss-짝-가장-중요)
   - [4-2. 표 데이터 (결측, 범주형, 스케일링)](#4-2-표-데이터-결측-범주형-스케일링)
@@ -580,6 +581,93 @@ test_raw  = data[n_train + n_val:]
 |---|---|---|
 | `validation_data=(X_val, y_val)` | 직접 나눈 val | val을 따로 나눴을 때 |
 | `validation_split=0.2` | train 배열의 **뒤쪽** 20% (섞기 전에 자름) | val을 따로 안 나눴을 때 |
+
+[⬆ 맨 위로](#top)
+
+### 3-4. 중간고사 방식 분할 (8:2, 6:2:2 두 번 분할, 비율 표)
+
+**사용처:** "train / val / test로 나누시오", "검증 데이터를 따로 두시오". 중간고사 문서(MIDTERM.md 6장)와 같은 코드입니다.
+
+#### ① train : test = 8 : 2
+
+**사용처:** "학습/테스트 데이터를 8:2로 나누시오"
+**목적:** 학습에 쓰지 않은 데이터로 일반화 성능 평가
+**검색 키워드:** 분할, train_test_split, 8:2, test_size, stratify, random_state, shuffle, 학습 테스트 나누기
+
+```python
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,        # test 비율 (정수를 주면 개수, 예: test_size=10000)
+    shuffle=True,         # 기본값 True (섞은 뒤 분할)
+    random_state=42,      # 재현성 (같은 숫자면 매번 같은 분할)
+    stratify=y            # 분류 문제: 클래스 비율 유지 (회귀에서는 빼기)
+)
+print(X_train.shape, X_test.shape)
+```
+
+> **반환 순서:** `X_train, X_test, y_train, y_test` (X 두 개 먼저, y 두 개 나중)
+
+
+#### ② train : val : test = 6 : 2 : 2 (두 번 분할)
+
+**사용처:** "검증 데이터를 따로 두시오", 11강 Ames
+**목적:** val로 모델/하이퍼파라미터 선택, test는 마지막 평가에 한 번만 사용
+**검색 키워드:** 검증 분리, validation, 6:2:2, 두 번 분할, train val test, 64:16:20, 70:15:15
+
+```python
+# 1차: 전체의 20%를 test로
+X_train_val, X_test, y_train_val, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    random_state=42,
+    # stratify=y,            # 분류 문제면 주석 해제 (클래스 비율 유지)
+)
+# 2차: 남은 80% 중 25% = 전체의 20%를 val로
+X_train, X_val, y_train, y_val = train_test_split(
+    X_train_val, y_train_val,
+    test_size=0.25,          # 0.2 / 0.8
+    random_state=42,
+    # stratify=y_train_val,  # 분류 문제면 주석 해제
+)
+
+print(len(X_train), len(X_val), len(X_test))
+# 실제 비율 확인 (:.0% → 백분율, 소수점 없이)
+print(f'{len(X_train)/len(X):.0%} : {len(X_val)/len(X):.0%} : {len(X_test)/len(X):.0%}')
+```
+
+**두 번째 test_size 계산법:** `val비율 / (1 - test비율)`
+
+| 원하는 비율 | 1차 test_size | 2차 test_size |
+|---|---|---|
+| 60 : 20 : 20 | 0.2 | 0.2 / 0.8 = **0.25** |
+| 64 : 16 : 20 (11강 기구학) | 0.2 | **0.2** (남은 80%의 20% = 16%) |
+| 70 : 15 : 15 | 0.15 | 0.15 / 0.85 ≈ **0.1765** |
+| 80 : 10 : 10 | 0.1 | 0.1 / 0.9 ≈ **0.1111** |
+
+분류 문제라면 두 번 모두 `stratify=y`, `stratify=y_train_val`을 넣습니다.
+
+
+#### ③ 이미 train / test가 나뉜 데이터에서 val만 떼기 (Keras 내장 데이터셋)
+
+```python
+# load_data()가 이미 train / test로 나눠서 줌 → train만 다시 둘로
+X_train, X_val, y_train, y_val = train_test_split(
+    X_train, y_train,
+    test_size=0.2,        # train의 20%를 val로 (Fashion-MNIST: 60000 → 48000 / 12000)
+    random_state=42,
+    stratify=y_train,     # 분류: 클래스 비율 유지
+)
+# 주의: X_train에 덮어쓰므로 이 셀을 두 번 실행하면 또 나뉨. 다시 하려면 불러오기 셀부터
+print(len(X_train), len(X_val), len(X_test))
+```
+
+#### ④ fit에서 자동으로 떼기 (validation_split)
+
+```python
+# 따로 나누지 않고 fit이 train의 '마지막' 25%를 val로 사용 (14강 CNN, 16강 LSTM, 19강 텍스트 방식)
+history = model.fit(X_train, y_train, validation_split=0.25, epochs=30, batch_size=128)
+# 8:2로 나눈 뒤 validation_split=0.25면 최종 6:2:2
+```
 
 [⬆ 맨 위로](#top)
 
