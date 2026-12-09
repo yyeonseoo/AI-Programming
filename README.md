@@ -15,6 +15,7 @@
 - 처음부터 끝까지 한 번에 돌아가는 코드는 [9. 유형별 완성 템플릿](#9-유형별-완성-템플릿-교수님-노트북-흐름-그대로)에 있습니다. 유형에 맞는 템플릿을 붙여 넣고 `◀` 자리만 고칩니다.
 - **기말 범위 실습 노트북 20개 전체 코드**는 [10장](#10-실습-코드-전체-교수님-노트북-그대로-부분별로-골라-쓰기)에 소제목 단위로 있습니다(데이터, 클래스, 학습, 평가를 골라 복사).
 - 실습별 상세 설명, 변형 대비, 직접 해보기 정답은 [LABS.md](LABS.md)에 있습니다.
+- 기출 대비 문제 풀이는 [14장](#14-기출-대비)에 있습니다.
 
 **문제 푸는 순서**
 
@@ -110,6 +111,8 @@
 - **[11. 자주 나는 오류와 해결](#11-자주-나는-오류와-해결)**
 - **[12. 시험 전 체크리스트](#12-시험-전-체크리스트)**
 - **[13. 실습 설명, 변형 대비 (LABS.md)](#13-실습-설명-변형-대비-labsmd)**
+- **[14. 기출 대비](#14-기출-대비)**
+  - [14-1. Fashion-MNIST CNN (실시간 증강, Weight decay, 과적합 억제, 혼동행렬)](#14-1-fashion-mnist-cnn-실시간-증강-weight-decay-과적합-억제-혼동행렬)
 
 [⬆ 맨 위로](#top)
 
@@ -16539,5 +16542,197 @@ print(
 | VLM CLIP, SigLIP, BLIP, Florence-2 (L21) | [LABS 9-16](LABS.md#9-16-vlm-lab-1-clip--siglip-전체-코드-zero-shot-classification-최종본) |
 | VAE (L22) | [LABS 9-19](LABS.md#9-19-vae-전체-코드-vae-mnist-완성본-한-번에-실행) |
 | DCGAN (L23) | [LABS 9-20](LABS.md#9-20-gan-dcgan-전체-코드-mnist-한-번에-실행) |
+
+[⬆ 맨 위로](#top)
+
+## 14. 기출 대비
+
+### 14-1. Fashion-MNIST CNN (실시간 증강, Weight decay, 과적합 억제, 혼동행렬)
+
+**문제 조건과 코드 위치**
+
+| 조건 | 코드 |
+|---|---|
+| Fashion-MNIST 불러온 뒤 0~1 정규화 | [1] `fashion_mnist.load_data()` (업로드한 CSV면 [1] 아래 주석), `/ 255.0` |
+| 훈련 데이터에서 검증 데이터 분리 | [2] `train_test_split(..., test_size=0.2, stratify=y_train_full)` |
+| 훈련 데이터 앞 10개를 2×5 그리드로 시각화 | [3] `plt.subplot(2, 5, i + 1)` |
+| 실시간 증강 2가지 이상 (훈련에만, 검증은 스케일링만) | [4] `RandomFlip`, `RandomTranslation`, `RandomZoom`, `RandomRotation`을 **train tf.data 파이프라인에만** `map`. val/test 파이프라인은 0~1 스케일링된 값 그대로 |
+| Conv2D 기반 CNN 자유 설계 | [5] Conv2D-BN-ReLU 블록 3단 + GAP |
+| Weight decay 적용 | [6] `AdamW(weight_decay=1e-4)` |
+| 과적합 억제 기법 1개 이상 | Dropout, BatchNormalization, EarlyStopping(`restore_best_weights`), ReduceLROnPlateau, 데이터 증강 |
+| Confusion matrix 출력 | [9] `confusion_matrix`, `ConfusionMatrixDisplay` (+ classification_report) |
+
+```python
+# ===== [0] import, 설정 =====
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import (Input, Conv2D, BatchNormalization, ReLU, MaxPooling2D,
+                                     GlobalAveragePooling2D, Dense, Dropout)
+from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau, ModelCheckpoint
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, classification_report
+
+keras.utils.set_random_seed(42)
+
+BATCH_SIZE = 128        # ◀
+EPOCHS = 30             # ◀ EarlyStopping이 알아서 멈춤
+VAL_RATIO = 0.2         # ◀ 훈련 데이터 중 검증 비율
+WEIGHT_DECAY = 1e-4     # ◀
+LEARNING_RATE = 1e-3    # ◀
+
+CLASS_NAMES = ['T-shirt/top', 'Trouser', 'Pullover', 'Dress', 'Coat',
+               'Sandal', 'Shirt', 'Sneaker', 'Bag', 'Ankle boot']
+
+# ===== [1] 데이터 불러오기 + 0~1 정규화 =====
+(X_train_full, y_train_full), (X_test, y_test) = keras.datasets.fashion_mnist.load_data()
+
+# ◀ 파일을 업로드해서 쓰라고 하면 (Kaggle fashion-mnist_train.csv 형식: label 열 + 픽셀 784열)
+# from google.colab import files; files.upload()            # 또는 drive.mount 후 경로 지정
+# tr = pd.read_csv('fashion-mnist_train.csv'); te = pd.read_csv('fashion-mnist_test.csv')
+# y_train_full = tr['label'].values; X_train_full = tr.drop(columns=['label']).values.reshape(-1, 28, 28)
+# y_test = te['label'].values;       X_test = te.drop(columns=['label']).values.reshape(-1, 28, 28)
+
+X_train_full = X_train_full.astype('float32') / 255.0     # 0~1 정규화
+X_test = X_test.astype('float32') / 255.0
+X_train_full = X_train_full[..., np.newaxis]               # (N, 28, 28) → (N, 28, 28, 1)
+X_test = X_test[..., np.newaxis]
+print('train_full:', X_train_full.shape, 'test:', X_test.shape,
+      'range:', X_train_full.min(), '~', X_train_full.max())
+
+# ===== [2] 훈련 데이터에서 검증 데이터 분리 =====
+X_train, X_val, y_train, y_val = train_test_split(
+    X_train_full, y_train_full,
+    test_size=VAL_RATIO, random_state=42, stratify=y_train_full   # 클래스 비율 유지
+)
+print('train:', X_train.shape, 'val:', X_val.shape, 'test:', X_test.shape)
+
+# ===== [3] 훈련 데이터 앞 10개 2x5 시각화 =====
+plt.figure(figsize=(12, 5))
+for i in range(10):
+    plt.subplot(2, 5, i + 1)
+    plt.imshow(X_train[i].squeeze(), cmap='gray')
+    plt.title(f'{y_train[i]}: {CLASS_NAMES[y_train[i]]}', fontsize=10)
+    plt.axis('off')
+plt.suptitle('First 10 training images')
+plt.tight_layout()
+plt.show()
+
+# ===== [4] 실시간 증강: 훈련 파이프라인에만 =====
+augmentation = keras.Sequential([
+    layers.RandomFlip('horizontal'),          # ◀ 좌우 뒤집기 (옷 이미지는 좌우 대칭이라 OK)
+    layers.RandomTranslation(0.1, 0.1),       # ◀ 상하좌우 10% 이동
+    layers.RandomZoom(0.1),                   # ◀ 10% 확대/축소
+    layers.RandomRotation(0.05),              # ◀ ±18도 회전
+], name='augmentation')
+
+AUTOTUNE = tf.data.AUTOTUNE
+
+train_ds = (
+    tf.data.Dataset.from_tensor_slices((X_train, y_train))
+    .shuffle(len(X_train), seed=42)
+    .batch(BATCH_SIZE)
+    .map(lambda x, y: (augmentation(x, training=True), y),   # 매 epoch 배치마다 새로 증강 (실시간)
+         num_parallel_calls=AUTOTUNE)
+    .prefetch(AUTOTUNE)
+)
+val_ds = (                                                   # 검증: 증강 없음 (0~1 스케일링만 된 상태)
+    tf.data.Dataset.from_tensor_slices((X_val, y_val))
+    .batch(BATCH_SIZE)
+    .prefetch(AUTOTUNE)
+)
+test_ds = (
+    tf.data.Dataset.from_tensor_slices((X_test, y_test))
+    .batch(BATCH_SIZE)
+    .prefetch(AUTOTUNE)
+)
+
+# 증강 결과 확인 (같은 이미지 1장에 증강 8번)
+sample = X_train[:1]
+plt.figure(figsize=(12, 2.5))
+for i in range(8):
+    plt.subplot(1, 8, i + 1)
+    plt.imshow(augmentation(sample, training=True)[0].numpy().squeeze(), cmap='gray')
+    plt.axis('off')
+plt.suptitle('Augmentation examples')
+plt.show()
+
+# ===== [5] Conv2D 기반 CNN =====
+model = Sequential([
+    Input(shape=(28, 28, 1)),
+
+    Conv2D(32, (3, 3), padding='same', use_bias=False), BatchNormalization(), ReLU(),   # ◀ 필터 수
+    Conv2D(32, (3, 3), padding='same', use_bias=False), BatchNormalization(), ReLU(),
+    MaxPooling2D((2, 2)),                     # 28 → 14
+    Dropout(0.25),                            # 과적합 억제
+
+    Conv2D(64, (3, 3), padding='same', use_bias=False), BatchNormalization(), ReLU(),
+    Conv2D(64, (3, 3), padding='same', use_bias=False), BatchNormalization(), ReLU(),
+    MaxPooling2D((2, 2)),                     # 14 → 7
+    Dropout(0.25),
+
+    Conv2D(128, (3, 3), padding='same', use_bias=False), BatchNormalization(), ReLU(),
+    GlobalAveragePooling2D(),                 # 7x7x128 → 128 (Flatten보다 파라미터 적음)
+
+    Dense(128, activation='relu'),
+    Dropout(0.4),                             # ◀ 과적합 억제
+    Dense(10, activation='softmax'),
+])
+model.summary()
+
+# ===== [6] Weight decay 적용: AdamW =====
+model.compile(
+    optimizer=keras.optimizers.AdamW(learning_rate=LEARNING_RATE, weight_decay=WEIGHT_DECAY),
+    loss='sparse_categorical_crossentropy',  # 라벨이 정수 0~9
+    metrics=['accuracy'],
+)
+# (L2 규제로 하라고 하면: Conv2D(..., kernel_regularizer=keras.regularizers.l2(1e-4)) + optimizer='adam')
+
+# ===== [7] 학습 (과적합 억제 콜백) =====
+callbacks = [
+    EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True, verbose=1),   # ◀ patience
+    ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=2, min_lr=1e-5, verbose=1),
+    ModelCheckpoint('fashion_cnn_best.keras', monitor='val_loss', save_best_only=True),
+]
+
+history = model.fit(
+    train_ds,
+    validation_data=val_ds,
+    epochs=EPOCHS,
+    callbacks=callbacks,
+    verbose=1,
+)
+
+# 학습곡선
+fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+for ax, k in zip(axes, ['loss', 'accuracy']):
+    ax.plot(history.history[k], 'o-', label='Train')
+    ax.plot(history.history['val_' + k], 'o-', label='Validation')
+    ax.set_title(k); ax.set_xlabel('Epoch'); ax.legend(); ax.grid(alpha=0.3)
+plt.tight_layout(); plt.show()
+
+# ===== [8] 테스트 평가 =====
+test_loss, test_acc = model.evaluate(test_ds, verbose=0)
+print(f'Test loss: {test_loss:.4f}  Test accuracy: {test_acc:.4f}')
+
+# ===== [9] Confusion matrix =====
+y_pred = model.predict(test_ds, verbose=0).argmax(axis=1)
+cm = confusion_matrix(y_test, y_pred)
+print(cm)
+
+fig, ax = plt.subplots(figsize=(9, 8))
+ConfusionMatrixDisplay(cm, display_labels=CLASS_NAMES).plot(ax=ax, cmap='Blues', xticks_rotation=45, colorbar=False)
+plt.title('Confusion Matrix (Test)')
+plt.tight_layout(); plt.show()
+
+print(classification_report(y_test, y_pred, target_names=CLASS_NAMES, digits=4))
+```
+
+- 증강을 모델 안에 넣는 방법도 있습니다: 모델 맨 앞에 `augmentation`을 층으로 넣으면 `fit` 때만 동작하고 `evaluate`, `predict` 때는 꺼집니다. 문제에서 "훈련 파이프라인"이라고 했으니 위처럼 `tf.data`의 train에만 `map`하는 쪽이 조건에 더 정확히 맞습니다.
+- 처음 실행 확인은 `EPOCHS = 1`. GPU(T4)에서 epoch당 약 10~20초.
 
 [⬆ 맨 위로](#top)
