@@ -2196,8 +2196,8 @@ print(f"Test accuracy: {test_accuracy:.4f}")
 #### 4.6 Learning Curve
 
 ```python
-plt.plot(history.history["loss"], label="Training Loss")   # ◀
-plt.plot(history.history["val_loss"], label="Validation Loss")   # ◀
+plt.plot(history.history["loss"], label="Training Loss")
+plt.plot(history.history["val_loss"], label="Validation Loss")
 
 plt.xlabel("Epoch")
 plt.ylabel("Loss")
@@ -2578,8 +2578,8 @@ test_loss, test_accuracy = model.evaluate(
 print(f"Test loss: {test_loss:.4f}")
 print(f"Test accuracy: {test_accuracy:.4f}")
 
-plt.plot(history.history["loss"], label="Training Loss")   # ◀
-plt.plot(history.history["val_loss"], label="Validation Loss")   # ◀
+plt.plot(history.history["loss"], label="Training Loss")
+plt.plot(history.history["val_loss"], label="Validation Loss")
 
 plt.xlabel("Epoch")
 plt.ylabel("Loss")
@@ -3078,8 +3078,8 @@ print(f"Test accuracy: {lstm_acc:.4f}")
 #### 7. Learning Curve
 
 ```python
-plt.plot(history_lstm.history["loss"], label="Training Loss")   # ◀
-plt.plot(history_lstm.history["val_loss"], label="Validation Loss")   # ◀
+plt.plot(history_lstm.history["loss"], label="Training Loss")
+plt.plot(history_lstm.history["val_loss"], label="Validation Loss")
 
 plt.xlabel("Epoch")
 plt.ylabel("Loss")
@@ -3205,8 +3205,8 @@ lstm_loss, lstm_acc = lstm_model.evaluate(
 print(f"Test loss: {lstm_loss:.4f}")
 print(f"Test accuracy: {lstm_acc:.4f}")
 
-plt.plot(history_lstm.history["loss"], label="Training Loss")   # ◀
-plt.plot(history_lstm.history["val_loss"], label="Validation Loss")   # ◀
+plt.plot(history_lstm.history["loss"], label="Training Loss")
+plt.plot(history_lstm.history["val_loss"], label="Validation Loss")
 
 plt.xlabel("Epoch")
 plt.ylabel("Loss")
@@ -3413,8 +3413,8 @@ print(f"IMDB Test Accuracy: {test_acc:.4f}")
 #### Learning Curve
 
 ```python
-plt.plot(imdb_history.history["loss"], label="Train")   # ◀
-plt.plot(imdb_history.history["val_loss"], label="Validation")   # ◀
+plt.plot(imdb_history.history["loss"], label="Train")
+plt.plot(imdb_history.history["val_loss"], label="Validation")
 plt.xlabel("Epoch")
 plt.ylabel("Loss")
 plt.legend()
@@ -3478,8 +3478,8 @@ test_loss, test_acc = reuters_model.evaluate(
 
 print(f"Reuters Test Accuracy: {test_acc:.4f}")
 
-plt.plot(reuters_history.history["loss"], label="Train")   # ◀
-plt.plot(reuters_history.history["val_loss"], label="Validation")   # ◀
+plt.plot(reuters_history.history["loss"], label="Train")
+plt.plot(reuters_history.history["val_loss"], label="Validation")
 plt.xlabel("Epoch")
 plt.ylabel("Loss")
 plt.legend()
@@ -3642,8 +3642,8 @@ test_loss, test_acc = imdb_model.evaluate(
 
 print(f"IMDB Test Accuracy: {test_acc:.4f}")
 
-plt.plot(imdb_history.history["loss"], label="Train")   # ◀
-plt.plot(imdb_history.history["val_loss"], label="Validation")   # ◀
+plt.plot(imdb_history.history["loss"], label="Train")
+plt.plot(imdb_history.history["val_loss"], label="Validation")
 plt.xlabel("Epoch")
 plt.ylabel("Loss")
 plt.legend()
@@ -3703,8 +3703,8 @@ test_loss, test_acc = reuters_model.evaluate(
 
 print(f"Reuters Test Accuracy: {test_acc:.4f}")
 
-plt.plot(reuters_history.history["loss"], label="Train")   # ◀
-plt.plot(reuters_history.history["val_loss"], label="Validation")   # ◀
+plt.plot(reuters_history.history["loss"], label="Train")
+plt.plot(reuters_history.history["val_loss"], label="Validation")
 plt.xlabel("Epoch")
 plt.ylabel("Loss")
 plt.legend()
@@ -3756,8 +3756,8 @@ def transform(example):
     return inputs
 
 # 4. 소규모 샘플 데이터 변환 (속도를 위해 일부만 사용)
-train_data = dataset["train"].select(range(1000)).map(transform)
-val_data = dataset["test"].select(range(200)).map(transform)
+train_data = dataset["train"].select(range(1000)).map(transform)   # ◀
+val_data = dataset["test"].select(range(200)).map(transform)   # ◀
 
 # 5. TensorFlow Dataset 변환
 def to_tf_dataset(data):
@@ -3768,8 +3768,8 @@ def to_tf_dataset(data):
         tf.data.Dataset.from_tensor_slices(
             ({"pixel_values": pixel_values}, labels)
         )
-        .shuffle(len(labels), seed=42)   # ◀
-        .batch(16)
+        .shuffle(len(labels), seed=42)
+        .batch(16)   # ◀
         .prefetch(tf.data.AUTOTUNE)
     )
 
@@ -3800,8 +3800,8 @@ history = model.fit(
 )
 
 # 8. 정확도 시각화
-plt.plot(history.history["accuracy"], label="Train Acc")   # ◀
-plt.plot(history.history["val_accuracy"], label="Val Acc")   # ◀
+plt.plot(history.history["accuracy"], label="Train Acc")
+plt.plot(history.history["val_accuracy"], label="Val Acc")
 plt.xlabel("Epoch")
 plt.ylabel("Accuracy")
 plt.title("ViT (Hugging Face) on CIFAR-10")
@@ -3847,8 +3847,8 @@ def transform(example):
     return inputs
 
 # 4. 소규모 샘플 데이터 변환 (속도를 위해 일부만 사용)
-train_data = dataset["train"].select(range(1000)).map(transform)
-val_data = dataset["test"].select(range(200)).map(transform)
+train_data = dataset["train"].select(range(1000)).map(transform)   # ◀
+val_data = dataset["test"].select(range(200)).map(transform)   # ◀
 
 # 5. TensorFlow Dataset 변환
 def to_tf_dataset(data):
@@ -3859,8 +3859,8 @@ def to_tf_dataset(data):
         tf.data.Dataset.from_tensor_slices(
             ({"pixel_values": pixel_values}, labels)
         )
-        .shuffle(len(labels), seed=42)   # ◀
-        .batch(16)
+        .shuffle(len(labels), seed=42)
+        .batch(16)   # ◀
         .prefetch(tf.data.AUTOTUNE)
     )
 
@@ -3891,8 +3891,8 @@ history = model.fit(
 )
 
 # 8. 정확도 시각화
-plt.plot(history.history["accuracy"], label="Train Acc")   # ◀
-plt.plot(history.history["val_accuracy"], label="Val Acc")   # ◀
+plt.plot(history.history["accuracy"], label="Train Acc")
+plt.plot(history.history["val_accuracy"], label="Val Acc")
 plt.xlabel("Epoch")
 plt.ylabel("Accuracy")
 plt.title("ViT (Hugging Face) on CIFAR-10")
@@ -4104,8 +4104,8 @@ history = model.fit(
 )
 
 # 11. Learning curve
-plt.plot(history.history["loss"], label="Train")   # ◀
-plt.plot(history.history["val_loss"], label="Validation")   # ◀
+plt.plot(history.history["loss"], label="Train")
+plt.plot(history.history["val_loss"], label="Validation")
 plt.xlabel("Epoch")
 plt.ylabel("MSE Loss")
 plt.legend()
@@ -4127,8 +4127,8 @@ for name, value in zip(joint_columns, mae_each):
 # 13. Example: q1 prediction
 joint_index = 0
 
-plt.plot(Y_true[:, joint_index], label="True")   # ◀
-plt.plot(Y_pred[:, joint_index], label="Predicted")   # ◀
+plt.plot(Y_true[:, joint_index], label="True")
+plt.plot(Y_pred[:, joint_index], label="Predicted")
 plt.xlabel("Test sample")
 plt.ylabel(joint_columns[joint_index])
 plt.legend()
@@ -4322,8 +4322,8 @@ history = model.fit(
 )
 
 # 11. Learning curve
-plt.plot(history.history["loss"], label="Train")   # ◀
-plt.plot(history.history["val_loss"], label="Validation")   # ◀
+plt.plot(history.history["loss"], label="Train")
+plt.plot(history.history["val_loss"], label="Validation")
 plt.xlabel("Epoch")
 plt.ylabel("MSE Loss")
 plt.legend()
@@ -4345,8 +4345,8 @@ for name, value in zip(joint_columns, mae_each):
 # 13. Example: q1 prediction
 joint_index = 0
 
-plt.plot(Y_true[:, joint_index], label="True")   # ◀
-plt.plot(Y_pred[:, joint_index], label="Predicted")   # ◀
+plt.plot(Y_true[:, joint_index], label="True")
+plt.plot(Y_pred[:, joint_index], label="Predicted")
 plt.xlabel("Test sample")
 plt.ylabel(joint_columns[joint_index])
 plt.legend()
@@ -4602,8 +4602,8 @@ history = model.fit(
 )
 
 plt.figure(figsize=(7, 4))
-plt.plot(history.history['loss'], label='Train')   # ◀
-plt.plot(history.history['val_loss'], label='Validation')   # ◀
+plt.plot(history.history['loss'], label='Train')
+plt.plot(history.history['val_loss'], label='Validation')
 plt.xlabel('Epoch')
 plt.ylabel('MSE')
 plt.title('Learning Curve')
@@ -4775,9 +4775,9 @@ past_x = np.arange(-CONTEXT_LEN + 1, 1)
 future_x = np.arange(1, PRED_LEN + 1)
 
 plt.figure(figsize=(10, 4))
-plt.plot(past_x, past_real, label='Past OT')   # ◀
-plt.plot(future_x, future_real, label='Ground Truth')   # ◀
-plt.plot(future_x, pred_real, label='Decoder-only Forecast')   # ◀
+plt.plot(past_x, past_real, label='Past OT')
+plt.plot(future_x, future_real, label='Ground Truth')
+plt.plot(future_x, pred_real, label='Decoder-only Forecast')
 
 plt.axvline(0, linestyle='--')
 plt.xlabel('Time Step')
@@ -5005,8 +5005,8 @@ history = model.fit(
 )
 
 plt.figure(figsize=(7, 4))
-plt.plot(history.history['loss'], label='Train')   # ◀
-plt.plot(history.history['val_loss'], label='Validation')   # ◀
+plt.plot(history.history['loss'], label='Train')
+plt.plot(history.history['val_loss'], label='Validation')
 plt.xlabel('Epoch')
 plt.ylabel('MSE')
 plt.title('Learning Curve')
@@ -5162,9 +5162,9 @@ past_x = np.arange(-CONTEXT_LEN + 1, 1)
 future_x = np.arange(1, PRED_LEN + 1)
 
 plt.figure(figsize=(10, 4))
-plt.plot(past_x, past_real, label='Past OT')   # ◀
-plt.plot(future_x, future_real, label='Ground Truth')   # ◀
-plt.plot(future_x, pred_real, label='Decoder-only Forecast')   # ◀
+plt.plot(past_x, past_real, label='Past OT')
+plt.plot(future_x, future_real, label='Ground Truth')
+plt.plot(future_x, pred_real, label='Decoder-only Forecast')
 
 plt.axvline(0, linestyle='--')
 plt.xlabel('Time Step')
@@ -5430,8 +5430,8 @@ history = model.fit(
 )
 
 plt.figure(figsize=(7, 4))
-plt.plot(history.history['loss'], label='Train')   # ◀
-plt.plot(history.history['val_loss'], label='Validation')   # ◀
+plt.plot(history.history['loss'], label='Train')
+plt.plot(history.history['val_loss'], label='Validation')
 plt.xlabel('Epoch')
 plt.ylabel('Residual MSE')
 plt.title('Learning Curve')
@@ -5618,9 +5618,9 @@ past_x = np.arange(-CONTEXT_LEN + 1, 1)
 future_x = np.arange(1, PRED_LEN + 1)
 
 plt.figure(figsize=(10, 4))
-plt.plot(past_x, past_real, label='Past OT')   # ◀
-plt.plot(future_x, future_real, label='Ground Truth')   # ◀
-plt.plot(future_x, pred_real, label='Residual Forecast')   # ◀
+plt.plot(past_x, past_real, label='Past OT')
+plt.plot(future_x, future_real, label='Ground Truth')
+plt.plot(future_x, pred_real, label='Residual Forecast')
 
 plt.axvline(0, linestyle='--')
 plt.xlabel('Time Step')
@@ -5850,8 +5850,8 @@ history = model.fit(
 )
 
 plt.figure(figsize=(7, 4))
-plt.plot(history.history['loss'], label='Train')   # ◀
-plt.plot(history.history['val_loss'], label='Validation')   # ◀
+plt.plot(history.history['loss'], label='Train')
+plt.plot(history.history['val_loss'], label='Validation')
 plt.xlabel('Epoch')
 plt.ylabel('Residual MSE')
 plt.title('Learning Curve')
@@ -6018,9 +6018,9 @@ past_x = np.arange(-CONTEXT_LEN + 1, 1)
 future_x = np.arange(1, PRED_LEN + 1)
 
 plt.figure(figsize=(10, 4))
-plt.plot(past_x, past_real, label='Past OT')   # ◀
-plt.plot(future_x, future_real, label='Ground Truth')   # ◀
-plt.plot(future_x, pred_real, label='Residual Forecast')   # ◀
+plt.plot(past_x, past_real, label='Past OT')
+plt.plot(future_x, future_real, label='Ground Truth')
+plt.plot(future_x, pred_real, label='Residual Forecast')
 
 plt.axvline(0, linestyle='--')
 plt.xlabel('Time Step')
@@ -6406,8 +6406,8 @@ history = model.fit(
 )
 
 plt.figure(figsize=(7, 4))
-plt.plot(history.history['loss'], label='Train')   # ◀
-plt.plot(history.history['val_loss'], label='Validation')   # ◀
+plt.plot(history.history['loss'], label='Train')
+plt.plot(history.history['val_loss'], label='Validation')
 plt.xlabel('Epoch')
 plt.ylabel('Residual MSE')
 plt.title('Learning Curve')
@@ -6653,9 +6653,9 @@ past_x = np.arange(-CONTEXT_LEN + 1, 1)
 future_x = np.arange(1, PRED_LEN + 1)
 
 plt.figure(figsize=(10, 4))
-plt.plot(past_x, past_real, label='Past OT')   # ◀
-plt.plot(future_x, future_real, label='Ground Truth')   # ◀
-plt.plot(future_x, pred_real, label='Encoder-Decoder Forecast')   # ◀
+plt.plot(past_x, past_real, label='Past OT')
+plt.plot(future_x, future_real, label='Ground Truth')
+plt.plot(future_x, pred_real, label='Encoder-Decoder Forecast')
 
 plt.axvline(0, linestyle='--')
 plt.xlabel('Time Step')
@@ -7005,8 +7005,8 @@ history = model.fit(
 )
 
 plt.figure(figsize=(7, 4))
-plt.plot(history.history['loss'], label='Train')   # ◀
-plt.plot(history.history['val_loss'], label='Validation')   # ◀
+plt.plot(history.history['loss'], label='Train')
+plt.plot(history.history['val_loss'], label='Validation')
 plt.xlabel('Epoch')
 plt.ylabel('Residual MSE')
 plt.title('Learning Curve')
@@ -7232,9 +7232,9 @@ past_x = np.arange(-CONTEXT_LEN + 1, 1)
 future_x = np.arange(1, PRED_LEN + 1)
 
 plt.figure(figsize=(10, 4))
-plt.plot(past_x, past_real, label='Past OT')   # ◀
-plt.plot(future_x, future_real, label='Ground Truth')   # ◀
-plt.plot(future_x, pred_real, label='Encoder-Decoder Forecast')   # ◀
+plt.plot(past_x, past_real, label='Past OT')
+plt.plot(future_x, future_real, label='Ground Truth')
+plt.plot(future_x, pred_real, label='Encoder-Decoder Forecast')
 
 plt.axvline(0, linestyle='--')
 plt.xlabel('Time Step')
@@ -7507,8 +7507,8 @@ history = model.fit(
 )
 
 plt.figure(figsize=(7, 4))
-plt.plot(history.history['loss'], label='Train')   # ◀
-plt.plot(history.history['val_loss'], label='Validation')   # ◀
+plt.plot(history.history['loss'], label='Train')
+plt.plot(history.history['val_loss'], label='Validation')
 plt.xlabel('Epoch')
 plt.ylabel('Residual MSE')
 plt.title('Learning Curve')
@@ -7617,9 +7617,9 @@ past_x = np.arange(-LOOKBACK + 1, 1)
 future_x = np.arange(1, PRED_LEN + 1)
 
 plt.figure(figsize=(10, 4))
-plt.plot(past_x, past_real, label='Past OT')   # ◀
-plt.plot(future_x, future_real, label='Ground Truth')   # ◀
-plt.plot(future_x, pred_real, label='Patch Transformer')   # ◀
+plt.plot(past_x, past_real, label='Past OT')
+plt.plot(future_x, future_real, label='Ground Truth')
+plt.plot(future_x, pred_real, label='Patch Transformer')
 plt.axvline(0, linestyle='--')
 
 plt.xlabel('Time Step')
@@ -7856,8 +7856,8 @@ history = model.fit(
 )
 
 plt.figure(figsize=(7, 4))
-plt.plot(history.history['loss'], label='Train')   # ◀
-plt.plot(history.history['val_loss'], label='Validation')   # ◀
+plt.plot(history.history['loss'], label='Train')
+plt.plot(history.history['val_loss'], label='Validation')
 plt.xlabel('Epoch')
 plt.ylabel('Residual MSE')
 plt.title('Learning Curve')
@@ -7954,9 +7954,9 @@ past_x = np.arange(-LOOKBACK + 1, 1)
 future_x = np.arange(1, PRED_LEN + 1)
 
 plt.figure(figsize=(10, 4))
-plt.plot(past_x, past_real, label='Past OT')   # ◀
-plt.plot(future_x, future_real, label='Ground Truth')   # ◀
-plt.plot(future_x, pred_real, label='Patch Transformer')   # ◀
+plt.plot(past_x, past_real, label='Past OT')
+plt.plot(future_x, future_real, label='Ground Truth')
+plt.plot(future_x, pred_real, label='Patch Transformer')
 plt.axvline(0, linestyle='--')
 
 plt.xlabel('Time Step')
@@ -11542,7 +11542,7 @@ siglip_model = (
 
 siglip_model.eval()
 
-siglip_labels = [   # ◀
+siglip_labels = [
     "cat",
     "dog",
     "car",
@@ -11776,7 +11776,7 @@ siglip_model = (
 
 siglip_model.eval()
 
-siglip_labels = [   # ◀
+siglip_labels = [
     "cat",
     "dog",
     "car",
@@ -14227,7 +14227,7 @@ plt.show()
 ```python
 new_noise = tf.random.normal(
     [25, LATENT_DIM],
-    seed=123   # ◀
+    seed=123
 )
 
 new_images = generator(
@@ -14257,12 +14257,12 @@ plt.show()
 ```python
 z1 = tf.random.normal(
     [1, LATENT_DIM],
-    seed=111   # ◀
+    seed=111
 )
 
 z2 = tf.random.normal(
     [1, LATENT_DIM],
-    seed=222   # ◀
+    seed=222
 )
 
 alphas = np.linspace(
@@ -14633,7 +14633,7 @@ plt.show()
 
 new_noise = tf.random.normal(
     [25, LATENT_DIM],
-    seed=123   # ◀
+    seed=123
 )
 
 new_images = generator(
@@ -14659,12 +14659,12 @@ plt.show()
 
 z1 = tf.random.normal(
     [1, LATENT_DIM],
-    seed=111   # ◀
+    seed=111
 )
 
 z2 = tf.random.normal(
     [1, LATENT_DIM],
-    seed=222   # ◀
+    seed=222
 )
 
 alphas = np.linspace(
@@ -14744,7 +14744,7 @@ print("Latent dimension:", latent_dim)
 ```python
 latent_vector = tf.random.normal(
     [1, latent_dim],
-    seed=123456789   # ◀
+    seed=123456789
 )
 
 generated_image = module(
@@ -14816,12 +14816,12 @@ plt.show()
 ```python
 z_start = tf.random.normal(
     [1, latent_dim],
-    seed=12345   # ◀
+    seed=12345
 )
 
 z_end = tf.random.normal(
     [1, latent_dim],
-    seed=11111   # ◀
+    seed=11111
 )
 
 alphas = np.linspace(
@@ -14906,7 +14906,7 @@ print("Latent dimension:", latent_dim)
 
 latent_vector = tf.random.normal(
     [1, latent_dim],
-    seed=123456789   # ◀
+    seed=123456789
 )
 
 generated_image = module(
@@ -14970,12 +14970,12 @@ plt.show()
 
 z_start = tf.random.normal(
     [1, latent_dim],
-    seed=12345   # ◀
+    seed=12345
 )
 
 z_end = tf.random.normal(
     [1, latent_dim],
-    seed=11111   # ◀
+    seed=11111
 )
 
 alphas = np.linspace(
